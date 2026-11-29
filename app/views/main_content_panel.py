@@ -1932,8 +1932,8 @@ class MainContent(QObject):
             details="\n".join(details),
         )
 
-    def _do_save(self) -> bool:
-        """Save the proposed list only after discovery preflight permits the write."""
+    def _do_save(self, *, for_launch: bool = False) -> bool:
+        """Return whether the proposed list was written to ModsConfig.xml."""
         logger.info("Saving current active mods to ModsConfig.xml")
         try:
             if not self._confirm_official_content_save():
@@ -1946,21 +1946,6 @@ class MainContent(QObject):
             )
             instance_name = self.settings.current_instance
             self._import_export_service.save_to_mods_config(data.active_mods)
-            self.settings.active_mods_dividers = (
-                self.mods_panel.active_mods_list.get_dividers_data()
-            )
-            self.settings.save()
-            self.active_mods_uuids_last_save = active_mods_uuids
-            self._remember_restore_snapshot(instance_name, active_mods_uuids)
-            if self.settings.modlist_history_enabled:
-                try:
-                    self._modlist_history_service.write_snapshot(
-                        active_mods_uuids, inactive_mods_uuids
-                    )
-                except Exception:
-                    logger.exception("Failed to write mod list history snapshot")
-            logger.info("Finished saving active mods")
-            return True
         except Exception:
             logger.exception("Could not save active mods")
             dialogue.show_fatal_error(
@@ -1969,8 +1954,52 @@ class MainContent(QObject):
                 details=traceback.format_exc(),
             )
             return False
-        finally:
-            EventBus().do_save_button_animation_stop.emit()
+
+        self.active_mods_uuids_last_save = active_mods_uuids
+        self._remember_restore_snapshot(instance_name, active_mods_uuids)
+        EventBus().do_save_button_animation_stop.emit()
+
+        warnings: list[str] = []
+        try:
+            self.settings.active_mods_dividers = (
+                self.mods_panel.active_mods_list.get_dividers_data()
+            )
+            self.settings.save()
+        except Exception:
+            logger.exception(
+                "Failed to save RimSort settings after writing ModsConfig.xml"
+            )
+            warnings.append(
+                self.tr(
+                    "Recent RimSort settings changes may be lost when you close the app. Try <b>Save</b> again before quitting if you want to keep them."
+                )
+            )
+
+        if self.settings.modlist_history_enabled:
+            try:
+                self._modlist_history_service.write_snapshot(
+                    active_mods_uuids, inactive_mods_uuids
+                )
+            except Exception:
+                logger.exception("Failed to write mod list history snapshot")
+                warnings.append(
+                    self.tr(
+                        "This save may be missing from Mod List History. Try <b>Save</b> again if you want to record it."
+                    )
+                )
+
+        if warnings:
+            if for_launch:
+                warnings.append(
+                    self.tr("Click <b>OK</b> to continue launching RimWorld.")
+                )
+            dialogue.show_warning(
+                title=self.tr("Mod list saved with warnings"),
+                text=self.tr("Your RimWorld mod list was saved."),
+                information="<br><br>".join(warnings),
+            )
+        logger.info("Finished saving active mods to ModsConfig.xml")
+        return True
 
     def _do_restore(self) -> None:
         """Restore the current instance's last saved mod lists."""
@@ -3283,7 +3312,7 @@ class MainContent(QObject):
                 logger.info(
                     "User chose to save before proceeding with running the game."
                 )
-                if self._do_save() is False:
+                if self._do_save(for_launch=True) is False:
                     return
             elif answer == self.tr("Run Anyway"):
                 logger.info(

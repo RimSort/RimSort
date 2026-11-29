@@ -72,6 +72,8 @@ Before saving, RimSort checks that Core was discovered as valid official content
 
 **Cancel** is the default. Cancel, Escape, or closing the warning leaves the file and saved/restore state unchanged. **Save anyway** explicitly writes the proposed active list; it does not reinsert Core or missing DLC. Intentionally disabling a DLC that was successfully discovered does not trigger this discovery warning. `knownExpansions` retains its existing behavior and is not an activation list.
 
+A canceled or failed config write keeps edited lists marked as unsaved. Once the config is written, **Restore** and **Save and Run** use the new list. RimSort shows a separate warning if it cannot save its settings or record mod list history. You can retry with **Save**. During **Save and Run**, click **OK** to continue launching RimWorld.
+
 For a direct launch with a valid executable but unresolved content, RimSort offers a separate **Run anyway** confirmation, again with **Cancel** as the default. This does not repair content discovery or change the configured paths. Launching through the Steam protocol remains available when Steam Client Integration is enabled. If **Save and Run** is selected, a canceled or failed save stops the launch, including texture optimization and Steam app-ID file changes.
 
 ## External Metadata
