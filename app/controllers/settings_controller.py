@@ -87,9 +87,12 @@ class SettingsController(QObject):
 
         self._http_download_service = HttpDownloadService()
 
+        self._sorting_tab_controller = SortingTabController(
+            self.settings, self.settings_dialog
+        )
         # Initialize per-tab controllers (registry pattern)
         self._tab_controllers: dict[str, BaseTabController] = {
-            "sorting": SortingTabController(self.settings, self.settings_dialog),
+            "sorting": self._sorting_tab_controller,
             "databases": DatabasesTabController(
                 self.settings,
                 self.settings_dialog,
@@ -373,6 +376,7 @@ class SettingsController(QObject):
 
         # If all validations pass, save settings and close dialog
         self._warn_unresolved_game_content(game_folder_text)
+        self._sorting_tab_controller.apply_pending_clear()
         self.settings.save()
         self.settings_dialog.close()
         self.theme_controller.set_font(

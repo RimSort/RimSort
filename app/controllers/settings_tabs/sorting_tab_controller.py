@@ -125,9 +125,6 @@ class SortingTabController(BaseTabController):
         self.settings.duplicate_mods_warning = (
             self.dialog.show_duplicate_mods_warning_checkbox.isChecked()
         )
-        if self._clear_ignored_duplicate_mods:
-            self.settings.ignored_duplicate_mods = {}
-            self._clear_ignored_duplicate_mods = False
         self.settings.mod_list_updated_indicator = (
             self.dialog.mod_list_updated_indicator_checkbox.isChecked()
         )
@@ -143,6 +140,16 @@ class SortingTabController(BaseTabController):
         self.settings.save_inactive_mods_sort_state = (
             self.dialog.save_inactive_mods_sort_state_checkbox.isChecked()
         )
+
+    def apply_pending_clear(self) -> None:
+        """Empty the ignored duplicate mods list if the user clicked Clear.
+
+        Called only after the settings dialog has passed validation, so a
+        rejected OK followed by Cancel leaves the list intact.
+        """
+        if self._clear_ignored_duplicate_mods:
+            self.settings.ignored_duplicate_mods = {}
+            self._clear_ignored_duplicate_mods = False
 
     @Slot()
     def _on_clear_ignored_duplicate_mods_clicked(self) -> None:
