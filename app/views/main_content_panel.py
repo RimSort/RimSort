@@ -33,7 +33,10 @@ from PySide6.QtWidgets import (
 )
 
 import app.utils.constants as app_constants
-from app.controllers.metadata_controller import MetadataController
+from app.controllers.metadata_controller import (
+    MetadataController,
+    read_mods_config_for_display,
+)
 from app.controllers.sort_controller import Sorter
 from app.controllers.todds_controller import ToddsController
 from app.models.animations import LoadingAnimation
@@ -72,6 +75,7 @@ from app.utils.generic import (
 )
 from app.utils.json_utils import atomic_json_dump
 from app.utils.rentry.wrapper import RentryImport
+from app.utils.schema import ModsConfigStatus, read_rimworld_mod_list
 from app.utils.startup_impact import invalidate_startup_impact_cache
 from app.utils.steam.availability import check_steam_available
 from app.utils.steam.steambrowser.browser import SteamBrowser
@@ -348,7 +352,7 @@ class MainContent(QObject):
         EventBus().do_metadata_refresh_cache.connect(self.do_metadata_refresh_cache)
 
     def _init_state(self) -> None:
-        self.active_mods_uuids_last_save: list[str] = []
+        self.active_mods_uuids_last_save: list[str] | None = []
         self.active_mods_dividers_last_save: list[dict[str, Any]] = []
         self.active_mods_uuids_restore_state: list[str] = []
         self.inactive_mods_uuids_restore_state: list[str] = []
@@ -829,22 +833,18 @@ class MainContent(QObject):
         restore variables.
         """
         logger.info("Repopulating mod lists")
+        instance = self.settings.instances[self.settings.current_instance]
+        config_path = Path(instance.config_folder) / "ModsConfig.xml"
+        config_status, package_ids = read_mods_config_for_display(config_path)
         (
             active_mods_uuids,
             inactive_mods_uuids,
             self.duplicate_mods,
             self.missing_mods,
-        ) = self.metadata_controller.get_mods_from_list(
-            mod_list=str(
-                Path(
-                    self.settings.instances[
-                        self.settings.current_instance
-                    ].config_folder
-                )
-                / "ModsConfig.xml"
-            )
+        ) = self.metadata_controller.get_mods_from_list(mod_list=package_ids)
+        self.active_mods_uuids_last_save = (
+            active_mods_uuids if config_status is ModsConfigStatus.VALID else None
         )
-        self.active_mods_uuids_last_save = active_mods_uuids
         if is_initial:
             logger.info("Caching initial active/inactive mod lists")
             self.active_mods_uuids_restore_state = active_mods_uuids
@@ -1297,7 +1297,9 @@ class MainContent(QObject):
                 _inactive_mods_uuids,
                 new_duplicate_mods,
                 new_missing_mods,
-            ) = self.metadata_controller.get_mods_from_list(mod_list=file_path)
+            ) = self.metadata_controller.get_mods_from_list(
+                mod_list=read_rimworld_mod_list(file_path)
+            )
             logger.info("Got new mods according to appended XML")
 
             current_active = list(self.mods_panel.active_mods_list.paths)
@@ -1707,7 +1709,9 @@ class MainContent(QObject):
             inactive_mods_uuids,
             self.duplicate_mods,
             self.missing_mods,
-        ) = self.metadata_controller.get_mods_from_list(mod_list=file_path)
+        ) = self.metadata_controller.get_mods_from_list(
+            mod_list=read_rimworld_mod_list(file_path)
+        )
         logger.info("Got new mods according to imported save file")
 
         self._insert_data_into_lists(active_mods_uuids, inactive_mods_uuids)

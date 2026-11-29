@@ -2803,6 +2803,13 @@ Manage mods installed from GitHub releases.</source>
     </message>
 </context>
 <context>
+    <name>MetadataController</name>
+    <message>
+        <source>RimSort could not read or validate ModsConfig.xml.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MissingDependenciesDialog</name>
     <message>
         <source>Showing dependencies of your active mods.
@@ -4657,8 +4664,8 @@ An alternative updated mod is recommended:
         <translation>Sürüm ve mod keşfi tamamlanmadı. Oyunun içerik yollarını kontrol edin.</translation>
     </message>
     <message>
-        <source>The selected config folder does not contain ModsConfig.xml.&lt;br&gt;&lt;br&gt;Please select a valid config folder.&lt;br&gt;&lt;br&gt;If you have not launched the game before,&lt;br&gt;&lt;br&gt;Please launch the game at least once to generate the necessary config files.</source>
-        <translation>Seçilen yapılandırma klasörü ModsConfig.xml içermiyor.&lt;br&gt;&lt;br&gt;Lütfen geçerli bir yapılandırma klasörü seçin.&lt;br&gt;&lt;br&gt;Oyunu daha önce başlatmadıysanız,&lt;br&gt;&lt;br&gt;Gerekli yapılandırma dosyalarını oluşturmak için lütfen oyunu en az bir kez başlatın.</translation>
+        <source>The selected config folder is not a directory.&lt;br&gt;&lt;br&gt;Please select an existing config folder.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Invalid Game Location</source>

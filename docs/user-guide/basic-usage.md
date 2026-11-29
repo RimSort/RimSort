@@ -38,6 +38,8 @@ You can enter the settings panel from the main menu bar using `File > Settings..
 
 At a minimum, the paths for the RimWorld install directory, RimWorld Config directory, and Local Mods need to be set. All other settings are optional for basic operations, but certain features may be inoperable.
 
+You can select an existing Config directory even if it has no `ModsConfig.xml`. RimSort proposes Core in the active list and creates the file when you save the list. An existing config with an empty active list opens with no active mods. RimSort warns when it cannot read or validate the config and leaves the file untouched.
+
 ### RimWorld 1.7 Game and Content Locations
 
 RimWorld 1.7 uses new executable names: `RimWorld` on Linux, `RimWorld.exe` on Windows, and `RimWorld.app` on macOS. RimSort also recognizes the older executable names. If old and new executable files coexist in the selected Windows or Linux directory, the new name takes precedence; on Linux, a native executable takes precedence over a Windows executable used through Wine or Proton. Native Linux executables must have execute permission.

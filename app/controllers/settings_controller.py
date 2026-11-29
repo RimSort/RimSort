@@ -262,12 +262,10 @@ class SettingsController(QObject):
         :param config_folder: Path to the config folder as a string.
         :return: (is_valid, error_message)
         """
-        if not (Path(config_folder) / "ModsConfig.xml").exists():
+        if not config_folder or not Path(config_folder).is_dir():
             return False, self.tr(
-                "The selected config folder does not contain ModsConfig.xml.<br><br>"
-                "Please select a valid config folder.<br><br>"
-                "If you have not launched the game before,<br><br>"
-                "Please launch the game at least once to generate the necessary config files."
+                "The selected config folder is not a directory.<br><br>"
+                "Please select an existing config folder."
             )
         return True, ""
 

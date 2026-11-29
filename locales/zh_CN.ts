@@ -2801,6 +2801,13 @@ Manage mods installed from GitHub releases.</source>
     </message>
 </context>
 <context>
+    <name>MetadataController</name>
+    <message>
+        <source>RimSort could not read or validate ModsConfig.xml.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MissingDependenciesDialog</name>
     <message>
         <source>Showing dependencies of your active mods.
@@ -4662,8 +4669,8 @@ Alternative Dependencies:</source>
         <translation>版本和模组发现不完整。检查游戏内容路径。</translation>
     </message>
     <message>
-        <source>The selected config folder does not contain ModsConfig.xml.&lt;br&gt;&lt;br&gt;Please select a valid config folder.&lt;br&gt;&lt;br&gt;If you have not launched the game before,&lt;br&gt;&lt;br&gt;Please launch the game at least once to generate the necessary config files.</source>
-        <translation>所选的配置文件夹不包含 ModsConfig.xml。&lt;br&gt;&lt;br&gt;请选择有效的配置文件夹。&lt;br&gt;&lt;br&gt;如果您之前未启动过游戏，&lt;br&gt;&lt;br&gt;请至少启动游戏一次以生成必要的配置文件。</translation>
+        <source>The selected config folder is not a directory.&lt;br&gt;&lt;br&gt;Please select an existing config folder.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Invalid Game Location</source>
