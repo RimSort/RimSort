@@ -115,6 +115,9 @@ class DuplicateModsPanel(BaseModsPanel):
             self.settings.ignored_duplicate_mods[packageid.lower()] = sorted(
                 self.duplicate_mods.pop(packageid)
             )
+        # Persist now: this panel is not part of the settings dialog, so there is
+        # no OK button to commit the change, and the warning must stay quiet
+        # after a restart even if settings are never opened.
         self.settings.save()
         logger.info(f"Ignored duplicate mods for package IDs: {packageids}")
 
