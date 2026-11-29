@@ -2804,6 +2804,13 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
     </message>
 </context>
 <context>
+    <name>MetadataController</name>
+    <message>
+        <source>RimSort could not read or validate ModsConfig.xml.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MissingDependenciesDialog</name>
     <message>
         <source>Showing dependencies of your active mods.
@@ -4666,8 +4673,8 @@ Um mod alternativo atualizado é recomendado:
         <translation>A descoberta de versão e mod está incompleta. Verifique os caminhos do conteúdo do jogo.</translation>
     </message>
     <message>
-        <source>The selected config folder does not contain ModsConfig.xml.&lt;br&gt;&lt;br&gt;Please select a valid config folder.&lt;br&gt;&lt;br&gt;If you have not launched the game before,&lt;br&gt;&lt;br&gt;Please launch the game at least once to generate the necessary config files.</source>
-        <translation>A pasta de configuração selecionada não contém ModsConfig.xml.&lt;br&gt;&lt;br&gt;Selecione uma pasta de configuração válida.&lt;br&gt;&lt;br&gt;Se você ainda não iniciou o jogo,&lt;br&gt;&lt;br&gt;Inicie o jogo pelo menos uma vez para gerar os arquivos de configuração necessários.</translation>
+        <source>The selected config folder is not a directory.&lt;br&gt;&lt;br&gt;Please select an existing config folder.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Invalid Game Location</source>

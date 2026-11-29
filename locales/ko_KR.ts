@@ -2800,6 +2800,13 @@ Manage mods installed from GitHub releases.</source>
     </message>
 </context>
 <context>
+    <name>MetadataController</name>
+    <message>
+        <source>RimSort could not read or validate ModsConfig.xml.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MissingDependenciesDialog</name>
     <message>
         <source>Showing dependencies of your active mods.
@@ -4658,8 +4665,8 @@ Alternative Dependencies:</source>
         <translation>버전 및 모드 검색이 불완전합니다. 게임 콘텐츠 경로를 확인하세요.</translation>
     </message>
     <message>
-        <source>The selected config folder does not contain ModsConfig.xml.&lt;br&gt;&lt;br&gt;Please select a valid config folder.&lt;br&gt;&lt;br&gt;If you have not launched the game before,&lt;br&gt;&lt;br&gt;Please launch the game at least once to generate the necessary config files.</source>
-        <translation>선택한 구성 폴더에 ModsConfig.xml이 포함되어 있지 않습니다.&lt;br&gt;&lt;br&gt;유효한 구성 폴더를 선택하세요.&lt;br&gt;&lt;br&gt;이전에 게임을 실행한 적이 없다면&lt;br&gt;&lt;br&gt;게임을 한 번 이상 실행하여 필요한 구성 파일을 생성하세요.</translation>
+        <source>The selected config folder is not a directory.&lt;br&gt;&lt;br&gt;Please select an existing config folder.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Invalid Game Location</source>

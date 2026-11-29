@@ -1,3 +1,4 @@
+import gzip
 from collections.abc import Generator
 from pathlib import Path
 from typing import Any
@@ -87,8 +88,12 @@ def test_appending_xml_mod_list_appends_only_new_mods(
     mock_metadata_controller: MagicMock,
 ) -> None:
     """Test that appending an XML mod list only adds new active mods and removes them from inactive."""
-    imported_list = tmp_path / "append-list.xml"
-    imported_list.write_text("<ModsConfigData></ModsConfigData>")
+    imported_list = tmp_path / "ModsConfig.xml"
+    imported_list.write_text(
+        "<savedModList><meta><modIds><li>existing.mod.a</li>"
+        "<li>appended.mod.c</li><li>new.mod.e</li></modIds></meta></savedModList>",
+        encoding="utf-8",
+    )
     monkeypatch.setattr(
         dialogue, "show_dialogue_file", Mock(return_value=str(imported_list))
     )
@@ -113,7 +118,40 @@ def test_appending_xml_mod_list_appends_only_new_mods(
 
     main_content._do_append_list_file_xml()
 
+    mock_metadata_controller.get_mods_from_list.assert_called_once_with(
+        mod_list=["existing.mod.a", "appended.mod.c", "new.mod.e"]
+    )
     main_content._insert_data_into_lists.assert_called_once_with(  # type: ignore[attr-defined]
         ["existing.mod.a", "existing.mod.b", "appended.mod.c", "new.mod.e"],
         ["inactive.mod.d"],
+    )
+
+
+def test_import_save_resolves_ids_from_a_compressed_single_mod_save(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    main_content: MainContent,
+    mock_metadata_controller: MagicMock,
+) -> None:
+    save = tmp_path / "colony.rws"
+    save.write_bytes(
+        gzip.compress(
+            b"<savegame><meta><modIds><li>a.mod</li></modIds></meta></savegame>"
+        )
+    )
+    monkeypatch.setattr(dialogue, "show_dialogue_file", Mock(return_value=str(save)))
+    mock_metadata_controller.get_mods_from_list.return_value = (
+        ["active"],
+        ["inactive"],
+        {},
+        [],
+    )
+
+    main_content._do_import_list_from_save_file()
+
+    mock_metadata_controller.get_mods_from_list.assert_called_once_with(
+        mod_list=["a.mod"]
+    )
+    main_content._insert_data_into_lists.assert_called_once_with(  # type: ignore[attr-defined]
+        ["active"], ["inactive"]
     )
