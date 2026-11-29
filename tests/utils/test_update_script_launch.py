@@ -319,7 +319,9 @@ class TestLaunchPosixUpdateScript:
         terminal_dir.mkdir()
         terminal = terminal_dir / "gnome-terminal"
         terminal.write_text(
-            '#!/bin/sh\nif [ "$1" = "--" ]; then shift; fi\nexec "$@"\n',
+            '#!/bin/sh\n'
+            'if [ "$1" = "--" ]; then shift; fi\n'
+            'printf "\\n" | "$@"\n',
             encoding="utf-8",
         )
         terminal.chmod(0o755)
