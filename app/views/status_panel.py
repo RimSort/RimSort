@@ -64,7 +64,9 @@ class Status:
             self.status_text.start_pause_fade("Cleared active mods")
         elif action == "restore":
             self.status_text.start_pause_fade(
-                "Restored mod list to last saved ModsConfig.xml state"
+                QCoreApplication.translate(
+                    "Status", "Restored mod list to last saved ModsConfig.xml state"
+                )
             )
         elif action == "sort":
             self.status_text.start_pause_fade("Sorted active mods list")

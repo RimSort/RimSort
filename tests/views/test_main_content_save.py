@@ -145,15 +145,15 @@ def save_context(
     mc.settings.modlist_history_enabled = True
     mc.settings.active_mods_dividers = [{"uuid": "previous-divider"}]
     mc.active_mods_uuids_last_save = ["previous-saved"]
-    mc.active_mods_uuids_restore_state = ["previous-active"]
-    mc.inactive_mods_uuids_restore_state = ["previous-inactive"]
+    mc._remember_restore_snapshot(mc.settings.current_instance, ["previous-active"])
     return mc, config, metadata
 
 
 def assert_save_state_unchanged(mc: MainContent, history_spy: MagicMock) -> None:
     assert mc.active_mods_uuids_last_save == ["previous-saved"]
-    assert mc.active_mods_uuids_restore_state == ["previous-active"]
-    assert mc.inactive_mods_uuids_restore_state == ["previous-inactive"]
+    snapshot = mc._restore_snapshot
+    assert snapshot is not None
+    assert snapshot.active == ("previous-active",)
     assert mc.settings.active_mods_dividers == [{"uuid": "previous-divider"}]
     history_spy.write_snapshot.assert_not_called()
 
@@ -203,7 +203,9 @@ def test_explicit_override_saves_only_proposed_ids(
     assert [element.text for element in root.findall("activeMods/li")] == [
         "ludeon.rimworld"
     ]
-    assert mc.active_mods_uuids_last_save == mc.active_mods_uuids_restore_state
+    snapshot = mc._restore_snapshot
+    assert snapshot is not None
+    assert mc.active_mods_uuids_last_save == list(snapshot.active)
     history_spy.write_snapshot.assert_called_once()
 
 

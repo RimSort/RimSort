@@ -108,9 +108,6 @@ class MainWindow(QMainWindow):
             settings_dialog=settings_dialog,
             metadata_controller=self.metadata_controller,
         )
-        self.main_content_panel.disable_enable_widgets_signal.connect(
-            self.__disable_enable_widgets
-        )
         self.main_content_panel.stop_watchdog_signal.connect(self.shutdown_watchdog)
 
         self.bottom_panel = Status()
@@ -139,6 +136,9 @@ class MainWindow(QMainWindow):
         self.refresh_button = QPushButton(self.tr("Refresh"))
         self.clear_button = QPushButton(self.tr("Clear"))
         self.restore_button = QPushButton(self.tr("Restore"))
+        self.main_content_panel.disable_enable_widgets_signal.connect(
+            self._disable_enable_widgets
+        )
         self.sort_button = QPushButton(self.tr("Sort"))
         self.save_button = QPushButton(self.tr("Save"))
         self.run_button = QPushButton(self.tr("Run"))
@@ -245,7 +245,7 @@ class MainWindow(QMainWindow):
         self.main_content_panel.todds_controller = self.todds_controller
 
         # Connect Instances Menu Bar signals
-        EventBus().do_activate_current_instance.connect(self.__switch_to_instance)
+        EventBus().do_activate_current_instance.connect(self._switch_to_instance)
 
         # launch the main window
         self._launch_main_window()
@@ -286,13 +286,19 @@ class MainWindow(QMainWindow):
             f"Main window started with launch state: {main_window_launch_state}"
         )
 
-    def __disable_enable_widgets(self, enable: bool) -> None:
+    def _disable_enable_widgets(self, enable: bool) -> None:
         # Disable widgets
         q_app = QApplication.instance()
         if not isinstance(q_app, QApplication):
             return
         for widget in q_app.allWidgets():
-            widget.setEnabled(enable)
+            widget.setEnabled(
+                enable
+                and (
+                    widget is not self.restore_button
+                    or self.main_content_panel.can_restore
+                )
+            )
 
     def closeEvent(self, event: QCloseEvent) -> None:
         """Clean up child windows and resources before closing.
@@ -389,8 +395,9 @@ class MainWindow(QMainWindow):
                 instance.steam_client_integration = True
                 self._set_instance(instance)
 
-    def __switch_to_instance(self, instance: str) -> None:
+    def _switch_to_instance(self, instance: str) -> None:
         """Switch to a different instance."""
+        self.main_content_panel.clear_restore_snapshot()
         self.shutdown_watchdog()
         # Set current instance
         self.settings.current_instance = instance
