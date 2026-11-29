@@ -64,6 +64,8 @@ Checking for RimSort or Workshop mod updates also shows a loading animation and 
 
 Certain errors/warnings are produced based on dependency presence, incompatibilities, load rules, and any potential updates found.
 
+**Restore** applies the current instance’s saved active list to the mods RimSort has discovered, even when either list is empty. Newly discovered mods stay inactive. Restore updates the lists without writing to `ModsConfig.xml` and is available after loading a valid config or saving the current list.
+
 ### Saving and Launching with Incomplete Content Discovery
 
 Before saving, RimSort checks that Core was discovered as valid official content and that official DLC enabled in the existing `ModsConfig.xml` was also discovered. A matching package ID in a local or Workshop mod does not substitute for official content from the selected `Data` directory. An unreadable or malformed existing mod list also triggers a warning because its enabled DLC cannot be checked reliably.

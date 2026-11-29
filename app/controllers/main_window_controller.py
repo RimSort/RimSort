@@ -1,3 +1,5 @@
+from functools import partial
+
 from loguru import logger
 from PySide6.QtCore import QObject, Slot
 from PySide6.QtWidgets import QPushButton
@@ -44,6 +46,15 @@ class MainWindowController(QObject):
             ],
         ):
             button.clicked.connect(signal.emit)
+
+        content = self.main_window.main_content_panel
+        self.main_window.restore_button.setEnabled(content.can_restore)
+        content.restore_availability_changed.connect(
+            self.main_window.restore_button.setEnabled
+        )
+        content.restore_completed.connect(
+            partial(self.main_window.bottom_panel.actions_slot, "restore")
+        )
 
         # Connect check dependencies signal from mods panel
         self.main_window.main_content_panel.mods_panel.check_dependencies_signal.connect(
@@ -201,4 +212,10 @@ class MainWindowController(QObject):
 
     def set_buttons_enabled(self, enabled: bool) -> None:
         for btn in self.buttons:
-            btn.setEnabled(enabled)
+            btn.setEnabled(
+                enabled
+                and (
+                    btn is not self.main_window.restore_button
+                    or self.main_window.main_content_panel.can_restore
+                )
+            )

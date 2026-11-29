@@ -5444,6 +5444,10 @@ Please choose one of the following options to proceed.</source>
         <source>Update available</source>
         <translation>Update available</translation>
     </message>
+    <message>
+        <source>Restored mod list to last saved ModsConfig.xml state</source>
+        <translation>Restored mod list to last saved ModsConfig.xml state</translation>
+    </message>
 </context>
 <context>
     <name>SteamBrowser</name>

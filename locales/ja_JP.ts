@@ -5513,6 +5513,10 @@ Please choose one of the following options to proceed.</source>
         <source>Update available</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Restored mod list to last saved ModsConfig.xml state</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>SteamBrowser</name>
