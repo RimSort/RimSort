@@ -1,6 +1,7 @@
 import os
 import re
 import xml.etree.ElementTree as ET
+from pathlib import Path
 from typing import Any
 from xml.dom import minidom
 
@@ -9,17 +10,19 @@ from loguru import logger
 from psutil import Process
 from PySide6.QtCore import QObject, QThread, QTimer, Signal
 
-from app.controllers.metadata_controller import MetadataController
-from app.models.divider import is_divider_uuid
+from app.controllers.metadata_controller import (
+    MetadataController,
+    read_mods_config_for_display,
+)
 from app.models.search_result import SearchResult
 from app.models.settings import Settings
 from app.utils.file_search import FileSearch
 from app.utils.generic import format_file_size
 from app.utils.ignore_extensions import IGNORE_EXTENSIONS
 from app.utils.mod_utils import get_mod_paths
+from app.utils.schema import ModsConfigStatus
 from app.views.dialogue import show_warning
 from app.views.file_search_dialog import FileSearchDialog
-from app.views.mods_panel import ModsPanel
 
 
 class SearchWorker(QThread):
@@ -614,10 +617,6 @@ class FileSearchController(QObject):
         self.settings = settings
         self.dialog = dialog
         self.metadata_controller = metadata_controller
-        self.mods_panel = ModsPanel(
-            settings=self.settings,
-            metadata_controller=metadata_controller,
-        )
         self.active_mod_ids = (
             active_mod_ids or set()
         )  # This is used for the controller, not the worker
@@ -755,62 +754,23 @@ class FileSearchController(QObject):
         # Set search paths based on the active scope
         root_paths = []
         instance = self.settings.instances[self.settings.current_instance]
-        mod_ids_for_search = set()
-
-        # For active mods, we'll use get_active_mods_paths() directly
-        # This is just for collecting mod IDs for other purposes
-        if scope == "active mods":
-            # Get active mod IDs by extracting folder names from active mod paths
-            active_paths = self.get_active_mods_paths()
-            for path in active_paths:
-                mod_id = os.path.basename(path)
-                mod_ids_for_search.add(mod_id)
-
-        if scope == "inactive mods":
-            # Get inactive mod IDs by extracting folder names from inactive mod paths
-            inactive_paths = self.get_inactive_mods_paths()
-            for path in inactive_paths:
-                mod_id = os.path.basename(path)
-                mod_ids_for_search.add(mod_id)
-
-        if scope == "all mods":
-            # Get all mod IDs by combining active and inactive mods (exclude dividers)
-            all_uuids = {
-                u
-                for u in self.mods_panel.active_mods_list.paths
-                if not is_divider_uuid(u)
-            } | set(self.mods_panel.inactive_mods_list.paths)
-            # Use our helper method to get paths and extract IDs
-            all_paths = self._get_mod_paths(list(all_uuids))
-            for path in all_paths:
-                mod_id = os.path.basename(path)
-                mod_ids_for_search.add(mod_id)
 
         if scope == "all mods":
             root_paths = self.all_mods_path()
-        elif scope == "active mods":
-            # Get direct paths to active mod folders
-            logger.info("Searching in active mods")
-            root_paths = self.get_active_mods_paths()
-            logger.info(f"Found {len(root_paths)} active mod paths")
-            if not root_paths:
-                # Show error if no active mods found
-                show_warning(
-                    title=self.tr("Active Mods Error"),
-                    text=self.tr("No active mods found"),
-                )
+        elif scope in ("active mods", "inactive mods"):
+            status, active_uuids, inactive_uuids = self._resolve_config_mods()
+            if status is ModsConfigStatus.INVALID:
                 return self._on_search_finished()
-        elif scope == "inactive mods":
-            # Get direct paths to inactive mod folders
-            logger.info("Searching in inactive mods")
-            root_paths = self.get_inactive_mods_paths()
-            logger.info(f"Found {len(root_paths)} inactive mod paths")
+            if scope == "active mods":
+                root_paths = get_mod_paths(active_uuids)
+                title = self.tr("Active Mods Error")
+                text = self.tr("No active mods found")
+            else:
+                root_paths = get_mod_paths(inactive_uuids)
+                title = self.tr("Inactive Mods Error")
+                text = self.tr("No inactive mods found")
             if not root_paths:
-                # Show error if no inactive mods found
-                show_warning(
-                    title=self.tr("Inactive Mods Error"),
-                    text=self.tr("No inactive mods found"),
-                )
+                show_warning(title=title, text=text)
                 return self._on_search_finished()
         elif scope == "configs folder" and instance.config_folder:
             root_paths = [instance.config_folder]
@@ -833,6 +793,7 @@ class FileSearchController(QObject):
         # Start the search worker
         # Pass mod_ids_for_search for active/inactive mods to enable filtering
         if scope in ("active mods", "inactive mods"):
+            mod_ids_for_search = {os.path.basename(path) for path in root_paths_list}
             self._start_search_worker(
                 root_paths_list, search_text, options, mod_ids_for_search, scope
             )
@@ -878,11 +839,8 @@ class FileSearchController(QObject):
         Returns:
             List[str]: List of absolute paths to mod folders.
         """
-        active_mods = self.get_active_mods_paths()
-        inactive_mods = self.get_inactive_mods_paths()
-
-        # Combine active and inactive mod paths
-        root_paths = active_mods + inactive_mods
+        _, active_uuids, inactive_uuids = self._resolve_config_mods()
+        root_paths = get_mod_paths(active_uuids + inactive_uuids)
 
         # Log the combined paths for debugging
         logger.info(
@@ -890,31 +848,6 @@ class FileSearchController(QObject):
         )
 
         return root_paths
-
-    def _get_mod_paths(self, uuids: list[str]) -> list[str]:
-        """
-        Helper method to get mod paths from a list of UUIDs.
-
-        Args:
-            uuids (List[str]): List of mod UUID strings.
-
-        Returns:
-            List[str]: List of mod folder paths corresponding to the UUIDs.
-        """
-        # Get direct paths to the mods instead of just mod IDs
-        mod_paths = []
-
-        for uuid in uuids:
-            # Check if the mod is in local metadata
-            mod = self.metadata_controller.get_mod(uuid)
-            if mod is not None:
-                mod_path = mod.mod_path
-                if mod_path is not None and os.path.isdir(mod_path):
-                    mod_paths.append(str(mod_path))
-                    logger.debug(f"Added mod path: {mod_path}")
-
-        logger.info(f"Found {len(mod_paths)} mod paths from {len(uuids)} UUIDs")
-        return mod_paths
 
     def get_specific_mod_paths(self, mod_ids: set[str]) -> list[str]:
         """
@@ -950,6 +883,15 @@ class FileSearchController(QObject):
 
         return specific_paths
 
+    def _resolve_config_mods(self) -> tuple[ModsConfigStatus, list[str], list[str]]:
+        instance = self.settings.instances[self.settings.current_instance]
+        config_path = Path(instance.config_folder) / "ModsConfig.xml"
+        status, package_ids = read_mods_config_for_display(config_path)
+        active_uuids, inactive_uuids, _, _ = (
+            self.metadata_controller.get_mods_from_list(package_ids)
+        )
+        return status, active_uuids, inactive_uuids
+
     def get_active_mods_paths(self) -> list[str]:
         """
         Get direct paths to active mod folders only.
@@ -957,11 +899,7 @@ class FileSearchController(QObject):
         Returns:
             List[str]: List of active mod folder paths.
         """
-        instance = self.settings.instances[self.settings.current_instance]
-        mod_list_path = os.path.join(instance.config_folder, "ModsConfig.xml")
-        active_uuids, _, _, _ = MetadataController.instance().get_mods_from_list(
-            mod_list_path
-        )
+        _, active_uuids, _ = self._resolve_config_mods()
         logger.info(f"Getting paths for {len(active_uuids)} active mods from mod list")
         return get_mod_paths(active_uuids)
 
@@ -972,11 +910,9 @@ class FileSearchController(QObject):
         Returns:
             List[str]: List of inactive mod folder paths.
         """
-        instance = self.settings.instances[self.settings.current_instance]
-        mod_list_path = os.path.join(instance.config_folder, "ModsConfig.xml")
-        _, inactive_uuids, _, _ = MetadataController.instance().get_mods_from_list(
-            mod_list_path
-        )
+        status, _, inactive_uuids = self._resolve_config_mods()
+        if status is ModsConfigStatus.INVALID:
+            return []
         logger.info(
             f"Getting paths for {len(inactive_uuids)} inactive mods from mod list"
         )
