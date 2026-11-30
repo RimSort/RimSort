@@ -36,11 +36,6 @@ from types import TracebackType
 
 from loguru import logger
 
-from app.controllers.app_controller import AppController
-from app.utils.app_info import AppInfo
-from app.utils.single_instance import SingleInstanceLock
-from app.views.dialogue import show_fatal_error
-
 SYSTEM = platform.system()
 # Watchdog conditionals
 if SYSTEM == "Darwin":
@@ -88,12 +83,7 @@ def handle_exception(
     sys.exit()
 
 
-# Uncaught exceptions during the application loop are handled
-# through the function above
-sys.excepthook = handle_exception
-
-
-# Process --dev flag if present (before any other initialization)
+# Process --dev flag if present (before any app import or other initialization)
 if "--dev" in sys.argv:
     os.environ["RIMSORT_DEV"] = "1"
 
@@ -219,6 +209,19 @@ if __name__ == "__main__":
                 sys.exit(2)
         sys.exit(run_mcp_server(mcp_instance))
 
+# Imported only after the headless exits above. AppController pulls in the main
+# window and Qt WebEngine, which a source --mcp launch must not load.
+from app.controllers.app_controller import AppController
+from app.utils.app_info import AppInfo
+from app.utils.single_instance import SingleInstanceLock
+from app.views.dialogue import show_fatal_error
+
+# Uncaught exceptions during the application loop are handled
+# through the function above
+sys.excepthook = handle_exception
+
+
+if __name__ == "__main__":
     # GUI mode continues below with normal initialization
     # Dev mode always enables debug logging; production checks for a DEBUG file
     if AppInfo().is_dev_mode:

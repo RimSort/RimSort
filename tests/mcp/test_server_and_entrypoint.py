@@ -318,6 +318,57 @@ def test_mcp_stdio_session_keeps_stdout_json_only(dev_env: dict[str, str]) -> No
     assert "Starting RimSort MCP server" in stderr
 
 
+_GUI_IMPORT_BLOCKER = """\
+import sys
+
+_BLOCKED = {
+    "PySide6.QtWebEngineCore",
+    "PySide6.QtWebEngineWidgets",
+    "app.controllers.app_controller",
+    "app.views.main_content_panel",
+}
+
+class _BlockGuiStack:
+    def find_spec(self, fullname, path, target=None):
+        if fullname in _BLOCKED:
+            raise ImportError(f"headless MCP imported {fullname}")
+        return None
+
+sys.meta_path.insert(0, _BlockGuiStack())
+print("gui-import-blocker installed", file=sys.stderr)
+"""
+
+
+def test_mcp_does_not_import_the_gui_stack(
+    dev_env: dict[str, str], tmp_path: Path
+) -> None:
+    """``python -m app --mcp`` must not load the window or Qt WebEngine.
+
+    A ``sitecustomize`` hook on the child path raises if those modules are
+    imported. The handshake still has to complete, which is what fails when
+    ``AppController`` is imported before the ``--mcp`` exit.
+    """
+    block_dir = tmp_path / "block-gui-imports"
+    block_dir.mkdir()
+    (block_dir / "sitecustomize.py").write_text(_GUI_IMPORT_BLOCKER, encoding="utf-8")
+    pythonpath = dev_env.get("PYTHONPATH")
+    env = dict(
+        dev_env,
+        PYTHONPATH=(
+            str(block_dir)
+            if not pythonpath
+            else str(block_dir) + os.pathsep + pythonpath
+        ),
+    )
+
+    responses, stderr, returncode = _run_mcp_session(env, [*_handshake()])
+
+    assert returncode == 0, stderr[-4000:]
+    assert "gui-import-blocker installed" in stderr
+    assert "headless MCP imported" not in stderr
+    assert [frame["id"] for frame in responses] == [1]
+
+
 def test_instance_flag_rejects_unknown_instance(
     tmp_path: Path, game_install: GameInstall, config_folder: Path
 ) -> None:

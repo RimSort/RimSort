@@ -246,6 +246,7 @@ With `create_backup=True` (the default) the previous file is copied to `backups/
 - The server operates on the mod list, not on your save files.
 - `analyze_and_sort_modlist` is side-effect free; use it to preview a change.
 - RimSort itself should not be running when you write a mod list, so the GUI cannot overwrite the MCP server's change on exit.
+- The write lock is a process-local `RLock`. Two MCP servers, or the GUI and a server, can still write the same `ModsConfig.xml` without coordinating.
 
 ## Troubleshooting
 
