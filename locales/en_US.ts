@@ -1752,6 +1752,26 @@ Manage mods installed from GitHub releases.</source>
         <source>Failed to open the file with default text editor. It may not exist.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Recent RimSort settings changes may be lost when you close the app. Try &lt;b&gt;Save&lt;/b&gt; again before quitting if you want to keep them.</source>
+        <translation>Recent RimSort settings changes may be lost when you close the app. Try &lt;b&gt;Save&lt;/b&gt; again before quitting if you want to keep them.</translation>
+    </message>
+    <message>
+        <source>This save may be missing from Mod List History. Try &lt;b&gt;Save&lt;/b&gt; again if you want to record it.</source>
+        <translation>This save may be missing from Mod List History. Try &lt;b&gt;Save&lt;/b&gt; again if you want to record it.</translation>
+    </message>
+    <message>
+        <source>Click &lt;b&gt;OK&lt;/b&gt; to continue launching RimWorld.</source>
+        <translation>Click &lt;b&gt;OK&lt;/b&gt; to continue launching RimWorld.</translation>
+    </message>
+    <message>
+        <source>Mod list saved with warnings</source>
+        <translation>Mod list saved with warnings</translation>
+    </message>
+    <message>
+        <source>Your RimWorld mod list was saved.</source>
+        <translation>Your RimWorld mod list was saved.</translation>
+    </message>
 </context>
 <context>
     <name>MainContentController</name>

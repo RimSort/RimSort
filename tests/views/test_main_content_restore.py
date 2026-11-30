@@ -1,8 +1,10 @@
+import sys
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
-from unittest.mock import MagicMock
+from unittest.mock import DEFAULT, MagicMock
+from xml.etree import ElementTree
 
 import pytest
 from PySide6.QtCore import QTimer
@@ -15,8 +17,9 @@ from app.models.instance import Instance
 from app.models.metadata.metadata_factory import create_listed_mod_from_path
 from app.models.metadata.metadata_structure import ListedMod
 from app.models.settings import Settings
+from app.utils import xml
 from app.utils.event_bus import EventBus
-from app.views import dialogue
+from app.views import dialogue, main_content_panel
 from app.views.main_content_panel import MainContent
 from app.views.main_window import MainWindow
 from app.views.status_panel import Status
@@ -74,10 +77,11 @@ def restore_workflow(
     settings = mock_settings_controller.settings
     settings.steam_mods_update_check = False
     settings.modlist_history_enabled = False
+    layout = {"darwin": "mac-sibling", "win32": "windows"}.get(sys.platform, "linux")
     fixtures = {}
     for name in ("Default", "Other"):
         root = tmp_path / name
-        install = make_game_install(root / "RimWorld", "linux", dlcs=("Royalty",))
+        install = make_game_install(root / "RimWorld", layout, dlcs=("Royalty",))
         config_dir = root / "Config"
         config_dir.mkdir()
         settings.instances[name] = Instance(
@@ -315,3 +319,179 @@ def test_restore_without_a_valid_config_after_switch_is_a_noop(
         assert not second.config.exists()
     else:
         assert second.config.read_bytes() == contents
+
+
+@pytest.mark.parametrize("save_and_run", [False, True], ids=["save", "save-and-run"])
+@pytest.mark.parametrize(
+    "failure", ["cancel", "replace", "settings", "history", "both"]
+)
+def test_save_reports_config_outcome(
+    restore_workflow: _RestoreWorkflow,
+    monkeypatch: pytest.MonkeyPatch,
+    qtbot: QtBot,
+    save_and_run: bool,
+    failure: str,
+) -> None:
+    open_window, instance, _ = restore_workflow
+    window = open_window()
+    content = window.main_content_panel
+    original = instance.config.read_bytes()
+    draft = [instance.core, instance.royalty]
+    content._insert_data_into_lists(draft, [])
+    indicator = window.save_button_flashing_animation
+    qtbot.waitUntil(indicator.isActive)
+
+    confirm = MagicMock(return_value=False)
+    fatal = MagicMock()
+    warning = MagicMock()
+    launch = MagicMock()
+    monkeypatch.setattr(dialogue, "confirm_content_discovery_override", confirm)
+    monkeypatch.setattr(dialogue, "show_fatal_error", fatal)
+    monkeypatch.setattr(dialogue, "show_warning", warning)
+    monkeypatch.setattr(
+        dialogue, "show_dialogue_conditional", MagicMock(return_value="Save and Run")
+    )
+    monkeypatch.setattr(main_content_panel, "launch_game_process", launch)
+    monkeypatch.setattr(main_content_panel, "create_backup_in_thread", MagicMock())
+    window.settings.modlist_history_enabled = True
+    snapshots_at_write: dict[str, tuple[str, ...] | None] = {}
+
+    def observe_snapshot(operation: str) -> object:
+        snapshot = content._restore_snapshot
+        snapshots_at_write[operation] = snapshot.active if snapshot else None
+        if failure in (operation, "both"):
+            raise OSError(f"{operation} write denied")
+        return DEFAULT
+
+    save_settings = MagicMock(
+        wraps=Settings.save, side_effect=lambda settings: observe_snapshot("settings")
+    )
+    write_history = MagicMock(
+        wraps=content._modlist_history_service.write_snapshot,
+        side_effect=lambda active, inactive: observe_snapshot("history"),
+    )
+    monkeypatch.setattr(Settings, "save", lambda settings: save_settings(settings))
+    monkeypatch.setattr(
+        content._modlist_history_service, "write_snapshot", write_history
+    )
+    replace = MagicMock(wraps=xml._replace_with_retry)
+    monkeypatch.setattr(xml, "_replace_with_retry", replace)
+    core = Path(instance.core)
+    hidden_core = core.with_name("MissingCore")
+    if failure == "cancel":
+        core.rename(hidden_core)
+    if failure == "replace":
+        replace.side_effect = PermissionError("XML replacement denied")
+
+    (window.run_button if save_and_run else window.save_button).click()
+
+    if failure == "cancel":
+        hidden_core.rename(core)
+        confirm.assert_called_once()
+        replace.assert_not_called()
+    else:
+        confirm.assert_not_called()
+        replace.assert_called_once()
+
+    committed = failure in ("settings", "history", "both")
+    config_bytes = instance.config.read_bytes()
+    assert _paths(window) == (draft, [])
+    if committed:
+        assert config_bytes != original
+        assert [
+            entry.text
+            for entry in ElementTree.fromstring(config_bytes).findall("activeMods/li")
+        ] == ["ludeon.rimworld", "ludeon.rimworld.royalty"]
+        assert not indicator.isActive()
+        fatal.assert_not_called()
+        warning.assert_called_once()
+        assert warning.call_args.kwargs["text"] == "Your RimWorld mod list was saved."
+        operations = warning.call_args.kwargs["information"]
+        assert ("Try <b>Save</b> again before quitting" in operations) == (
+            failure in ("settings", "both")
+        )
+        assert ("Try <b>Save</b> again if you want to record it." in operations) == (
+            failure in ("history", "both")
+        )
+        assert (
+            "Click <b>OK</b> to continue launching RimWorld." in operations
+        ) == save_and_run
+        save_settings.assert_called_once()
+        write_history.assert_called_once()
+        assert snapshots_at_write == {"settings": tuple(draft), "history": tuple(draft)}
+        if save_and_run:
+            launch.assert_called_once()
+        else:
+            launch.assert_not_called()
+        content._insert_data_into_lists([instance.core], [instance.royalty])
+    else:
+        assert config_bytes == original
+        assert indicator.isActive()
+        assert fatal.call_count == (failure == "replace")
+        warning.assert_not_called()
+        save_settings.assert_not_called()
+        write_history.assert_not_called()
+        launch.assert_not_called()
+
+    window.restore_button.click()
+
+    expected = (draft, []) if committed else ([instance.core], [instance.royalty])
+    assert _paths(window) == expected
+    assert not indicator.isActive()
+    assert instance.config.read_bytes() == config_bytes
+
+
+def test_save_indicator_stays_clear_after_unchanged_retry_fails(
+    restore_workflow: _RestoreWorkflow,
+    mock_settings_controller: MagicMock,
+    monkeypatch: pytest.MonkeyPatch,
+    qtbot: QtBot,
+) -> None:
+    open_window, instance, _ = restore_workflow
+    mock_settings_controller.settings.duplicate_mods_warning = False
+    game = Path(instance.core).parents[1]
+    mods = game / "Mods"
+    preferred, selected = mods / "ExampleMod", mods / "ExampleModBackup"
+    for folder in (preferred, selected):
+        about = folder / "About"
+        about.mkdir(parents=True)
+        (about / "About.xml").write_text(
+            "<ModMetaData><name>Example</name><packageId>test.example</packageId>"
+            "<supportedVersions><li>1.7</li></supportedVersions></ModMetaData>",
+            encoding="utf-8",
+        )
+        valid, mod = create_listed_mod_from_path(folder, "1.7", mods, game, None)
+        assert valid
+        instance.metadata[str(folder)] = mod
+    window = open_window()
+    draft = [instance.core, str(selected)]
+    window.main_content_panel._insert_data_into_lists(
+        draft, [instance.royalty, str(preferred)]
+    )
+    indicator = window.save_button_flashing_animation
+    qtbot.waitUntil(indicator.isActive)
+
+    window.save_button.click()
+
+    assert [
+        entry.text
+        for entry in ElementTree.parse(instance.config).findall("activeMods/li")
+    ] == ["ludeon.rimworld", "test.example"]
+    assert _paths(window)[0] == draft
+    assert not indicator.isActive()
+
+    committed = instance.config.read_bytes()
+    monkeypatch.setattr(
+        xml, "_replace_with_retry", MagicMock(side_effect=PermissionError("denied"))
+    )
+    fatal = MagicMock()
+    monkeypatch.setattr(dialogue, "show_fatal_error", fatal)
+
+    window.save_button.click()
+
+    fatal.assert_called_once()
+    assert instance.config.read_bytes() == committed
+    assert _paths(window)[0] == draft
+    assert not indicator.isActive()
+    window.restore_button.click()
+    assert _paths(window)[0] == [instance.core, str(preferred)]

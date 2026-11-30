@@ -14,7 +14,6 @@ from app.controllers.theme_controller import ThemeController
 from app.models.metadata.metadata_factory import create_listed_mod_from_path
 from app.models.metadata.metadata_mediator import MetadataMediator
 from app.services.import_export_service import ExportData, ImportExportService
-from app.utils.event_bus import EventBus
 from app.views import dialogue
 from app.views.main_content_panel import MainContent
 from app.views.settings_dialog import SettingsDialog
@@ -169,13 +168,10 @@ def test_cancel_preserves_original_list_and_state(
     monkeypatch.setattr(
         dialogue, "confirm_content_discovery_override", confirm, raising=False
     )
-    stopped: list[bool] = []
-    EventBus().do_save_button_animation_stop.connect(lambda: stopped.append(True))
     assert MainContent._do_save(mc) is False
     assert confirm.call_args.kwargs["action_text"] == "Save anyway"
     assert config.read_bytes() == original
     assert_save_state_unchanged(mc, history_spy)
-    assert stopped == [True]
 
 
 def test_real_save_warning_supports_qobject_controller(
