@@ -2525,6 +2525,10 @@ Manage mods installed from GitHub releases.</source>
         <translation>저장</translation>
     </message>
     <message>
+        <source>Save (unsaved changes)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Run</source>
         <translation>실행</translation>
     </message>
@@ -4693,6 +4697,10 @@ Alternative Dependencies:</source>
         <translation>유효하지 않은 게임 위치</translation>
     </message>
     <message>
+        <source>Could not save the Save button blinking preference.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Invalid Local Mods Folder</source>
         <translation>잘못된 로컬 Mods 폴더</translation>
     </message>
@@ -5278,6 +5286,10 @@ Name of folder will be used as name of the theme and any invalid theme will be i
     <message>
         <source>Appearance</source>
         <translation>모습</translation>
+    </message>
+    <message>
+        <source>Disable Save button blinking</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Render Unity Rich Text in mod descriptions</source>

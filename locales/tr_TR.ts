@@ -2528,6 +2528,10 @@ Manage mods installed from GitHub releases.</source>
         <translation>Kaydetmek</translation>
     </message>
     <message>
+        <source>Save (unsaved changes)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Run</source>
         <translation>Koşmak</translation>
     </message>
@@ -4692,6 +4696,10 @@ An alternative updated mod is recommended:
         <translation>Geçersiz Oyun Konumu</translation>
     </message>
     <message>
+        <source>Could not save the Save button blinking preference.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Invalid Local Mods Folder</source>
         <translation>Geçersiz Yerel Modlar Klasörü</translation>
     </message>
@@ -5387,6 +5395,10 @@ Bu, indirme hataları ve silinen modlar gibi indirme modlarının yeniden düzen
     <message>
         <source>Appearance</source>
         <translation>Dış görünüş</translation>
+    </message>
+    <message>
+        <source>Disable Save button blinking</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>To add your own theme / stylesheet 

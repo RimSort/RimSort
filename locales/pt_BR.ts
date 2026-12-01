@@ -2529,6 +2529,10 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
         <translation>Salvar</translation>
     </message>
     <message>
+        <source>Save (unsaved changes)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Run</source>
         <translation>Executar</translation>
     </message>
@@ -4701,6 +4705,10 @@ Um mod alternativo atualizado é recomendado:
         <translation>Localização de jogo inválida</translation>
     </message>
     <message>
+        <source>Could not save the Save button blinking preference.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Invalid Local Mods Folder</source>
         <translation>Pasta de mods locais inválidos</translation>
     </message>
@@ -5288,6 +5296,10 @@ O nome da pasta será usado como nome do tema e qualquer tema inválido será ig
     <message>
         <source>Appearance</source>
         <translation>Aparência</translation>
+    </message>
+    <message>
+        <source>Disable Save button blinking</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Render Unity Rich Text in mod descriptions</source>

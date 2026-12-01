@@ -2526,6 +2526,10 @@ Manage mods installed from GitHub releases.</source>
         <translation>Enregistrer</translation>
     </message>
     <message>
+        <source>Save (unsaved changes)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Run</source>
         <translation>Exécuter</translation>
     </message>
@@ -4690,6 +4694,10 @@ Alternative Dependencies:</source>
         <translation>Emplacement de jeu invalide</translation>
     </message>
     <message>
+        <source>Could not save the Save button blinking preference.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Invalid Local Mods Folder</source>
         <translation>Dossier de modules locaux invalide</translation>
     </message>
@@ -4861,6 +4869,10 @@ Cela peut potentiellement empêcher certains problèmes de téléchargement de m
     <message>
         <source>Appearance</source>
         <translation>Apparence</translation>
+    </message>
+    <message>
+        <source>Disable Save button blinking</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>To add your own theme / stylesheet 

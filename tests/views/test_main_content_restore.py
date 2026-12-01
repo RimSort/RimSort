@@ -8,20 +8,29 @@ from xml.etree import ElementTree
 
 import pytest
 from PySide6.QtCore import QTimer
-from PySide6.QtWidgets import QApplication, QLabel, QMainWindow, QPushButton
+from PySide6.QtWidgets import (
+    QApplication,
+    QLabel,
+    QMainWindow,
+    QMessageBox,
+    QPushButton,
+)
 from pytestqt.qtbot import QtBot
 
 from app.controllers.main_window_controller import MainWindowController
 from app.controllers.metadata_controller import MetadataController
+from app.controllers.settings_controller import SettingsController
 from app.models.instance import Instance
 from app.models.metadata.metadata_factory import create_listed_mod_from_path
 from app.models.metadata.metadata_structure import ListedMod
 from app.models.settings import Settings
 from app.utils import xml
+from app.utils.app_info import AppInfo
 from app.utils.event_bus import EventBus
 from app.views import dialogue, main_content_panel
 from app.views.main_content_panel import MainContent
 from app.views.main_window import MainWindow
+from app.views.settings_dialog import SettingsDialog
 from app.views.status_panel import Status
 from tests.game_layout_fixtures import make_game_install, make_mods_config
 
@@ -43,9 +52,12 @@ class _RestoreWindow(MainWindow):
         self.clear_button = QPushButton(self)
         self.restore_button = QPushButton(self)
         self.sort_button = QPushButton(self)
-        self.save_button = QPushButton(self)
+        self.save_button = QPushButton("Save", self)
         self.run_button = QPushButton(self)
         self.save_button_flashing_animation = QTimer(self)
+        self.save_button_flashing_animation.timeout.connect(
+            partial(EventBus().do_button_animation.emit, self.save_button)
+        )
         self.controller = MainWindowController(self)
         self.controller.setParent(self)
         EventBus().do_activate_current_instance.connect(self._switch_to_instance)
@@ -149,6 +161,213 @@ def restore_workflow(
 def _paths(window: _RestoreWindow) -> tuple[list[str], list[str]]:
     mods_panel = window.main_content_panel.mods_panel
     return mods_panel.active_mods_list.paths, mods_panel.inactive_mods_list.paths
+
+
+def _create_settings_controller(
+    window: _RestoreWindow, monkeypatch: pytest.MonkeyPatch, qtbot: QtBot
+) -> SettingsController:
+    resources = Path(__file__).resolve().parents[2]
+    monkeypatch.setattr(AppInfo(), "_theme_data_folder", resources / "themes")
+    monkeypatch.setattr(AppInfo(), "_language_data_folder", resources / "locales")
+    window.settings.save()
+    dialog = SettingsDialog()
+    qtbot.addWidget(dialog)
+    return SettingsController(window.settings, dialog)
+
+
+@pytest.mark.parametrize(
+    "scenario",
+    [
+        "themed",
+        "system",
+        "normalized_font",
+        "canceled_sorting",
+        "rejected_location",
+        "unavailable_mods",
+        "unavailable_workshop",
+    ],
+)
+def test_disabling_save_button_blinking_keeps_pending_changes(
+    restore_workflow: _RestoreWorkflow,
+    monkeypatch: pytest.MonkeyPatch,
+    qtbot: QtBot,
+    scenario: str,
+) -> None:
+    open_window, instance, _ = restore_workflow
+    window = open_window()
+    window.settings.enable_themes = scenario != "system"
+    if scenario == "normalized_font":
+        window.settings.font_size = 24
+    workshop = instance.config.parent / "workshop"
+    workshop_mods = workshop / "content" / "294100"
+    workshop_manifest = workshop / "appworkshop_294100.acf"
+    if scenario == "unavailable_workshop":
+        workshop_mods.mkdir(parents=True)
+        workshop_manifest.touch()
+        steam_settings = window.settings.instances[window.settings.current_instance]
+        steam_settings.workshop_folder = str(workshop_mods)
+        steam_settings.steam_client_integration = True
+        steam_settings.launch_via_steam_protocol = True
+    settings_controller = _create_settings_controller(window, monkeypatch, qtbot)
+    dialog = settings_controller.settings_dialog
+    if scenario == "canceled_sorting":
+        settings_controller.show_settings_dialog("Sorting")
+        dialog.use_moddependencies_as_loadTheseBefore.click()
+        dialog.global_cancel_button.click()
+    if scenario == "rejected_location":
+        warning = MagicMock()
+        monkeypatch.setattr(QMessageBox, "warning", warning)
+        settings_controller.show_settings_dialog("Locations")
+        dialog.config_folder_location.setText(
+            str(instance.config.parent / "MissingConfig")
+        )
+        dialog.global_ok_button.click()
+        warning.assert_called_once()
+        dialog.global_cancel_button.click()
+    settings_controller.show_settings_dialog("Appearance")
+    assert dialog.tab_widget.tabText(dialog.tab_widget.currentIndex()) == "Appearance"
+    assert not dialog.disable_save_button_blinking_checkbox.isChecked()
+
+    original_config = instance.config.read_bytes()
+    window.main_content_panel._insert_data_into_lists(
+        [instance.core, instance.royalty], []
+    )
+    timer = window.save_button_flashing_animation
+    assert timer.isActive()
+    timer.timeout.emit()
+    assert window.save_button.objectName() == "indicator"
+
+    dialog.disable_save_button_blinking_checkbox.click()
+    dialog.global_cancel_button.click()
+    assert timer.isActive()
+    if scenario == "unavailable_mods":
+        missing = Path(settings_controller.active_instance.local_folder)
+        missing.rename(missing.with_name("UnavailableMods"))
+        monkeypatch.setattr(QMessageBox, "warning", MagicMock())
+    settings_controller.show_settings_dialog("Appearance")
+    assert not dialog.disable_save_button_blinking_checkbox.isChecked()
+
+    if scenario == "unavailable_workshop":
+        workshop_manifest.unlink()
+    dialog.disable_save_button_blinking_checkbox.click()
+    dialog.global_ok_button.click()
+
+    assert not timer.isActive()
+    assert window.save_button.objectName() == ""
+    assert window.save_button.text() == "Save (unsaved changes)"
+    assert _paths(window) == ([instance.core, instance.royalty], [])
+    assert instance.config.read_bytes() == original_config
+    if scenario == "unavailable_workshop":
+        workshop_manifest.touch()
+    reloaded_settings = Settings()
+    reloaded_settings.load()
+    reloaded_instance = reloaded_settings.instances[reloaded_settings.current_instance]
+    assert reloaded_settings.disable_save_button_blinking
+    assert reloaded_instance.config_folder == str(instance.config.parent)
+    assert not reloaded_settings.use_moddependencies_as_loadTheseBefore
+    assert reloaded_settings.font_size == (24 if scenario == "normalized_font" else 12)
+    if scenario == "unavailable_workshop":
+        assert reloaded_instance.workshop_folder == str(workshop_mods)
+        assert reloaded_instance.steam_client_integration
+        assert reloaded_instance.launch_via_steam_protocol
+
+    settings_controller.show_settings_dialog("Appearance")
+    assert dialog.disable_save_button_blinking_checkbox.isChecked()
+    dialog.disable_save_button_blinking_checkbox.click()
+    dialog.global_ok_button.click()
+
+    assert timer.isActive()
+    assert window.save_button.text() == "Save"
+    assert _paths(window) == ([instance.core, instance.royalty], [])
+
+    if scenario == "themed":
+        settings_controller.show_settings_dialog("Appearance")
+        dialog.disable_save_button_blinking_checkbox.click()
+        themes = dialog.themes_combobox
+        themes.setItemText(themes.currentIndex(), "Replacement")
+        monkeypatch.setattr(
+            settings_controller.theme_controller, "apply_selected_theme", MagicMock()
+        )
+        with qtbot.waitSignal(EventBus().do_refresh_mods_lists):
+            dialog.global_ok_button.click()
+        assert window.settings.disable_save_button_blinking
+        assert window.settings.theme_name == "Replacement"
+
+
+@pytest.mark.parametrize("contents", [None, "[", "[]"])
+def test_blinking_preference_save_can_be_retried(
+    restore_workflow: _RestoreWorkflow,
+    monkeypatch: pytest.MonkeyPatch,
+    qtbot: QtBot,
+    contents: str | None,
+) -> None:
+    open_window, instance, _ = restore_workflow
+    window = open_window()
+    controller = _create_settings_controller(window, monkeypatch, qtbot)
+    dialog = controller.settings_dialog
+    window.main_content_panel._insert_data_into_lists(
+        [instance.core, instance.royalty], []
+    )
+    controller.show_settings_dialog("Appearance")
+    dialog.disable_save_button_blinking_checkbox.click()
+    settings_file = AppInfo().app_settings_file
+    original_settings = settings_file.read_bytes()
+    if contents is None:
+        settings_file.unlink()
+    else:
+        settings_file.write_text(contents, encoding="utf-8")
+    warning = MagicMock()
+    monkeypatch.setattr(QMessageBox, "warning", warning)
+
+    dialog.global_ok_button.click()
+
+    warning.assert_called_once()
+    assert dialog.isVisible()
+    assert not window.settings.disable_save_button_blinking
+    assert window.save_button_flashing_animation.isActive()
+    assert _paths(window) == ([instance.core, instance.royalty], [])
+
+    settings_file.write_bytes(original_settings)
+    dialog.global_ok_button.click()
+
+    assert not dialog.isVisible()
+    assert window.save_button.text() == "Save (unsaved changes)"
+    assert _paths(window) == ([instance.core, instance.royalty], [])
+
+
+@pytest.mark.parametrize("action", ["save", "restore", "failed_save"])
+def test_steady_save_indicator_tracks_unsaved_changes(
+    restore_workflow: _RestoreWorkflow,
+    monkeypatch: pytest.MonkeyPatch,
+    action: str,
+) -> None:
+    open_window, instance, _ = restore_workflow
+    window = open_window()
+    window.settings.disable_save_button_blinking = True
+
+    window.main_content_panel._insert_data_into_lists(
+        [instance.core, instance.royalty], []
+    )
+
+    assert not window.save_button_flashing_animation.isActive()
+    assert window.save_button.text() == "Save (unsaved changes)"
+
+    if action == "failed_save":
+        monkeypatch.setattr(
+            window.main_content_panel._import_export_service,
+            "save_to_mods_config",
+            MagicMock(side_effect=OSError("Could not write ModsConfig.xml")),
+        )
+        monkeypatch.setattr(dialogue, "show_fatal_error", MagicMock())
+
+    if action == "restore":
+        window.restore_button.click()
+    else:
+        window.save_button.click()
+
+    assert not window.save_button_flashing_animation.isActive()
+    expected_label = "Save (unsaved changes)" if action == "failed_save" else "Save"
+    assert window.save_button.text() == expected_label
 
 
 def test_restore_when_every_mod_was_active(

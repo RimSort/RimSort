@@ -2529,6 +2529,10 @@ Manage mods installed from GitHub releases.</source>
         <translation>Сохранить</translation>
     </message>
     <message>
+        <source>Save (unsaved changes)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Run</source>
         <translation>Запустить</translation>
     </message>
@@ -4703,6 +4707,10 @@ Alternative Dependencies:</source>
         <translation>Неверное расположение игры</translation>
     </message>
     <message>
+        <source>Could not save the Save button blinking preference.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Invalid Local Mods Folder</source>
         <translation>Неверная папка локальных модов</translation>
     </message>
@@ -5290,6 +5298,10 @@ Name of folder will be used as name of the theme and any invalid theme will be i
     <message>
         <source>Appearance</source>
         <translation>Внешний вид</translation>
+    </message>
+    <message>
+        <source>Disable Save button blinking</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Render Unity Rich Text in mod descriptions</source>
