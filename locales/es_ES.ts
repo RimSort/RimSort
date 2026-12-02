@@ -2527,6 +2527,10 @@ Manage mods installed from GitHub releases.</source>
         <translation>Guardar</translation>
     </message>
     <message>
+        <source>Save (unsaved changes)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Run</source>
         <translation>Ejecutar</translation>
     </message>
@@ -4691,6 +4695,10 @@ Alternative Dependencies:</source>
         <translation>Ubicación del juego no válida</translation>
     </message>
     <message>
+        <source>Could not save the Save button blinking preference.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Invalid Local Mods Folder</source>
         <translation>Carpeta de mods locales no válida</translation>
     </message>
@@ -5277,6 +5285,10 @@ El nombre de la carpeta se usará como nombre del tema y cualquier tema inválid
     <message>
         <source>Appearance</source>
         <translation>Apariencia</translation>
+    </message>
+    <message>
+        <source>Disable Save button blinking</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Render Unity Rich Text in mod descriptions</source>

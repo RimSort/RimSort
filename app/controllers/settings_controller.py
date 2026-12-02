@@ -5,7 +5,7 @@ from pathlib import Path
 
 from loguru import logger
 from PySide6.QtCore import QObject, Slot
-from PySide6.QtWidgets import QApplication, QLineEdit, QMessageBox
+from PySide6.QtWidgets import QApplication, QLineEdit, QMessageBox, QWidget
 
 from app.controllers.instance_controller import InstanceController
 from app.controllers.language_controller import LanguageController
@@ -76,6 +76,7 @@ class SettingsController(QObject):
 
         self.settings = model
         self.settings_dialog = view
+        self._settings_inputs_at_open: dict[QWidget, object] | None = None
 
         self._last_file_dialog_path = str(Path.home())
 
@@ -180,6 +181,7 @@ class SettingsController(QObject):
         if tab_name:
             self.settings_dialog.switch_to_tab(tab_name)
         self.settings_dialog.show()
+        self._settings_inputs_at_open = self.settings_dialog.other_settings_values()
         self._show_steam_integration_warnings()
 
     def set_instance(self, instance: Instance) -> None:
@@ -222,6 +224,7 @@ class SettingsController(QObject):
         if not answer.exec_is_positive():
             return
 
+        self._settings_inputs_at_open = None
         self.settings = Settings()
         self._update_view_from_model()
 
@@ -231,6 +234,7 @@ class SettingsController(QObject):
         Close the settings dialog without saving the settings.
         """
         self.settings_dialog.close()
+        self._settings_inputs_at_open = None
         self._update_view_from_model()
 
     def _on_locations_path_selected(self, path: str) -> None:
@@ -318,6 +322,18 @@ class SettingsController(QObject):
         """
         Close the settings dialog, update the model from the view, and save the settings.
         """
+        disable_blinking = (
+            self.settings_dialog.disable_save_button_blinking_checkbox.isChecked()
+        )
+        if (
+            disable_blinking != self.settings.disable_save_button_blinking
+            and self._settings_inputs_at_open
+            == self.settings_dialog.other_settings_values()
+        ):
+            # Apply the reminder without reloading the mod list or revalidating paths.
+            self._save_dialog_settings(disable_blinking, blinking_only=True)
+            return
+
         # Update the model from the view before saving to ensure validation checks have the latest data
         self._update_model_from_view()
 
@@ -371,8 +387,7 @@ class SettingsController(QObject):
 
         # If all validations pass, save settings and close dialog
         self._warn_unresolved_game_content(game_folder_text)
-        self.settings.save()
-        self.settings_dialog.close()
+        self._save_dialog_settings(disable_blinking)
         self.theme_controller.set_font(
             self.settings.font_family,
             self.settings.font_size,
@@ -383,6 +398,36 @@ class SettingsController(QObject):
         )
         # Do a full refresh after updating the settings
         EventBus().do_refresh_mods_lists.emit()
+
+    def _save_dialog_settings(
+        self, disable_blinking: bool, *, blinking_only: bool = False
+    ) -> None:
+        previous_blinking_preference = self.settings.disable_save_button_blinking
+        if blinking_only:
+            try:
+                self.settings._save_blinking_preference(disable_blinking)
+            except OSError, TypeError, ValueError:
+                logger.exception("Could not save the Save button blinking preference")
+                QMessageBox.warning(
+                    self.settings_dialog,
+                    self.settings_dialog.windowTitle(),
+                    self.tr("Could not save the Save button blinking preference."),
+                )
+                return
+
+        self.settings.disable_save_button_blinking = disable_blinking
+        if not blinking_only:
+            try:
+                self.settings.save()
+            except OSError:
+                self.settings.disable_save_button_blinking = (
+                    previous_blinking_preference
+                )
+                raise
+        self.settings_dialog.close()
+        self._settings_inputs_at_open = None
+        if disable_blinking != previous_blinking_preference:
+            EventBus().save_button_blinking_changed.emit()
 
     @Slot()
     def _on_locations_autodetect_button_clicked(self) -> None:

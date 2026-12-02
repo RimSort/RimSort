@@ -74,6 +74,8 @@ Before saving, RimSort checks that Core was discovered as valid official content
 
 A canceled or failed config write keeps edited lists marked as unsaved. Once the config is written, **Restore** and **Save and Run** use the new list. RimSort shows a separate warning if it cannot save its settings or record mod list history. You can retry with **Save**. During **Save and Run**, click **OK** to continue launching RimWorld.
 
+To use a steady reminder for unsaved mod list changes, turn on **Disable Save button blinking** in **Settings → Appearance**. The button displays **Save (unsaved changes)** until you save or return to the saved list.
+
 For a direct launch with a valid executable but unresolved content, RimSort offers a separate **Run anyway** confirmation, again with **Cancel** as the default. This does not repair content discovery or change the configured paths. Launching through the Steam protocol remains available when Steam Client Integration is enabled. If **Save and Run** is selected, a canceled or failed save stops the launch, including texture optimization and Steam app-ID file changes.
 
 ## External Metadata

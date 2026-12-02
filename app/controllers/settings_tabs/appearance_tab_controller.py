@@ -57,6 +57,10 @@ class AppearanceTabController(BaseTabController):
         )
 
     def update_view_from_model(self) -> None:
+        self.dialog.disable_save_button_blinking_checkbox.setChecked(
+            self.settings.disable_save_button_blinking
+        )
+
         # Theme
         self.dialog.enable_themes_checkbox.setChecked(self.settings.enable_themes)
         self._theme_controller.populate_themes_combobox(self.dialog.themes_combobox)

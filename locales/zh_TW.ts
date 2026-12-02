@@ -2526,6 +2526,10 @@ Manage mods installed from GitHub releases.</source>
         <translation>保存</translation>
     </message>
     <message>
+        <source>Save (unsaved changes)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Run</source>
         <translation>運行</translation>
     </message>
@@ -4697,6 +4701,10 @@ Alternative Dependencies:</source>
         <translation>遊戲地點無效</translation>
     </message>
     <message>
+        <source>Could not save the Save button blinking preference.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Invalid Local Mods Folder</source>
         <translation>無效的本地 Mod 資料夾</translation>
     </message>
@@ -5260,6 +5268,10 @@ This may potentially prevent some issues with downloading mods such as download 
     <message>
         <source>Appearance</source>
         <translation>外貌</translation>
+    </message>
+    <message>
+        <source>Disable Save button blinking</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Render Unity Rich Text in mod descriptions</source>

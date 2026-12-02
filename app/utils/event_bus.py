@@ -106,6 +106,7 @@ class EventBus(QObject):
     do_button_animation = Signal(QPushButton)
     do_save_button_animation_start = Signal()
     do_save_button_animation_stop = Signal()
+    save_button_blinking_changed = Signal()
     do_refresh_mods_lists = Signal()
     do_clear_active_mods_list = Signal()
     do_restore_active_mods_list = Signal()

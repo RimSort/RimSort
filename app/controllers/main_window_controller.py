@@ -1,7 +1,7 @@
 from functools import partial
 
 from loguru import logger
-from PySide6.QtCore import QObject, Slot
+from PySide6.QtCore import QCoreApplication, QObject, Slot
 from PySide6.QtWidgets import QPushButton
 
 from app.controllers.metadata_controller import MetadataController
@@ -66,9 +66,10 @@ class MainWindowController(QObject):
         EventBus().do_save_button_animation_stop.connect(
             self.on_save_button_animation_stop
         )
-        EventBus().list_updated_signal.connect(
+        EventBus().list_updated_signal.connect(self.on_save_button_animation_start)
+        EventBus().save_button_blinking_changed.connect(
             self.on_save_button_animation_start
-        )  # Save btn animation
+        )
         EventBus().refresh_started.connect(self.on_refresh_started)
         EventBus().refresh_finished.connect(self.on_refresh_finished)
 
@@ -181,34 +182,41 @@ class MainWindowController(QObject):
 
     @Slot()
     def on_save_button_animation_start(self) -> None:
-        logger.debug(
-            "Active mods list has been updated. Managing save button animation state."
-        )
         current_mod_uuids = [
             u
             for u in self.main_window.main_content_panel.mods_panel.active_mods_list.paths
             if not is_divider_uuid(u)
         ]
-        if (
+        self._set_save_button_indicator(
             current_mod_uuids
             != self.main_window.main_content_panel.active_mods_uuids_last_save
-        ):
-            if not self.main_window.save_button_flashing_animation.isActive():
-                logger.debug("Starting save button animation")
-                self.main_window.save_button_flashing_animation.start(
-                    500
-                )  # Blink every 500 milliseconds
-        else:
-            self.on_save_button_animation_stop()
+        )
 
     @Slot()
     def on_save_button_animation_stop(self) -> None:
-        # Stop the save button from blinking if it is blinking
-        if self.main_window.save_button_flashing_animation.isActive():
-            self.main_window.save_button_flashing_animation.stop()
-            self.main_window.save_button.setObjectName("")
-            self.main_window.save_button.style().unpolish(self.main_window.save_button)
-            self.main_window.save_button.style().polish(self.main_window.save_button)
+        self._set_save_button_indicator(False)
+
+    def _set_save_button_indicator(self, has_unsaved_changes: bool) -> None:
+        show_steady_indicator = (
+            has_unsaved_changes
+            and self.main_window.settings.disable_save_button_blinking
+        )
+        save_button = self.main_window.save_button
+        save_button.setText(
+            QCoreApplication.translate("MainWindow", "Save (unsaved changes)")
+            if show_steady_indicator
+            else QCoreApplication.translate("MainWindow", "Save")
+        )
+        timer = self.main_window.save_button_flashing_animation
+        if has_unsaved_changes and not show_steady_indicator:
+            if not timer.isActive():
+                logger.debug("Starting save button animation")
+                timer.start(500)
+            return
+
+        timer.stop()
+        if save_button.objectName() == "indicator":
+            self.on_button_animation(save_button)
 
     def set_buttons_enabled(self, enabled: bool) -> None:
         for btn in self.buttons:

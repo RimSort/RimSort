@@ -176,6 +176,7 @@ class Settings(QObject):
         # Theme
         self.enable_themes: bool = True
         self.theme_name: str = "RimPy"
+        self.disable_save_button_blinking: bool = False
 
         self.font_family: str = QApplication.font().family()
         self.font_size: int = 12
@@ -466,8 +467,16 @@ class Settings(QObject):
             self._debug_file.unlink(missing_ok=True)
 
         self._validate_steam_integration_config()
-
         atomic_json_dump(self._to_dict(), str(self._settings_file), indent=4)
+
+    def _save_blinking_preference(self, disabled: bool) -> None:
+        """Persist the preference without writing other in-memory settings."""
+        with self._settings_file.open(encoding="utf-8") as settings_file:
+            data = json.load(settings_file)
+        if not isinstance(data, dict):
+            raise TypeError("Settings file must contain a JSON object")
+        data["disable_save_button_blinking"] = disabled
+        atomic_json_dump(data, str(self._settings_file), indent=4)
 
     def handle_corrupted_settings(self) -> None:
         use_old_backup = False

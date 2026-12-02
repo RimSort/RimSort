@@ -2526,6 +2526,10 @@ Manage mods installed from GitHub releases.</source>
         <translation>Speichern</translation>
     </message>
     <message>
+        <source>Save (unsaved changes)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Run</source>
         <translation>Laufen</translation>
     </message>
@@ -4690,6 +4694,10 @@ Alternative Dependencies:</source>
         <translation>Ungültiger Spielstandort</translation>
     </message>
     <message>
+        <source>Could not save the Save button blinking preference.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Invalid Local Mods Folder</source>
         <translation>Ungültiger lokaler Mods-Ordner</translation>
     </message>
@@ -5276,6 +5284,10 @@ Der Name des Ordners wird als Name des Themas verwendet und jedes ungültige The
     <message>
         <source>Appearance</source>
         <translation>Aussehen</translation>
+    </message>
+    <message>
+        <source>Disable Save button blinking</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Render Unity Rich Text in mod descriptions</source>
