@@ -241,12 +241,16 @@ def _clear_then_ok(
     settings_dialog.game_location.text.return_value = game_folder
     settings_dialog.config_folder_location.text.return_value = ""
     settings_dialog.local_mods_folder_location.text.return_value = ""
+    settings_dialog.disable_save_button_blinking_checkbox.isChecked.return_value = (
+        settings.disable_save_button_blinking
+    )
     controller = SettingsController.__new__(SettingsController)
     controller.settings = settings
     controller.settings_dialog = settings_dialog
     controller.theme_controller = MagicMock()
     controller._sorting_tab_controller = tab
     controller._tab_controllers = {"sorting": tab}
+    controller._settings_inputs_at_open = None
     monkeypatch.setattr(
         controller, "_validate_game_location", lambda path: (path != "/bad", "bad")
     )
@@ -306,6 +310,28 @@ class TestClearIgnoredDuplicateModsOnOk:
         )
 
         settings_dialog.game_location.text.return_value = ""
+        controller._on_global_ok_button_clicked()
+
+        assert settings.ignored_duplicate_mods == {}
+        assert saved == [{}]
+
+    def test_blinking_only_shortcut_does_not_drop_pending_clear(
+        self,
+        sorting_tab: tuple[SortingTabController, Settings, MagicMock],
+        monkeypatch: pytest.MonkeyPatch,
+    ) -> None:
+        """Clear plus a blinking toggle must take the full save path."""
+        _tab, settings, _dialog = sorting_tab
+        controller, settings_dialog, saved = _clear_then_ok(
+            sorting_tab, monkeypatch, "/bad"
+        )
+        settings_dialog.game_location.text.return_value = ""
+        settings_dialog.disable_save_button_blinking_checkbox.isChecked.return_value = (
+            not settings.disable_save_button_blinking
+        )
+        controller._settings_inputs_at_open = {}
+        settings_dialog.other_settings_values.return_value = {}
+
         controller._on_global_ok_button_clicked()
 
         assert settings.ignored_duplicate_mods == {}

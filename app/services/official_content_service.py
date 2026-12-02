@@ -3,11 +3,11 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
-from xml.etree import ElementTree
 
 from app.models.metadata.metadata_structure import AboutXmlMod, ListedMod, ModType
 from app.services.game_layout_service import resolve_game_layout
 from app.utils.constants import RIMWORLD_PACKAGE_IDS
+from app.utils.schema import ModsConfigStatus, read_mods_config
 
 _OFFICIAL_PACKAGE_IDS = frozenset(RIMWORLD_PACKAGE_IDS)
 
@@ -21,26 +21,6 @@ class OfficialContentIssues:
     @property
     def has_issues(self) -> bool:
         return bool(self.missing_package_ids) or self.config_unreadable
-
-
-def _read_enabled_official_ids(path: Path) -> tuple[set[str], bool]:
-    try:
-        if not path.exists():
-            return set(), False
-        root = ElementTree.parse(path).getroot()
-        active = root.find("activeMods")
-        if root.tag != "ModsConfigData" or active is None:
-            return set(), True
-        package_ids: set[str] = set()
-        for item in active:
-            if item.tag != "li" or not item.text or not item.text.strip() or len(item):
-                return set(), True
-            package_id = item.text.strip().casefold().removesuffix("_steam")
-            if package_id in _OFFICIAL_PACKAGE_IDS:
-                package_ids.add(package_id)
-        return package_ids, False
-    except OSError, ElementTree.ParseError, ValueError:
-        return set(), True
 
 
 def find_official_content_issues(
@@ -67,10 +47,14 @@ def find_official_content_issues(
                     discovered.add(package_id)
             except OSError:
                 continue
-    enabled, unreadable = _read_enabled_official_ids(mods_config_path)
+    config = read_mods_config(mods_config_path)
+    enabled = {
+        package_id.casefold().removesuffix("_steam")
+        for package_id in config.package_ids
+    } & _OFFICIAL_PACKAGE_IDS
     missing = ({"ludeon.rimworld"} | enabled) - discovered
     return OfficialContentIssues(
         tuple(sorted(missing)),
-        unreadable,
+        config.status is ModsConfigStatus.INVALID,
         layout.data_path if layout is not None else None,
     )

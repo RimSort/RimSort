@@ -1,16 +1,103 @@
+import sys
+from functools import partial
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 from xml.etree import ElementTree
 
 import pytest
-from PySide6.QtWidgets import QMessageBox
+from PySide6.QtWidgets import QFileDialog, QMessageBox
+from pytestqt.qtbot import QtBot
 
+from app.controllers.metadata_controller import MetadataController
+from app.controllers.settings_controller import SettingsController
+from app.controllers.theme_controller import ThemeController
 from app.models.metadata.metadata_factory import create_listed_mod_from_path
+from app.models.metadata.metadata_mediator import MetadataMediator
 from app.services.import_export_service import ExportData, ImportExportService
-from app.utils.event_bus import EventBus
 from app.views import dialogue
 from app.views.main_content_panel import MainContent
+from app.views.settings_dialog import SettingsDialog
 from tests.game_layout_fixtures import make_game_install, make_mods_config
+
+
+@pytest.mark.parametrize("use_picker", [True, False])
+def test_discovery_in_an_empty_config_directory_waits_for_save(
+    main_content: tuple[MainContent, list[bool]],
+    mock_metadata_controller: MagicMock,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    qtbot: QtBot,
+    use_picker: bool,
+) -> None:
+    mc, _ = main_content
+    layout = {"darwin": "mac-sibling", "win32": "windows"}.get(sys.platform, "linux")
+    install = make_game_install(tmp_path / "RimWorld", layout)
+    config_dir = tmp_path / "Config"
+    config_dir.mkdir()
+    config = config_dir / "ModsConfig.xml"
+    instance = mc.settings.instances[mc.settings.current_instance]
+    instance.game_folder = str(install.launch_location)
+    instance.local_folder = str(install.mods_path)
+    instance.config_folder = ""
+    instance.workshop_folder = ""
+    mc.settings.steam_mods_update_check = False
+    mediator = MetadataMediator(
+        tmp_path / "rules.json",
+        None,
+        None,
+        None,
+        install.mods_path,
+        install.launch_location,
+    )
+
+    def discover() -> None:
+        mediator.refresh_metadata()
+        mock_metadata_controller.mods_metadata = mediator.mods_metadata
+        mock_metadata_controller.get_mod.side_effect = mediator.mods_metadata.get
+        mock_metadata_controller.game_version = mediator.game_version
+
+    mock_metadata_controller.refresh_metadata.side_effect = discover
+    mock_metadata_controller.settings = mc.settings
+    mock_metadata_controller.get_mods_from_list.side_effect = partial(
+        MetadataController.get_mods_from_list, mock_metadata_controller
+    )
+    monkeypatch.setattr(
+        mc, "do_threaded_loading_animation", lambda **kwargs: kwargs["target"]()
+    )
+    monkeypatch.setattr(type(mc.settings), "load", MagicMock())
+    monkeypatch.setattr(ThemeController, "apply_selected_theme", MagicMock())
+    monkeypatch.setattr(ThemeController, "set_font", MagicMock())
+    dialog = SettingsDialog()
+    qtbot.addWidget(dialog)
+    controller = SettingsController(mc.settings, dialog)
+    warning = MagicMock()
+    information = MagicMock()
+    monkeypatch.setattr(QMessageBox, "warning", warning)
+    monkeypatch.setattr(QMessageBox, "information", information)
+    if use_picker:
+        monkeypatch.setattr(
+            QFileDialog, "getExistingDirectory", MagicMock(return_value=str(config_dir))
+        )
+        dialog.config_folder_location_choose_button.click()
+    else:
+        dialog.config_folder_location.setText(str(config_dir))
+
+    assert dialog.config_folder_location.text() == str(config_dir)
+    dialog.global_ok_button.click()
+
+    assert controller.active_instance is instance
+    warning.assert_not_called()
+    information.assert_not_called()
+    mock_metadata_controller.refresh_metadata.assert_called_once()
+    assert instance.config_folder == str(config_dir)
+    assert mc.mods_panel.active_mods_list.paths == [str(install.data_path / "Core")]
+    assert not config.exists()
+    assert mc.active_mods_uuids_last_save is None
+
+    assert MainContent._do_save(mc) is True
+    assert mc.active_mods_uuids_last_save == mc.mods_panel.active_mods_list.paths
+    active = ElementTree.parse(config).findall("activeMods/li")
+    assert [item.text for item in active] == ["ludeon.rimworld"]
 
 
 @pytest.fixture
@@ -57,15 +144,15 @@ def save_context(
     mc.settings.modlist_history_enabled = True
     mc.settings.active_mods_dividers = [{"uuid": "previous-divider"}]
     mc.active_mods_uuids_last_save = ["previous-saved"]
-    mc.active_mods_uuids_restore_state = ["previous-active"]
-    mc.inactive_mods_uuids_restore_state = ["previous-inactive"]
+    mc._remember_restore_snapshot(mc.settings.current_instance, ["previous-active"])
     return mc, config, metadata
 
 
 def assert_save_state_unchanged(mc: MainContent, history_spy: MagicMock) -> None:
     assert mc.active_mods_uuids_last_save == ["previous-saved"]
-    assert mc.active_mods_uuids_restore_state == ["previous-active"]
-    assert mc.inactive_mods_uuids_restore_state == ["previous-inactive"]
+    snapshot = mc._restore_snapshot
+    assert snapshot is not None
+    assert snapshot.active == ("previous-active",)
     assert mc.settings.active_mods_dividers == [{"uuid": "previous-divider"}]
     history_spy.write_snapshot.assert_not_called()
 
@@ -81,13 +168,10 @@ def test_cancel_preserves_original_list_and_state(
     monkeypatch.setattr(
         dialogue, "confirm_content_discovery_override", confirm, raising=False
     )
-    stopped: list[bool] = []
-    EventBus().do_save_button_animation_stop.connect(lambda: stopped.append(True))
     assert MainContent._do_save(mc) is False
     assert confirm.call_args.kwargs["action_text"] == "Save anyway"
     assert config.read_bytes() == original
     assert_save_state_unchanged(mc, history_spy)
-    assert stopped == [True]
 
 
 def test_real_save_warning_supports_qobject_controller(
@@ -115,7 +199,9 @@ def test_explicit_override_saves_only_proposed_ids(
     assert [element.text for element in root.findall("activeMods/li")] == [
         "ludeon.rimworld"
     ]
-    assert mc.active_mods_uuids_last_save == mc.active_mods_uuids_restore_state
+    snapshot = mc._restore_snapshot
+    assert snapshot is not None
+    assert mc.active_mods_uuids_last_save == list(snapshot.active)
     history_spy.write_snapshot.assert_called_once()
 
 

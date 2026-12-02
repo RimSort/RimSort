@@ -7,7 +7,7 @@ if TYPE_CHECKING:
     from app.views.settings_dialog import SettingsDialog
 
 from loguru import logger
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QCoreApplication, QTimer, Slot
 from PySide6.QtGui import QCloseEvent, QShowEvent
 from PySide6.QtWidgets import (
     QApplication,
@@ -36,6 +36,7 @@ from app.utils.app_info import AppInfo
 from app.utils.event_bus import EventBus
 from app.utils.gui_info import GUIInfo
 from app.utils.steam.steamcmd.wrapper import SteamcmdInterface
+from app.utils.update_utils import UpdateManager
 from app.utils.watchdog import WatchdogHandler
 from app.utils.window_launch_state import apply_window_launch_state
 from app.views.acf_log_reader import AcfLogReader
@@ -107,12 +108,10 @@ class MainWindow(QMainWindow):
             settings_dialog=settings_dialog,
             metadata_controller=self.metadata_controller,
         )
-        self.main_content_panel.disable_enable_widgets_signal.connect(
-            self.__disable_enable_widgets
-        )
         self.main_content_panel.stop_watchdog_signal.connect(self.shutdown_watchdog)
 
         self.bottom_panel = Status()
+        self._initialize_application_update_notification()
 
         # Create and add the Main Content panel tab
         self.main_content_tab = QWidget()
@@ -137,6 +136,9 @@ class MainWindow(QMainWindow):
         self.refresh_button = QPushButton(self.tr("Refresh"))
         self.clear_button = QPushButton(self.tr("Clear"))
         self.restore_button = QPushButton(self.tr("Restore"))
+        self.main_content_panel.disable_enable_widgets_signal.connect(
+            self._disable_enable_widgets
+        )
         self.sort_button = QPushButton(self.tr("Sort"))
         self.save_button = QPushButton(self.tr("Save"))
         self.run_button = QPushButton(self.tr("Run"))
@@ -243,11 +245,33 @@ class MainWindow(QMainWindow):
         self.main_content_panel.todds_controller = self.todds_controller
 
         # Connect Instances Menu Bar signals
-        EventBus().do_activate_current_instance.connect(self.__switch_to_instance)
+        EventBus().do_activate_current_instance.connect(self._switch_to_instance)
 
         # launch the main window
         self._launch_main_window()
         logger.debug("Finished MainWindow initialization")
+
+    def _initialize_application_update_notification(self) -> None:
+        self._startup_update_manager = UpdateManager(
+            self.settings,
+            self.main_content_panel,
+            self.main_content_panel.mod_info_panel,
+        )
+        self._startup_update_manager.update_available.connect(
+            self._on_application_update_available
+        )
+        self.bottom_panel.update_available_button.clicked.connect(
+            EventBus().do_check_for_application_update.emit
+        )
+
+    @Slot(str)
+    def _on_application_update_available(self, tag: str) -> None:
+        self.bottom_panel.update_available_button.setToolTip(
+            QCoreApplication.translate(
+                "MainWindow", "RimSort {version} is available. Click to update."
+            ).format(version=tag)
+        )
+        self.bottom_panel.update_available_button.setVisible(bool(tag))
 
     def _launch_main_window(self) -> None:
         """Apply main window launch state from settings"""
@@ -262,13 +286,19 @@ class MainWindow(QMainWindow):
             f"Main window started with launch state: {main_window_launch_state}"
         )
 
-    def __disable_enable_widgets(self, enable: bool) -> None:
+    def _disable_enable_widgets(self, enable: bool) -> None:
         # Disable widgets
         q_app = QApplication.instance()
         if not isinstance(q_app, QApplication):
             return
         for widget in q_app.allWidgets():
-            widget.setEnabled(enable)
+            widget.setEnabled(
+                enable
+                and (
+                    widget is not self.restore_button
+                    or self.main_content_panel.can_restore
+                )
+            )
 
     def closeEvent(self, event: QCloseEvent) -> None:
         """Clean up child windows and resources before closing.
@@ -341,8 +371,8 @@ class MainWindow(QMainWindow):
             self._get_active_instance().initial_setup = False
             self.settings.save()
         # IF CHECK FOR UPDATE ON STARTUP...
-        if self.settings.check_for_update_startup:
-            EventBus().do_check_for_application_update.emit()
+        if is_initial and self.settings.check_for_update_startup:
+            self._startup_update_manager._check_for_update_silently()
         # Delete outdated entries in aux DB
         EventBus().do_delete_outdated_entries_in_aux_db.emit()
 
@@ -365,8 +395,9 @@ class MainWindow(QMainWindow):
                 instance.steam_client_integration = True
                 self._set_instance(instance)
 
-    def __switch_to_instance(self, instance: str) -> None:
+    def _switch_to_instance(self, instance: str) -> None:
         """Switch to a different instance."""
+        self.main_content_panel.clear_restore_snapshot()
         self.shutdown_watchdog()
         # Set current instance
         self.settings.current_instance = instance

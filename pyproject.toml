@@ -11,8 +11,8 @@ dependencies = [
     "beautifulsoup4==4.15.0",
     "certifi==2026.10.23",
     "charset-normalizer==3.5.2",
-    "click==8.5.0",
-    "loguru==0.7.3",
+    "click==8.5.1",
+    "loguru==0.8.0",
     "lxml==6.1.3",
     "msgspec==0.22.0",
     "natsort==8.4.0",
@@ -35,7 +35,7 @@ dependencies = [
 
 [tool.uv.sources]
 steamfiles = { git = "https://github.com/RimSort/steamfiles" }
-nuitka = { git = "https://github.com/Nuitka/Nuitka", tag = "4.3.4" }
+nuitka = { git = "https://github.com/Nuitka/Nuitka", tag = "4.3.5" }
 
 [dependency-groups]
 dev = [

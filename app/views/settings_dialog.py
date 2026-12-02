@@ -65,6 +65,25 @@ class SettingsDialog(QDialog):
         self.global_ok_button.setDefault(True)
         button_layout.addWidget(self.global_ok_button)
 
+    def other_settings_values(self) -> dict[QWidget, object]:
+        """Read the settings form values other than the blinking preference."""
+        return {
+            widget: (
+                (widget.currentText(), widget.currentData())
+                if isinstance(widget, QComboBox)
+                else widget.metaObject().userProperty().read(widget)
+            )
+            for control_type in (
+                QCheckBox,
+                QRadioButton,
+                QComboBox,
+                QLineEdit,
+                QSpinBox,
+            )
+            for widget in self.tab_widget.findChildren(control_type)
+            if widget is not self.disable_save_button_blinking_checkbox
+        }
+
     # --- UI helpers ---
 
     @staticmethod
@@ -1353,6 +1372,11 @@ This basically preserves your mod coloring, user notes etc. for this many second
         scroll_area.viewport().setAutoFillBackground(False)
 
         tab_layout = QVBoxLayout(tab)
+
+        self.disable_save_button_blinking_checkbox = QCheckBox(
+            self.tr("Disable Save button blinking")
+        )
+        tab_layout.addWidget(self.disable_save_button_blinking_checkbox)
 
         # === Theme settings group ===
         theme_group_label = self._make_section_label(self.tr("Theme Settings"))

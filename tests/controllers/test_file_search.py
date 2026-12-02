@@ -2,12 +2,91 @@
 
 import tempfile
 from collections.abc import Generator
+from functools import partial
 from pathlib import Path
 from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
 from PySide6.QtWidgets import QTableWidget
+from pytestqt.qtbot import QtBot
+
+from app.controllers.file_search_controller import FileSearchController
+from app.controllers.metadata_controller import MetadataController
+from app.models.metadata.metadata_structure import AboutXmlMod, CaseInsensitiveStr
+from app.models.settings import Settings
+from app.views import dialogue
+from app.views.file_search_dialog import FileSearchDialog
+from tests.game_layout_fixtures import make_mods_config
+
+
+@pytest.fixture
+def config_search_controller(
+    mock_metadata_controller: MagicMock, tmp_path: Path, qtbot: QtBot
+) -> FileSearchController:
+    settings = Settings()
+    settings.instances[settings.current_instance].config_folder = str(tmp_path)
+    core = tmp_path / "Core"
+    core.mkdir()
+    mod = AboutXmlMod(name="Core", package_id=CaseInsensitiveStr("ludeon.rimworld"))
+    mod._mod_path = core
+    mock_metadata_controller.mods_metadata = {str(core): mod}
+    mock_metadata_controller.get_mods_from_list.side_effect = partial(
+        MetadataController.get_mods_from_list, mock_metadata_controller
+    )
+    dialog = FileSearchDialog()
+    qtbot.addWidget(dialog)
+    return FileSearchController(settings, dialog, mock_metadata_controller)
+
+
+def test_file_search_uses_the_read_only_config_resolution(
+    config_search_controller: FileSearchController, tmp_path: Path
+) -> None:
+    config = tmp_path / "ModsConfig.xml"
+    core = str(tmp_path / "Core")
+
+    assert config_search_controller.get_active_mods_paths() == [core]
+    assert not config.exists()
+
+    original = make_mods_config(config, []).read_bytes()
+    assert config_search_controller.get_active_mods_paths() == []
+    assert config_search_controller.get_inactive_mods_paths() == [core]
+    assert config.read_bytes() == original
+
+
+@pytest.mark.parametrize("scope", ["active mods", "inactive mods", "all mods"])
+def test_file_search_resolves_an_invalid_config_once_per_search(
+    config_search_controller: FileSearchController,
+    mock_metadata_controller: MagicMock,
+    tmp_path: Path,
+    scope: str,
+) -> None:
+    controller = config_search_controller
+    config = tmp_path / "ModsConfig.xml"
+    original = (
+        b"<savegame><meta><modIds><li>ludeon.rimworld</li></modIds></meta></savegame>"
+    )
+    config.write_bytes(original)
+
+    with (
+        patch.object(
+            controller.dialog, "get_search_options", return_value={"scope": scope}
+        ),
+        patch.object(controller, "_start_search_worker") as start_worker,
+        patch("app.controllers.file_search_controller.show_warning") as scope_warning,
+        patch.object(dialogue, "show_warning") as warning,
+    ):
+        controller.dialog.search_button.click()
+
+    mock_metadata_controller.get_mods_from_list.assert_called_once_with([])
+    if scope == "all mods":
+        start_worker.assert_called_once()
+        assert start_worker.call_args.args[0] == [str(tmp_path / "Core")]
+    else:
+        start_worker.assert_not_called()
+    scope_warning.assert_not_called()
+    warning.assert_called_once()
+    assert config.read_bytes() == original
 
 
 # Mock test utilities since they don't exist in tests.utils

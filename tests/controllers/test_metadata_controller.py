@@ -20,7 +20,9 @@ from app.models.metadata.metadata_structure import (
 from app.models.settings import Settings
 from app.utils.app_info import AppInfo
 from app.utils.steam.steamcmd.wrapper import SteamcmdInterface
+from app.views import dialogue
 from app.views.settings_dialog import SettingsDialog
+from tests.game_layout_fixtures import make_mods_config
 
 
 @pytest.fixture
@@ -1015,6 +1017,66 @@ def test_get_mods_from_list_empty_list(
     assert active == []
     assert inactive == ["/mods/mod_a"]
     assert missing == []
+
+
+@pytest.mark.parametrize("exists", [False, True])
+def test_live_config_empty_or_missing_does_not_write(
+    metadata_controller: MetadataController, tmp_path: Path, exists: bool
+) -> None:
+    core = str(tmp_path / "Core")
+    metadata_controller.metadata_mediator._mods_metadata = {
+        core: _make_about_xml_mod("Core", "ludeon.rimworld", ModType.LUDEON, core)
+    }
+    config = tmp_path / "ModsConfig.xml"
+    if exists:
+        make_mods_config(config, [])
+    original = config.read_bytes() if exists else None
+
+    with (
+        patch("app.utils.schema.show_warning") as import_warning,
+        patch.object(dialogue, "show_warning") as config_warning,
+    ):
+        active, inactive, duplicates, missing = metadata_controller.get_mods_from_list(
+            str(config)
+        )
+
+    assert config.exists() is exists
+    if exists:
+        assert config.read_bytes() == original
+    assert (active, inactive) == (([], [core]) if exists else ([core], []))
+    assert duplicates == {}
+    assert missing == []
+    import_warning.assert_not_called()
+    config_warning.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    "contents",
+    [
+        b"<savegame><meta><modIds><li>ludeon.rimworld</li></modIds></meta></savegame>",
+        b"<ModsConfigData><activeMods><li>ludeon.rimworld</li></activeMods>",
+    ],
+)
+def test_invalid_live_config_warns_without_loading_a_recoverable_prefix(
+    metadata_controller: MetadataController, tmp_path: Path, contents: bytes
+) -> None:
+    config = tmp_path / "ModsConfig.xml"
+    config.write_bytes(contents)
+    core = str(tmp_path / "Core")
+    metadata_controller.metadata_mediator._mods_metadata = {
+        core: _make_about_xml_mod("Core", "ludeon.rimworld", ModType.LUDEON, core)
+    }
+
+    with (
+        patch("app.utils.schema.show_warning"),
+        patch.object(dialogue, "show_warning") as warning,
+    ):
+        result = metadata_controller.get_mods_from_list(str(config))
+
+    assert result == ([], [core], {}, [])
+    warning.assert_called_once()
+    assert "ModsConfig.xml" in warning.call_args.kwargs["text"]
+    assert config.read_bytes() == contents
 
 
 # ---- Local mods path derivation ----

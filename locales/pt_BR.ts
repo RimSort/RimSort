@@ -1768,6 +1768,26 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
         <source>Failed to open the file with default text editor. It may not exist.</source>
         <translation>Não foi possível abrir o arquivo no editor de texto padrão. Talvez o arquivo não exista.</translation>
     </message>
+    <message>
+        <source>Recent RimSort settings changes may be lost when you close the app. Try &lt;b&gt;Save&lt;/b&gt; again before quitting if you want to keep them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This save may be missing from Mod List History. Try &lt;b&gt;Save&lt;/b&gt; again if you want to record it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click &lt;b&gt;OK&lt;/b&gt; to continue launching RimWorld.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mod list saved with warnings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your RimWorld mod list was saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>MainContentController</name>
@@ -2477,6 +2497,18 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
         <source>{count} repositories were updated with their latest commits:</source>
         <translation>{count} repositórios foram atualizados com seus commits mais recentes:</translation>
     </message>
+    <message>
+        <source>Updating databases...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Failed to update databases</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Database updates finished</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -2499,6 +2531,10 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
     <message>
         <source>Save</source>
         <translation>Salvar</translation>
+    </message>
+    <message>
+        <source>Save (unsaved changes)</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Run</source>
@@ -2539,6 +2575,10 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
     <message>
         <source>Player Log</source>
         <translation>Log do jogador</translation>
+    </message>
+    <message>
+        <source>RimSort {version} is available. Click to update.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -2789,6 +2829,13 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
     <message>
         <source>Are you sure you want to verify RimWorld's game files through Steam?&lt;br&gt;&lt;br&gt;This process cannot be canceled once it has started.</source>
         <translation>Tem certeza de que deseja verificar os arquivos do jogo RimWorld através do Steam?&lt;br&gt;&lt;br&gt;Este processo não pode ser cancelado depois de iniciado.</translation>
+    </message>
+</context>
+<context>
+    <name>MetadataController</name>
+    <message>
+        <source>RimSort could not read or validate ModsConfig.xml.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4654,12 +4701,16 @@ Um mod alternativo atualizado é recomendado:
         <translation>A descoberta de versão e mod está incompleta. Verifique os caminhos do conteúdo do jogo.</translation>
     </message>
     <message>
-        <source>The selected config folder does not contain ModsConfig.xml.&lt;br&gt;&lt;br&gt;Please select a valid config folder.&lt;br&gt;&lt;br&gt;If you have not launched the game before,&lt;br&gt;&lt;br&gt;Please launch the game at least once to generate the necessary config files.</source>
-        <translation>A pasta de configuração selecionada não contém ModsConfig.xml.&lt;br&gt;&lt;br&gt;Selecione uma pasta de configuração válida.&lt;br&gt;&lt;br&gt;Se você ainda não iniciou o jogo,&lt;br&gt;&lt;br&gt;Inicie o jogo pelo menos uma vez para gerar os arquivos de configuração necessários.</translation>
+        <source>The selected config folder is not a directory.&lt;br&gt;&lt;br&gt;Please select an existing config folder.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Invalid Game Location</source>
         <translation>Localização de jogo inválida</translation>
+    </message>
+    <message>
+        <source>Could not save the Save button blinking preference.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Invalid Local Mods Folder</source>
@@ -5259,6 +5310,10 @@ O nome da pasta será usado como nome do tema e qualquer tema inválido será ig
         <translation>Aparência</translation>
     </message>
     <message>
+        <source>Disable Save button blinking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Render Unity Rich Text in mod descriptions</source>
         <translation>Renderizar Unity Rich Text nas descrições dos mods</translation>
     </message>
@@ -5504,6 +5559,17 @@ Escolha uma das opções a seguir para continuar.</translation>
     <message>
         <source>Exit RimSort</source>
         <translation>Sair do RimSort</translation>
+    </message>
+</context>
+<context>
+    <name>Status</name>
+    <message>
+        <source>Update available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restored mod list to last saved ModsConfig.xml state</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -6254,6 +6320,46 @@ Para obter suporte, acesse: {support_url}</translation>
     <message>
         <source>&lt;br&gt;Successfully retrieved latest release.&lt;br&gt;The update will be installed from: {update_source_path}</source>
         <translation>&lt;br&gt;Versão mais recente recuperada com sucesso.&lt;br&gt;A atualização será instalada em: {update_source_path}</translation>
+    </message>
+    <message>
+        <source>Checking for RimSort updates...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Creating Backup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Backup timed out. Waiting for the backup to stop...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Backup timed out. The update was stopped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Failed to create a backup before updating. Do you want to continue without a backup?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Backing up files: {current} / {total}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No compatible update download was found. Your installation has not been changed.&lt;br&gt;&lt;br&gt;Check &lt;a href="https://github.com/RimSort/RimSort/releases"&gt;RimSort releases&lt;/a&gt; for a download matching your operating system and CPU architecture.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;br&gt;&lt;br&gt;AppImage installations require a compatible AppImage download.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>RimSort could not read its current version, so it cannot safely check for updates.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download a stable release manually from &lt;a href=&quot;https://github.com/RimSort/RimSort/releases/latest&quot;&gt;the RimSort releases page&lt;/a&gt;.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

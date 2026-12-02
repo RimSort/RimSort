@@ -1765,6 +1765,26 @@ Manage mods installed from GitHub releases.</source>
         <source>Failed to open the file with default text editor. It may not exist.</source>
         <translation>기본 텍스트 편집기로 파일을 여는 데 실패했습니다. 파일이 존재하지 않을 수 있습니다.</translation>
     </message>
+    <message>
+        <source>Recent RimSort settings changes may be lost when you close the app. Try &lt;b&gt;Save&lt;/b&gt; again before quitting if you want to keep them.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>This save may be missing from Mod List History. Try &lt;b&gt;Save&lt;/b&gt; again if you want to record it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click &lt;b&gt;OK&lt;/b&gt; to continue launching RimWorld.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mod list saved with warnings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Your RimWorld mod list was saved.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>MainContentController</name>
@@ -2473,6 +2493,18 @@ Manage mods installed from GitHub releases.</source>
         <source>{count} repositories were updated with their latest commits:</source>
         <translation>{count}개의 저장소가 최신 커밋으로 업데이트되었습니다.</translation>
     </message>
+    <message>
+        <source>Updating databases...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Failed to update databases</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Database updates finished</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -2495,6 +2527,10 @@ Manage mods installed from GitHub releases.</source>
     <message>
         <source>Save</source>
         <translation>저장</translation>
+    </message>
+    <message>
+        <source>Save (unsaved changes)</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Run</source>
@@ -2535,6 +2571,10 @@ Manage mods installed from GitHub releases.</source>
     <message>
         <source>Player Log</source>
         <translation>플레이어 로그</translation>
+    </message>
+    <message>
+        <source>RimSort {version} is available. Click to update.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -2785,6 +2825,13 @@ Manage mods installed from GitHub releases.</source>
     <message>
         <source>Are you sure you want to verify RimWorld's game files through Steam?&lt;br&gt;&lt;br&gt;This process cannot be canceled once it has started.</source>
         <translation>Steam을 통해 RimWorld의 게임 파일을 확인하시겠습니까?&lt;br&gt;&lt;br&gt;이 프로세스는 일단 시작되면 취소할 수 없습니다.</translation>
+    </message>
+</context>
+<context>
+    <name>MetadataController</name>
+    <message>
+        <source>RimSort could not read or validate ModsConfig.xml.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4646,12 +4693,16 @@ Alternative Dependencies:</source>
         <translation>버전 및 모드 검색이 불완전합니다. 게임 콘텐츠 경로를 확인하세요.</translation>
     </message>
     <message>
-        <source>The selected config folder does not contain ModsConfig.xml.&lt;br&gt;&lt;br&gt;Please select a valid config folder.&lt;br&gt;&lt;br&gt;If you have not launched the game before,&lt;br&gt;&lt;br&gt;Please launch the game at least once to generate the necessary config files.</source>
-        <translation>선택한 구성 폴더에 ModsConfig.xml이 포함되어 있지 않습니다.&lt;br&gt;&lt;br&gt;유효한 구성 폴더를 선택하세요.&lt;br&gt;&lt;br&gt;이전에 게임을 실행한 적이 없다면&lt;br&gt;&lt;br&gt;게임을 한 번 이상 실행하여 필요한 구성 파일을 생성하세요.</translation>
+        <source>The selected config folder is not a directory.&lt;br&gt;&lt;br&gt;Please select an existing config folder.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Invalid Game Location</source>
         <translation>유효하지 않은 게임 위치</translation>
+    </message>
+    <message>
+        <source>Could not save the Save button blinking preference.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Invalid Local Mods Folder</source>
@@ -5249,6 +5300,10 @@ Name of folder will be used as name of the theme and any invalid theme will be i
         <translation>모습</translation>
     </message>
     <message>
+        <source>Disable Save button blinking</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Render Unity Rich Text in mod descriptions</source>
         <translation>모드 설명에서 Unity 리치 텍스트 렌더링</translation>
     </message>
@@ -5494,6 +5549,17 @@ Please choose one of the following options to proceed.</source>
     <message>
         <source>Exit RimSort</source>
         <translation>RimSort 종료</translation>
+    </message>
+</context>
+<context>
+    <name>Status</name>
+    <message>
+        <source>Update available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restored mod list to last saved ModsConfig.xml state</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -6245,6 +6311,46 @@ Please reach out to us for support at: {support_url}</source>
     <message>
         <source>&lt;br&gt;Successfully retrieved latest release.&lt;br&gt;The update will be installed from: {update_source_path}</source>
         <translation>&lt;br&gt;최신 릴리스를 성공적으로 검색했습니다.&lt;br&gt;업데이트는 다음 위치에서 설치됩니다: {update_source_path}</translation>
+    </message>
+    <message>
+        <source>Checking for RimSort updates...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Creating Backup</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Backup timed out. Waiting for the backup to stop...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Backup timed out. The update was stopped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Failed to create a backup before updating. Do you want to continue without a backup?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Backing up files: {current} / {total}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No compatible update download was found. Your installation has not been changed.&lt;br&gt;&lt;br&gt;Check &lt;a href="https://github.com/RimSort/RimSort/releases"&gt;RimSort releases&lt;/a&gt; for a download matching your operating system and CPU architecture.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>&lt;br&gt;&lt;br&gt;AppImage installations require a compatible AppImage download.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>RimSort could not read its current version, so it cannot safely check for updates.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Download a stable release manually from &lt;a href=&quot;https://github.com/RimSort/RimSort/releases/latest&quot;&gt;the RimSort releases page&lt;/a&gt;.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>

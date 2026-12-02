@@ -141,6 +141,10 @@ class SortingTabController(BaseTabController):
             self.dialog.save_inactive_mods_sort_state_checkbox.isChecked()
         )
 
+    def has_pending_clear(self) -> bool:
+        """Return whether Clear was clicked since the dialog was last opened."""
+        return self._clear_ignored_duplicate_mods
+
     def apply_pending_clear(self) -> None:
         """Empty the ignored duplicate mods list if the user clicked Clear.
 

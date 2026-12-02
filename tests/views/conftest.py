@@ -91,7 +91,7 @@ def main_content(
     # Patch _do_save to capture calls
     save_calls: list[bool] = []
 
-    def save_stub() -> bool:
+    def save_stub(*, for_launch: bool = False) -> bool:
         save_calls.append(True)
         return True
 

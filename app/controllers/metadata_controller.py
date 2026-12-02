@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -9,7 +8,7 @@ from typing import TYPE_CHECKING, Any
 import msgspec
 from loguru import logger
 from natsort import natsorted
-from PySide6.QtCore import QMutex, QObject, Signal, Slot
+from PySide6.QtCore import QCoreApplication, QMutex, QObject, Signal, Slot
 
 from app.controllers.metadata_db_controller import AuxMetadataController
 from app.models.metadata.metadata_mediator import MetadataMediator
@@ -29,9 +28,9 @@ from app.services.game_layout_service import resolve_game_layout
 from app.utils.acf_utils import load_acf_from_path
 from app.utils.app_info import AppInfo
 from app.utils.mod_info import parse_major_minor
-from app.utils.schema import generate_rimworld_mods_list, validate_rimworld_mods_list
+from app.utils.schema import ModsConfigStatus, read_mods_config, read_rimworld_mod_list
 from app.utils.steam.steamcmd.wrapper import SteamcmdInterface
-from app.utils.xml import json_to_xml_write, xml_path_to_json
+from app.views import dialogue
 
 if TYPE_CHECKING:
     from app.models.metadata.metadata_db import AuxMetadataEntry
@@ -39,6 +38,22 @@ if TYPE_CHECKING:
         ExternalRulesSchema,
         SteamDbSchema,
     )
+
+
+def read_mods_config_for_display(path: Path) -> tuple[ModsConfigStatus, list[str]]:
+    """Return the read status and the package IDs to show in the mod lists."""
+    config = read_mods_config(path)
+    if config.status is ModsConfigStatus.MISSING:
+        return config.status, ["Ludeon.RimWorld"]
+    if config.status is ModsConfigStatus.INVALID:
+        dialogue.show_warning(
+            text=QCoreApplication.translate(
+                "MetadataController",
+                "RimSort could not read or validate ModsConfig.xml.",
+            ),
+            details=str(path),
+        )
+    return config.status, list(config.package_ids)
 
 
 class MetadataController(QObject):
@@ -528,7 +543,8 @@ class MetadataController(QObject):
     ) -> tuple[list[str], list[str], dict[str, list[str]], list[str]]:
         """Given a mod list (file path or list of package IDs), compute active/inactive/duplicate/missing.
 
-        :param mod_list: Path to .rws/.xml mod list file, or list of package IDs
+        :param mod_list: Path to a mod list file or list of package IDs.
+            ModsConfig.xml paths use the strict, read-only config reader.
         :return: (active_mod_paths, inactive_mod_paths, duplicate_mods, missing_mods)
         """
         all_mods = self.mods_metadata
@@ -549,18 +565,13 @@ class MetadataController(QObject):
         duplicate_mods = {k: v for k, v in duplicate_mods.items() if len(v) > 1}
 
         if isinstance(mod_list, str):
-            if not os.path.exists(mod_list):
-                logger.debug(f"Could not find mods list at: {mod_list}")
-                logger.debug("Creating an empty list with available expansions...")
-                generated_xml = generate_rimworld_mods_list(
-                    self.game_version, ["Ludeon.RimWorld"]
-                )
-                logger.debug(f"Saving new mods list to: {mod_list}")
-                json_to_xml_write(generated_xml, mod_list)
             logger.info(f"Retrieving active mods from RimWorld mod list: {mod_list}")
-            mod_data_xml = xml_path_to_json(mod_list)
-            package_ids_to_import = validate_rimworld_mods_list(mod_data_xml)
-        elif isinstance(mod_list, list):
+            list_path = Path(mod_list)
+            if list_path.name.casefold() == "modsconfig.xml":
+                _, package_ids_to_import = read_mods_config_for_display(list_path)
+            else:
+                package_ids_to_import = read_rimworld_mod_list(mod_list)
+        else:
             logger.info("Retrieving active mods from the provided list of package ids")
             package_ids_to_import = mod_list
 

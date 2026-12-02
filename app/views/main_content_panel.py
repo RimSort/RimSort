@@ -7,6 +7,7 @@ import time
 import traceback
 import webbrowser
 from collections.abc import Callable
+from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 from typing import Any, Literal, cast, overload
@@ -33,7 +34,10 @@ from PySide6.QtWidgets import (
 )
 
 import app.utils.constants as app_constants
-from app.controllers.metadata_controller import MetadataController
+from app.controllers.metadata_controller import (
+    MetadataController,
+    read_mods_config_for_display,
+)
 from app.controllers.sort_controller import Sorter
 from app.controllers.todds_controller import ToddsController
 from app.models.animations import LoadingAnimation
@@ -72,6 +76,7 @@ from app.utils.generic import (
 )
 from app.utils.json_utils import atomic_json_dump
 from app.utils.rentry.wrapper import RentryImport
+from app.utils.schema import ModsConfigStatus, read_rimworld_mod_list
 from app.utils.startup_impact import invalidate_startup_impact_cache
 from app.utils.steam.availability import check_steam_available
 from app.utils.steam.steambrowser.browser import SteamBrowser
@@ -118,6 +123,12 @@ from app.windows.use_this_instead_panel import UseThisInsteadPanel
 from app.windows.workshop_mod_updater_panel import WorkshopModUpdaterPanel
 
 
+@dataclass(frozen=True)
+class _RestoreSnapshot:
+    instance_name: str
+    active: tuple[str, ...]
+
+
 class MainContent(QObject):
     """
     This class controls the layout and functionality of the main content
@@ -132,6 +143,8 @@ class MainContent(QObject):
     disable_enable_widgets_signal = Signal(bool)
     status_signal = Signal(str)
     stop_watchdog_signal = Signal()
+    restore_availability_changed = Signal(bool)
+    restore_completed = Signal()
 
     def __new__(cls, *args: Any, **kwargs: Any) -> MainContent:  # noqa: PYI034
         if cls._instance is None:
@@ -351,14 +364,14 @@ class MainContent(QObject):
         EventBus().do_metadata_refresh_cache.connect(self.do_metadata_refresh_cache)
 
     def _init_state(self) -> None:
-        self.active_mods_uuids_last_save: list[str] = []
+        self.active_mods_uuids_last_save: list[str] | None = []
         self.active_mods_dividers_last_save: list[dict[str, Any]] = []
-        self.active_mods_uuids_restore_state: list[str] = []
-        self.inactive_mods_uuids_restore_state: list[str] = []
+        self._restore_snapshot: _RestoreSnapshot | None = None
         self.duplicate_mods: dict[str, Any] = {}
         self._extract_progress_widget: TaskProgressWindow | None = None
         self.window_manager = WindowManager(self.metadata_controller)
         self._active_loading_loop: QEventLoop | None = None
+        self._loading_aborted: bool = False
         self._refresh_in_progress: bool = False
 
     @classmethod
@@ -390,6 +403,7 @@ class MainContent(QObject):
         the process can exit cleanly.
         """
         if self._active_loading_loop is not None:
+            self._loading_aborted = True
             self._active_loading_loop.quit()
 
     def close_child_windows(self) -> None:
@@ -820,37 +834,46 @@ class MainContent(QObject):
         self.mod_info_panel.display_mod_info(uuid=uuid)
         self.mod_info_panel.show_user_mod_notes(item)
 
-    def __repopulate_lists(self, is_initial: bool = False) -> None:
-        """
-        Get active and inactive mod lists based on the config path
-        and write them to the list widgets. is_initial indicates if
-        this function is running at app initialization. If is_initial is
-        true, then write the active_mods_data and inactive_mods_data to
-        restore variables.
-        """
+    @property
+    def can_restore(self) -> bool:
+        snapshot = self._restore_snapshot
+        return (
+            snapshot is not None
+            and snapshot.instance_name == self.settings.current_instance
+        )
+
+    def clear_restore_snapshot(self) -> None:
+        if self._restore_snapshot is not None:
+            self._restore_snapshot = None
+            self.restore_availability_changed.emit(False)
+
+    def _remember_restore_snapshot(self, instance_name: str, active: list[str]) -> None:
+        if instance_name == self.settings.current_instance:
+            self._restore_snapshot = _RestoreSnapshot(instance_name, tuple(active))
+            self.restore_availability_changed.emit(True)
+
+    def __repopulate_lists(self) -> None:
+        """Load the current instance's config and populate the mod lists."""
         logger.info("Repopulating mod lists")
+        self.clear_restore_snapshot()
+        instance_name = self.settings.current_instance
+        instance = self.settings.instances[instance_name]
+        config_path = Path(instance.config_folder) / "ModsConfig.xml"
+        config_status, package_ids = read_mods_config_for_display(config_path)
+        if instance_name != self.settings.current_instance:
+            return
         (
             active_mods_uuids,
             inactive_mods_uuids,
             self.duplicate_mods,
             self.missing_mods,
-        ) = self.metadata_controller.get_mods_from_list(
-            mod_list=str(
-                Path(
-                    self.settings.instances[
-                        self.settings.current_instance
-                    ].config_folder
-                )
-                / "ModsConfig.xml"
-            )
+        ) = self.metadata_controller.get_mods_from_list(mod_list=package_ids)
+        self.active_mods_uuids_last_save = (
+            active_mods_uuids if config_status is ModsConfigStatus.VALID else None
         )
-        self.active_mods_uuids_last_save = active_mods_uuids
-        if is_initial:
-            logger.info("Caching initial active/inactive mod lists")
-            self.active_mods_uuids_restore_state = active_mods_uuids
-            self.inactive_mods_uuids_restore_state = inactive_mods_uuids
-
         self._insert_data_into_lists(active_mods_uuids, inactive_mods_uuids)
+        if config_status is ModsConfigStatus.VALID:
+            self._remember_restore_snapshot(instance_name, active_mods_uuids)
 
     def _do_check_for_update(self) -> None:
         """
@@ -905,6 +928,7 @@ class MainContent(QObject):
         loading_animation_text_label = None
         if text:
             loading_animation_text_label = QLabel(text)
+            loading_animation_text_label.setWordWrap(True)
             loading_animation_text_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             loading_animation_text_label.setObjectName("loadingAnimationString")
             self.mod_info_panel.panel.addWidget(loading_animation_text_label)
@@ -912,22 +936,27 @@ class MainContent(QObject):
         loading_animation.finished.connect(loop.quit)
         # Store ref so closeEvent can break out of this loop
         self._active_loading_loop = loop
+        self._loading_aborted = False
         loop.exec_()
         self._active_loading_loop = None
         # If the loop was quit externally (e.g. window close), skip UI cleanup
-        if not loading_animation.animation_finished:
+        if self._loading_aborted or not loading_animation.animation_finished:
+            loading_animation._thread.wait()
             return None
-        if loading_animation.exception:
-            raise loading_animation.exception
         data = loading_animation.data
+        exception = loading_animation.exception
         # Remove text label if it was passed
         if text and loading_animation_text_label is not None:
             self.mod_info_panel.panel.removeWidget(loading_animation_text_label)
             loading_animation_text_label.close()
+        self.mod_info_panel.panel.removeWidget(loading_animation)
+        loading_animation.deleteLater()
         # Enable widgets again after loading
         self.disable_enable_widgets_signal.emit(True)
         # Show the info panel widgets
         self.mod_info_panel.info_panel_frame.show()
+        if exception:
+            raise exception
         logger.debug(f"Returning {type(data)}")
         return data
 
@@ -938,6 +967,7 @@ class MainContent(QObject):
         Refresh expensive calculations & repopulate lists with that refreshed data.
         If filters are applied they will not clear and be reapplied.
         """
+        self.clear_restore_snapshot()
         EventBus().refresh_started.emit()
         EventBus().do_save_button_animation_stop.emit()
         # Force a re-read of the startup impact report on the next recalculation
@@ -969,7 +999,7 @@ class MainContent(QObject):
                 return
 
             # Insert mod data into list
-            self.__repopulate_lists(is_initial=is_initial)
+            self.__repopulate_lists()
             self.mods_panel.refresh_all_tag_filter_selectors()
 
             # check if we have duplicate mods, prompt user
@@ -1291,7 +1321,9 @@ class MainContent(QObject):
                 _inactive_mods_uuids,
                 new_duplicate_mods,
                 new_missing_mods,
-            ) = self.metadata_controller.get_mods_from_list(mod_list=file_path)
+            ) = self.metadata_controller.get_mods_from_list(
+                mod_list=read_rimworld_mod_list(file_path)
+            )
             logger.info("Got new mods according to appended XML")
 
             current_active = list(self.mods_panel.active_mods_list.paths)
@@ -1701,7 +1733,9 @@ class MainContent(QObject):
             inactive_mods_uuids,
             self.duplicate_mods,
             self.missing_mods,
-        ) = self.metadata_controller.get_mods_from_list(mod_list=file_path)
+        ) = self.metadata_controller.get_mods_from_list(
+            mod_list=read_rimworld_mod_list(file_path)
+        )
         logger.info("Got new mods according to imported save file")
 
         self._insert_data_into_lists(active_mods_uuids, inactive_mods_uuids)
@@ -1900,8 +1934,8 @@ class MainContent(QObject):
             details="\n".join(details),
         )
 
-    def _do_save(self) -> bool:
-        """Save the proposed list only after discovery preflight permits the write."""
+    def _do_save(self, *, for_launch: bool = False) -> bool:
+        """Return whether the proposed list was written to ModsConfig.xml."""
         logger.info("Saving current active mods to ModsConfig.xml")
         try:
             if not self._confirm_official_content_save():
@@ -1912,23 +1946,8 @@ class MainContent(QObject):
             active_mods_uuids, inactive_mods_uuids, _, _ = (
                 self.metadata_controller.get_mods_from_list(mod_list=data.active_mods)
             )
+            instance_name = self.settings.current_instance
             self._import_export_service.save_to_mods_config(data.active_mods)
-            self.settings.active_mods_dividers = (
-                self.mods_panel.active_mods_list.get_dividers_data()
-            )
-            self.settings.save()
-            self.active_mods_uuids_last_save = active_mods_uuids
-            self.active_mods_uuids_restore_state = active_mods_uuids
-            self.inactive_mods_uuids_restore_state = inactive_mods_uuids
-            if self.settings.modlist_history_enabled:
-                try:
-                    self._modlist_history_service.write_snapshot(
-                        active_mods_uuids, inactive_mods_uuids
-                    )
-                except Exception:
-                    logger.exception("Failed to write mod list history snapshot")
-            logger.info("Finished saving active mods")
-            return True
         except Exception:
             logger.exception("Could not save active mods")
             dialogue.show_fatal_error(
@@ -1937,37 +1956,78 @@ class MainContent(QObject):
                 details=traceback.format_exc(),
             )
             return False
-        finally:
-            EventBus().do_save_button_animation_stop.emit()
+
+        self.active_mods_uuids_last_save = active_mods_uuids
+        self._remember_restore_snapshot(instance_name, active_mods_uuids)
+        EventBus().do_save_button_animation_stop.emit()
+
+        warnings: list[str] = []
+        try:
+            self.settings.active_mods_dividers = (
+                self.mods_panel.active_mods_list.get_dividers_data()
+            )
+            self.settings.save()
+        except Exception:
+            logger.exception(
+                "Failed to save RimSort settings after writing ModsConfig.xml"
+            )
+            warnings.append(
+                self.tr(
+                    "Recent RimSort settings changes may be lost when you close the app. Try <b>Save</b> again before quitting if you want to keep them."
+                )
+            )
+
+        if self.settings.modlist_history_enabled:
+            try:
+                self._modlist_history_service.write_snapshot(
+                    active_mods_uuids, inactive_mods_uuids
+                )
+            except Exception:
+                logger.exception("Failed to write mod list history snapshot")
+                warnings.append(
+                    self.tr(
+                        "This save may be missing from Mod List History. Try <b>Save</b> again if you want to record it."
+                    )
+                )
+
+        if warnings:
+            if for_launch:
+                warnings.append(
+                    self.tr("Click <b>OK</b> to continue launching RimWorld.")
+                )
+            dialogue.show_warning(
+                title=self.tr("Mod list saved with warnings"),
+                text=self.tr("Your RimWorld mod list was saved."),
+                information="<br><br>".join(warnings),
+            )
+        logger.info("Finished saving active mods to ModsConfig.xml")
+        return True
 
     def _do_restore(self) -> None:
-        """
-        Method to restore the mod lists to the last saved state.
-        TODO: restoring after clearing will cause a few harmless lines of
-        'Inactive mod count changed to: 0' to appear.
-        """
-        if (
-            self.active_mods_uuids_restore_state
-            and self.inactive_mods_uuids_restore_state
-        ):
-            self.mods_panel.reset_all_filters_and_search("Active")
-            self.mods_panel.reset_all_filters_and_search("Inactive")
-            logger.info(
-                f"Restoring cached mod lists with active list [{len(self.active_mods_uuids_restore_state)}] and inactive list [{len(self.inactive_mods_uuids_restore_state)}]"
-            )
-            # Disable widgets while inserting
-            self.disable_enable_widgets_signal.emit(False)
-            # Insert items into lists
-            self._insert_data_into_lists(
-                self.active_mods_uuids_restore_state,
-                self.inactive_mods_uuids_restore_state,
-            )
-            # Reenable widgets after inserting
+        """Restore the current instance's last saved mod lists."""
+        snapshot = self._restore_snapshot
+        if snapshot is None or not self.can_restore:
+            logger.debug("No saved mod lists to restore for the current instance")
+            return
+
+        self.mods_panel.reset_all_filters_and_search("Active")
+        self.mods_panel.reset_all_filters_and_search("Inactive")
+        mods = self.metadata_controller.mods_metadata
+        active = [
+            path for path in snapshot.active if isinstance(mods.get(path), AboutXmlMod)
+        ]
+        active_paths = set(active)
+        inactive = [path for path in mods if path not in active_paths]
+        self.disable_enable_widgets_signal.emit(False)
+        try:
+            self._insert_data_into_lists(active, inactive)
+            if not active:
+                self.mods_panel.update_count(list_type="Active")
+            if not inactive:
+                self.mods_panel.update_count(list_type="Inactive")
+        finally:
             self.disable_enable_widgets_signal.emit(True)
-        else:
-            logger.warning(
-                "Cached mod lists for restore function not set as client started improperly. Passing on restore"
-            )
+        self.restore_completed.emit()
 
     # TODDS ACTIONS
     def _create_todds_runner(self, is_pre_launch: bool) -> RunnerPanel:
@@ -2251,8 +2311,6 @@ class MainContent(QObject):
         self._open_steam_browser(url)
 
     def _do_check_for_workshop_updates(self) -> None:
-        if not check_internet_connection():
-            return
         try:
             result: WorkshopUpdateResult = self.do_threaded_loading_animation(
                 gif_path=str(
@@ -2270,7 +2328,9 @@ class MainContent(QObject):
             self.status_signal.emit(self.tr("Failed to check for Workshop updates"))
             return
 
-        if not result or result.status == "no_workshop_mods":
+        if result is None:
+            return
+        if result.status == "no_workshop_mods":
             self.status_signal.emit(self.tr("No Workshop mods to check for updates"))
             return
 
@@ -3254,7 +3314,7 @@ class MainContent(QObject):
                 logger.info(
                     "User chose to save before proceeding with running the game."
                 )
-                if self._do_save() is False:
+                if self._do_save(for_launch=True) is False:
                     return
             elif answer == self.tr("Run Anyway"):
                 logger.info(
