@@ -4,6 +4,8 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QMouseEvent
 from PySide6.QtWidgets import QLabel
 
+from app.utils.color_vision import shown_stylesheet
+
 """
 All types of custom QLabels are implemented here.
 """
@@ -64,12 +66,16 @@ class AdvancedClickableQLabel(QLabel):
         If the label is not clicked, the background color is transparent(Default).
         """
         if self.is_clicked:
-            self.setStyleSheet("""
+            self.setStyleSheet(
+                shown_stylesheet(
+                    """
                 QLabel {
                     background-color: #4C5A73;
                     border-radius: 4px;
                     }
-            """)
+            """
+                )
+            )
         else:
             self.setStyleSheet("""
                 QLabel {

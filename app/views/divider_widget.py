@@ -8,6 +8,8 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from app.utils.color_vision import shown_stylesheet
+
 
 class _ClickableArrow(QLabel):
     """Small arrow label that emits a signal when clicked."""
@@ -69,7 +71,10 @@ class DividerItemInner(QWidget):
         self.setLayout(layout)
 
         self.setStyleSheet(
-            "#DividerItemInner { background: rgba(100, 149, 237, 40); border-radius: 3px; }"
+            shown_stylesheet(
+                "#DividerItemInner { background: rgba(100, 149, 237, 40);"
+                " border-radius: 3px; }"
+            )
         )
 
     def set_collapsed(self, collapsed: bool) -> None:

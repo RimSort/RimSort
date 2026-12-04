@@ -27,6 +27,7 @@ from app.models.settings import Settings
 from app.sort.mod_sorting import FolderSizeRequestWorker
 from app.utils.app_info import AppInfo
 from app.utils.aux_db_utils import auxdb_get_mod_tags
+from app.utils.color_vision import shown_stylesheet
 from app.utils.custom_list_widget_item import CustomListWidgetItem
 from app.utils.event_bus import EventBus
 from app.utils.generic import format_file_size, platform_specific_open, scanpath
@@ -683,7 +684,7 @@ class ModInfoPanel:
                 widget.style().polish(widget)
             # Set invalid path style (red color, no clickable styling)
             self.mod_info_path_value.setStyleSheet(
-                "color: #cc0000; text-decoration: none;"
+                shown_stylesheet("color: #cc0000; text-decoration: none;")
             )
             self.mod_info_path_value.setClickable(False)
         else:
@@ -772,6 +773,8 @@ class ModInfoPanel:
         self._folder_size_worker = None
         self._folder_size_request_id += 1
         if worker is not None:
+            # Ask first: the walk ends at its next entry instead of holding quit() for a big folder
+            worker.stop()
             worker.result.disconnect(self._folder_size_hub.result)
             worker.error.disconnect(self._folder_size_hub.error)
             worker.deleteLater()
@@ -1049,6 +1052,14 @@ class ModInfoPanel:
                             Qt.AspectRatioMode.KeepAspectRatio,
                         )
                     )
+
+    def show_loading(self, widget: QWidget) -> None:
+        """Stand a loading view in the panel while its work runs"""
+        self.panel.addWidget(widget)
+
+    def hide_loading(self, widget: QWidget) -> None:
+        """Take a loading view out of the panel again"""
+        self.panel.removeWidget(widget)
 
     def display_mod_info(self, uuid: str) -> None:
         """

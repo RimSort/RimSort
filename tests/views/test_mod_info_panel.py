@@ -1,3 +1,5 @@
+import threading
+import time
 from collections.abc import Generator
 from pathlib import Path
 from typing import Any
@@ -8,7 +10,7 @@ from PySide6.QtCore import Qt
 
 from app.models.metadata.metadata_structure import ListedMod
 from app.models.settings import Settings
-from app.utils.generic import format_file_size
+from app.utils.generic import format_file_size, scanpath
 from app.views.mod_info_panel import ClickablePathLabel, ModInfoPanel
 
 
@@ -270,6 +272,52 @@ def test_folder_size_updates_asynchronously(
         timeout=5000,
     )
     assert panel.mod_info_folder_size_value.text() == format_file_size(3)
+
+
+def test_shutdown_ends_a_walk_in_progress(
+    panel: ModInfoPanel,
+    tmp_path: Path,
+    mock_metadata_controller: MagicMock,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Test that a close while a folder is still being read ends the walk.
+
+    The directory read stands in for a large folder: it holds until the
+    worker is asked to stop, then yields the real entries.
+
+    Args:
+        panel: The info panel under test.
+        tmp_path: A real mod folder with one file.
+        mock_metadata_controller: Mocked metadata controller singleton.
+        monkeypatch: Replaces the directory read.
+    """
+    (tmp_path / "file.txt").write_bytes(b"abc")
+    mod = ListedMod(name="Test Mod")
+    mod.mod_path = Path(str(tmp_path))
+    mock_metadata_controller.mods_metadata = {str(tmp_path): mod}
+    reading = threading.Event()
+
+    def slow_folder_read(current: str) -> Any:
+        reading.set()
+        deadline = time.perf_counter() + 10
+        while time.perf_counter() < deadline:
+            if worker is not None and worker._stop_requested.is_set():
+                break
+            time.sleep(0.005)
+        return scanpath(current)
+
+    monkeypatch.setattr("app.sort.mod_sorting.scanpath", slow_folder_read)
+    panel._ensure_folder_size_worker()
+    worker = panel._folder_size_worker
+    panel._set_folder_size_info(str(tmp_path))
+    assert reading.wait(5)
+
+    started = time.perf_counter()
+    panel.shutdown_folder_size_worker()
+    elapsed = time.perf_counter() - started
+
+    # Without the stop request the read holds for its whole ten seconds
+    assert elapsed < 2.0
 
 
 def test_folder_size_above_signed_32_bit_limit_updates_asynchronously(

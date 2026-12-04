@@ -10,6 +10,7 @@ from app.controllers.metadata_db_controller import AuxMetadataController
 from app.models.metadata.metadata_db import AuxMetadataEntry
 from app.models.metadata.metadata_structure import AboutXmlMod
 from app.models.settings import Settings
+from app.utils.aux_db_utils import auxdb_update_ignored_issues
 from app.utils.event_bus import EventBus
 from app.views.dialogue import BinaryChoiceDialog
 from app.views.mods_panel import ModsPanel
@@ -174,6 +175,20 @@ class ModsPanelController(QObject):
                             ignore_warnings=mod_data["warning_toggled"],
                         )
                     logger.debug(f"Reset warning toggle for: {package_id}")
+        # The issues ignored one by one go with the toggles
+        for list_widget in (
+            self.mods_panel.active_mods_list,
+            self.mods_panel.inactive_mods_list,
+        ):
+            for row in range(list_widget.count()):
+                item = list_widget.item(row)
+                if item is None:
+                    continue
+                mod_data = item.data(Qt.ItemDataRole.UserRole)
+                if getattr(mod_data, "ignored_issues", None):
+                    mod_data.ignored_issues = set()
+                    item.setData(Qt.ItemDataRole.UserRole, mod_data)
+                    auxdb_update_ignored_issues(self.settings, mod_data["path"], set())
         self.mods_panel.active_mods_list.recalculate_warnings_signal.emit()
         self.mods_panel.inactive_mods_list.recalculate_warnings_signal.emit()
 
@@ -209,21 +224,9 @@ class ModsPanelController(QObject):
         self.mods_panel.inactive_mods_list.reset_all_mod_colors(inactive_paths)
 
     def _on_change_mod_coloring_mode(self) -> None:
-        active_mods = self.mods_panel.active_mods_list.get_all_mod_list_items()
-        inactive_mods = self.mods_panel.inactive_mods_list.get_all_mod_list_items()
-        for mod in active_mods:
-            mod_data = mod.data(Qt.ItemDataRole.UserRole)
-            uuid = mod_data["path"]
-            mod_color = mod_data["mod_color"]
-            if mod_color:
-                self.mods_panel.active_mods_list.change_mod_color(uuid, mod_color)
-
-        for mod in inactive_mods:
-            mod_data = mod.data(Qt.ItemDataRole.UserRole)
-            uuid = mod_data["path"]
-            mod_color = mod_data["mod_color"]
-            if mod_color:
-                self.mods_panel.inactive_mods_list.change_mod_color(uuid, mod_color)
+        # Nothing is stored here: a category color must not become a user choice in the database
+        self.mods_panel.active_mods_list.repolish_all_items()
+        self.mods_panel.inactive_mods_list.repolish_all_items()
 
     @Slot()
     def _change_visibility_of_mods_with_warnings_errors(self, type: str) -> None:

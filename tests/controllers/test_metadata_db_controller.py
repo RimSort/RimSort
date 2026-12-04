@@ -341,3 +341,46 @@ def test_schema_migration_from_legacy_published_file_id(tmp_path: Path) -> None:
 
         # Verify added fields default correctly
         assert entry_a.external_time_created == -1
+
+
+def test_schema_migration_adds_ignored_issues(tmp_path: Path) -> None:
+    """A database from before issues were ignored one by one gets the
+    column on opening, and every mod starts with none ignored."""
+    db_path = tmp_path / "before_issues.db"
+    conn = sqlite3.connect(db_path)
+    conn.execute(
+        # Every column of the day before the ignored issues, and no other
+        "CREATE TABLE auxiliary_metadata ("
+        "  path TEXT PRIMARY KEY, "
+        "  type TEXT, "
+        "  published_file_id TEXT, "
+        "  acf_time_touched INTEGER, "
+        "  acf_time_updated INTEGER, "
+        "  user_notes TEXT, "
+        "  color_hex TEXT, "
+        "  ignore_warnings BOOLEAN DEFAULT 0, "
+        "  outdated BOOLEAN DEFAULT 0, "
+        "  db_time_touched DATETIME"
+        ")"
+    )
+    conn.execute(
+        "INSERT INTO auxiliary_metadata (path, ignore_warnings) VALUES (?, ?)",
+        (str(Path("/mods/mod_a")), 1),
+    )
+    conn.commit()
+    conn.close()
+
+    controller = AuxMetadataController(db_path)
+
+    with controller.Session() as session:
+        entry = controller.get(session, Path("/mods/mod_a"))
+        assert entry is not None
+        assert entry.ignore_warnings is True
+        assert entry.ignored_issues == ""
+        entry.ignored_issues = "version load_order"
+        session.commit()
+    reopened = AuxMetadataController(db_path)
+    with reopened.Session() as session:
+        entry = reopened.get(session, Path("/mods/mod_a"))
+        assert entry is not None
+        assert entry.ignored_issues == "version load_order"

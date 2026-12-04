@@ -1,6 +1,7 @@
 from functools import partial
 
 from PySide6.QtCore import QEventLoop, Qt, Signal
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
@@ -14,6 +15,7 @@ from PySide6.QtWidgets import (
 
 from app.controllers.metadata_controller import MetadataController
 from app.services.dependency_resolver import DepResolveResult
+from app.utils.color_vision import shown_color
 from app.utils.event_bus import EventBus
 from app.utils.steam.workshop_urls import build_workshop_text_search_url
 
@@ -245,13 +247,15 @@ class MissingDependenciesDialog(QDialog):
             if local or download:
                 dep_count = len(satisfied)
                 missing_count = len(local) + len(download)
+                badge = shown_color(QColor("#cc8800")).name()
                 mod_header_parts.append(
-                    f"<span style='color:#cc8800;'>  [{dep_count} fulfilled, {missing_count} missing]</span>"
+                    f"<span style='color:{badge};'>  [{dep_count} fulfilled, {missing_count} missing]</span>"
                 )
             else:
                 dep_count = len(satisfied)
+                badge = shown_color(QColor("green")).name()
                 mod_header_parts.append(
-                    f"<span style='color:green;'>  [{dep_count} fulfilled]</span>"
+                    f"<span style='color:{badge};'>  [{dep_count} fulfilled]</span>"
                 )
 
             header_label = QLabel("".join(mod_header_parts))

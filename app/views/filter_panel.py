@@ -1,7 +1,24 @@
 from __future__ import annotations
 
-from PySide6.QtCore import QPoint, QRect, QSize, Qt, Signal
-from PySide6.QtGui import QIcon, QMouseEvent, QResizeEvent, QShowEvent
+from collections.abc import Callable
+
+from PySide6.QtCore import (
+    QCoreApplication,
+    QEvent,
+    QPoint,
+    QRect,
+    QSize,
+    Qt,
+    Signal,
+)
+from PySide6.QtGui import (
+    QEnterEvent,
+    QIcon,
+    QMouseEvent,
+    QPalette,
+    QResizeEvent,
+    QShowEvent,
+)
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
@@ -19,6 +36,7 @@ from PySide6.QtWidgets import (
 
 from app.models.filter_state import FilterState
 from app.utils.app_info import AppInfo
+from app.views.modern.modern_theme import contrast
 
 
 class FlowLayout(QLayout):
@@ -281,6 +299,83 @@ class TagChip(QFrame):
         self.toggled.emit()
 
 
+# The least contrast a link's text needs against what it stands on to be read
+_LINK_READS = 4.5
+
+# The event a link posts itself, to restyle one turn after a style or palette change
+_RESTYLE = QEvent.Type(QEvent.Type.User + 1)
+
+
+class LinkLabel(QLabel):
+    """A label that acts as a link: the pointing hand over it, underlined
+    while the mouse rests on it, and `on_click` on a press. Its ink is the
+    palette's link color where that reads on the popup it stands in, and
+    the theme's own label color where the link color would sink into it."""
+
+    _underlined = False
+
+    def __init__(
+        self,
+        text: str,
+        on_click: Callable[[QMouseEvent], None],
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__(text, parent)
+        self._on_click = on_click
+        self._underlined = False
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+
+    def _link_reads(self) -> bool:
+        """Whether the palette's link color stands out from the background
+        of the window the label sits in."""
+        self.ensurePolished()
+        window = self.window()
+        window.ensurePolished()
+        link = self.palette().color(QPalette.ColorRole.Link)
+        background = window.palette().color(QPalette.ColorRole.Window)
+        return contrast(link, background) >= _LINK_READS
+
+    def _restyle(self) -> None:
+        # Without a color of its own the label wears the theme's label color
+        sheet = "color: palette(link);" if self._link_reads() else ""
+        if self._underlined:
+            sheet += " text-decoration: underline;"
+        # A sheet set again sends another style change, and this runs on each one
+        if sheet != self.styleSheet():
+            self.setStyleSheet(sheet.strip())
+
+    def showEvent(self, event: QShowEvent) -> None:
+        self._restyle()
+        super().showEvent(event)
+
+    def changeEvent(self, event: QEvent) -> None:
+        super().changeEvent(event)
+        if event.type() in (
+            QEvent.Type.StyleChange,
+            QEvent.Type.PaletteChange,
+            QEvent.Type.ApplicationPaletteChange,
+        ):
+            # Qt walks every widget for these, and a restyle under the walk breaks a later one
+            QCoreApplication.postEvent(self, QEvent(_RESTYLE))
+
+    def event(self, event: QEvent) -> bool:
+        if event.type() == _RESTYLE:
+            self._restyle()
+            return True
+        return super().event(event)
+
+    def enterEvent(self, event: QEnterEvent) -> None:
+        self._underlined = True
+        self._restyle()
+
+    def leaveEvent(self, event: QEvent) -> None:
+        self._underlined = False
+        self._restyle()
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        self._on_click(event)
+
+
 class FilterPanel(QFrame):
     """
     Popup panel for filtering mods by source, type, and tags.
@@ -326,6 +421,8 @@ class FilterPanel(QFrame):
         main_layout = QVBoxLayout()
         main_layout.setContentsMargins(12, 12, 12, 12)
         main_layout.setSpacing(8)
+        # The layout's minimum stays off the panel, so a short window can still cap its height
+        main_layout.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)
         self.setLayout(main_layout)
 
         # --- Source and Type sections side by side ---
@@ -334,6 +431,7 @@ class FilterPanel(QFrame):
 
         # Source column
         source_col = QVBoxLayout()
+        source_col.setSpacing(8)
         source_header = QLabel(self.tr("Mod Source"))
         header_font = source_header.font()
         header_font.setBold(True)
@@ -351,6 +449,7 @@ class FilterPanel(QFrame):
 
         # Type column
         type_col = QVBoxLayout()
+        type_col.setSpacing(8)
         type_header = QLabel(self.tr("Mod Type"))
         type_header.setFont(header_font)
         type_col.addWidget(type_header)
@@ -365,6 +464,9 @@ class FilterPanel(QFrame):
             self._type_group.addButton(rb)
             type_col.addWidget(rb)
 
+        # Each column keeps its own row rhythm from the top, whatever the other's height
+        source_col.addStretch()
+        type_col.addStretch()
         top_row.addLayout(type_col)
         top_row.addStretch()
         main_layout.addLayout(top_row)
@@ -394,19 +496,15 @@ class FilterPanel(QFrame):
             tags_header_row.addWidget(rb)
         tags_header_row.addStretch()
 
-        self._select_all_label = QLabel(self.tr("Select All"))
-        self._select_all_label.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._select_all_label.setStyleSheet("color: palette(link);")
-        self._select_all_label.mousePressEvent = self._on_select_all_tags  # type: ignore[method-assign]
+        self._select_all_label = LinkLabel(
+            self.tr("Select All"), self._on_select_all_tags
+        )
         tags_header_row.addWidget(self._select_all_label)
 
         divider_label = QLabel("|")
         tags_header_row.addWidget(divider_label)
 
-        self._select_none_label = QLabel(self.tr("None"))
-        self._select_none_label.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._select_none_label.setStyleSheet("color: palette(link);")
-        self._select_none_label.mousePressEvent = self._on_select_none_tags  # type: ignore[method-assign]
+        self._select_none_label = LinkLabel(self.tr("None"), self._on_select_none_tags)
         tags_header_row.addWidget(self._select_none_label)
 
         main_layout.addLayout(tags_header_row)
@@ -445,10 +543,7 @@ class FilterPanel(QFrame):
         # --- Clear All button ---
         clear_row = QHBoxLayout()
         clear_row.addStretch()
-        self._clear_label = QLabel(self.tr("Clear All"))
-        self._clear_label.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._clear_label.setStyleSheet("color: palette(link);")
-        self._clear_label.mousePressEvent = self._on_clear_all  # type: ignore[method-assign]
+        self._clear_label = LinkLabel(self.tr("Clear All"), self._on_clear_all)
         clear_row.addWidget(self._clear_label)
         main_layout.addLayout(clear_row)
 
@@ -629,10 +724,25 @@ class FilterButton(QToolButton):
         self.clicked.connect(self._show_panel)
 
     def _show_panel(self) -> None:
-        """Position the filter panel below this button and show it."""
-        pos = self.mapToGlobal(QPoint(0, self.height()))
-        self.filter_panel.move(pos)
-        self.filter_panel.show()
+        """Open the filter panel under this button, kept inside the window
+        the button sits in: it grows no taller than the window, rises
+        above the button where it would run past the window's bottom, and
+        comes in from the window's right."""
+        panel = self.filter_panel
+        bounds = self.window().geometry()
+        # A window shorter than the content caps the panel at that height and clips the content
+        panel.setMaximumHeight(bounds.height())
+        size = panel.sizeHint().expandedTo(panel.minimumSize())
+        corner = self.mapToGlobal(QPoint(0, 0))
+        left = max(bounds.left(), min(corner.x(), bounds.right() - size.width() + 1))
+        below = QRect(QPoint(left, corner.y() + self.height()), size)
+        above = QRect(QPoint(left, corner.y() - size.height()), size)
+        place = below if bounds.contains(below) or not bounds.contains(above) else above
+        place.moveTop(
+            max(bounds.top(), min(place.top(), bounds.bottom() - place.height() + 1))
+        )
+        panel.move(place.topLeft())
+        panel.show()
 
     def _update_badge(self) -> None:
         """Update the badge label to reflect the active filter category count."""

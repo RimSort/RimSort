@@ -866,8 +866,18 @@ class TestNonSteamWindowsGameSearch:
         game_dir = self._make_windows_game_dir(tmp_path / "GOG Games" / "RimWorld")
         service = _make_service()
 
+        # A machine with RimWorld at the default Steam location would win the fallback probe
+        real_exists = Path.exists
+
+        def _default_steam_install_is_absent(path: Path) -> bool:
+            normalized = str(path).replace("\\", "/").casefold()
+            if normalized == "c:/program files (x86)/steam/steamapps/common/rimworld":
+                return False
+            return real_exists(path)
+
         with (
             patch("pathlib.Path.home", return_value=tmp_path),
+            patch.object(Path, "exists", _default_steam_install_is_absent),
             patch(
                 "app.services.path_autodetect_service.find_steam_folder",
                 return_value=("C:/MissingSteam", False),
