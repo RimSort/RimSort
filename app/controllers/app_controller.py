@@ -14,8 +14,10 @@ from app.controllers.theme_controller import ThemeController
 from app.models.settings import Settings
 from app.services.instance_service import InstanceService
 from app.utils.app_info import AppInfo
+from app.utils.color_vision import install_color_vision
 from app.utils.dds_utility import DDSUtility
 from app.utils.gui_info import GUIInfo
+from app.utils.sounds import install_alert_sounds
 from app.utils.steam.steamcmd.wrapper import SteamcmdInterface
 from app.views.main_window import MainWindow
 from app.views.settings_dialog import SettingsDialog
@@ -34,6 +36,10 @@ class AppController(QObject):
 
         # Initialize the application settings.
         self.initialize_settings()
+        # The color vision correction follows the settings
+        self.color_vision = install_color_vision(self.settings)
+        # RimSort's own alert tones, where the settings ask for them
+        self.alert_sounds = install_alert_sounds(self.app, self.settings)
         # set the language of the application.
         self.set_language()
         # Initialize the theme controller

@@ -1,5 +1,6 @@
 import subprocess
-from collections.abc import Generator
+from collections.abc import Callable, Generator
+from contextlib import AbstractContextManager
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -142,6 +143,26 @@ def fresh_event_bus() -> Generator[None]:
     yield
 
     EventBus._instance = original_instance
+
+
+@pytest.fixture
+def seen_as() -> Callable[[str], AbstractContextManager[None]]:
+    """Opens a context in which a color vision deficiency is the one in
+    effect, and switches the correction off when the context ends."""
+    from contextlib import contextmanager
+
+    from app.utils import color_vision
+    from app.utils.color_vision import NO_CORRECTION
+
+    @contextmanager
+    def _seen_as(deficiency: str) -> Generator[None]:
+        color_vision.set_current(deficiency)
+        try:
+            yield
+        finally:
+            color_vision.set_current(NO_CORRECTION)
+
+    return _seen_as
 
 
 @pytest.fixture

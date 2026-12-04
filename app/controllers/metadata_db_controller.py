@@ -45,11 +45,15 @@ class AuxMetadataController(MetadataDbController):
             rows = conn.execute(text("PRAGMA table_info(auxiliary_metadata)"))
             columns = {row[1]: row for row in rows}
             existing_columns = set(columns.keys())
-            for col in ("external_time_created", "external_time_updated"):
+            for col, definition in (
+                ("external_time_created", "INTEGER DEFAULT -1"),
+                ("external_time_updated", "INTEGER DEFAULT -1"),
+                ("symbol", "TEXT"),
+            ):
                 if col not in existing_columns:
                     conn.execute(
                         text(
-                            f"ALTER TABLE auxiliary_metadata ADD COLUMN {col} INTEGER DEFAULT -1"
+                            f"ALTER TABLE auxiliary_metadata ADD COLUMN {col} {definition}"
                         )
                     )
                     logger.info(f"Migrated auxiliary_metadata: added column '{col}'")

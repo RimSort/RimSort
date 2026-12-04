@@ -17,6 +17,7 @@ from app.controllers.metadata_db_controller import AuxMetadataController
 from app.models.metadata.metadata_db import Base
 from app.utils.app_info import AppInfo
 from app.utils.button_factory import ButtonConfig, ButtonType, MenuItem
+from app.utils.color_vision import shown_color
 from app.utils.event_bus import EventBus
 from app.utils.github.installer import GitHubInstaller
 from app.utils.github.models import CacheBase, GitHubModEntry, GitHubReleaseCache
@@ -30,6 +31,12 @@ _COL_REPO = 2
 _COL_INSTALLED = 3
 _COL_LATEST = 4
 _COL_AUTO_UPDATE = 5
+
+
+def update_highlight() -> QBrush:
+    """The wash laid over a row whose mod has a newer release, in the color
+    shown for the deficiency in effect."""
+    return QBrush(shown_color(QColor(255, 200, 50, 60)))
 
 
 class GitHubModsPanel(BaseModsPanel):
@@ -143,7 +150,7 @@ class GitHubModsPanel(BaseModsPanel):
             finally:
                 cache_session.close()
 
-            update_highlight = QBrush(QColor(255, 200, 50, 60))
+            highlight = update_highlight()
 
             for mod in mod_data:
                 mod_name: str = mod["owner_repo"]
@@ -176,7 +183,7 @@ class GitHubModsPanel(BaseModsPanel):
 
                 if has_update:
                     for item in row_items:
-                        item.setBackground(update_highlight)
+                        item.setBackground(highlight)
 
                 self._add_row(row_items)
 

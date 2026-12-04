@@ -771,25 +771,53 @@ def check_internet_connection(timeout: float = 10) -> bool:
     return False
 
 
-def restart_application() -> None:
-    if getattr(sys, "frozen", False):
-        cmd = [sys.executable] + sys.argv[1:]
-    else:
-        # `python -m app` sets sys.argv[0] to the resolved path of
-        # app/__main__.py, not "-m app". Re-launching with that path
-        # directly runs it as a plain script, which puts app/ (not the
-        # project root) on sys.path and breaks `from app...` imports.
-        # Reconstruct the original `-m app` invocation instead.
-        cmd = [sys.executable, "-m", "app"] + sys.argv[1:]
+def _nuitka_compiled() -> bool:
+    """Nuitka leaves sys.frozen unset in macOS bundles and instead
+    injects __compiled__ into every compiled module."""
+    return "__compiled__" in globals()
 
-    subprocess.Popen(cmd)
+
+def _launch_prefix() -> list[str]:
+    """The start of the command that runs this application again: the
+    AppImage file when running from one, since its program files sit on
+    a mount that leaves with the process; the executable of a packaged
+    build; or the interpreter as `python -m app` runs it."""
+    appimage = os.environ.get("APPIMAGE")
+    if appimage and os.access(appimage, os.X_OK):
+        return [appimage]
+    if getattr(sys, "frozen", False) or _nuitka_compiled():
+        return [sys.executable]
+    # `python -m app` sets sys.argv[0] to the resolved path of
+    # app/__main__.py, not "-m app". Re-launching with that path
+    # directly runs it as a plain script, which puts app/ (not the
+    # project root) on sys.path and breaks `from app...` imports.
+    # Reconstruct the original `-m app` invocation instead.
+    return [sys.executable, "-m", "app"]
+
+
+def restart_application() -> None:
+    prefix = _launch_prefix()
+    # A helper waits for this process's single-instance lock to clear
+    # and only then starts the replacement, which a replacement started
+    # at once would find held. It runs through this application's own
+    # entry point, since a packaged build has no interpreter to run a
+    # script of its own.
+    from app.utils.app_info import AppInfo
+
+    lock_path = str(AppInfo().app_storage_folder / "rimsort.lock")
+    cmd = prefix + sys.argv[1:]
+    delayed = prefix + ["--restart-helper", lock_path] + cmd
+    creationflags = (
+        getattr(subprocess, "DETACHED_PROCESS", 0) if sys.platform == "win32" else 0
+    )
+    # The helper must exist before the application quits, since teardown
+    # can end the process before anything started later would run
+    subprocess.Popen(delayed, creationflags=creationflags)
 
     instance = QApplication.instance()
     if instance:
         logger.info("Restarting the application")
         instance.quit()
-    else:
-        logger.warning("No QApplication instance found, cannot restart the application")
 
 
 def get_relative_time(timestamp: int) -> str:

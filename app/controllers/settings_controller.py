@@ -398,6 +398,12 @@ class SettingsController(QObject):
         )
         # Do a full refresh after updating the settings
         EventBus().do_refresh_mods_lists.emit()
+        # A profile format switch only takes effect after a restart
+        appearance = self._tab_controllers["appearance"]
+        if isinstance(appearance, AppearanceTabController) and (
+            appearance.profile_format_switched()
+        ):
+            appearance.offer_restart()
 
     def _save_dialog_settings(
         self, disable_blinking: bool, *, blinking_only: bool = False
