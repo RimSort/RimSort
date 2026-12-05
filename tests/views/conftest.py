@@ -2,22 +2,30 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import uuid as uuid_module
-from collections.abc import Generator
-from types import ModuleType
+from collections.abc import Callable, Generator, Iterator
+from types import ModuleType, SimpleNamespace
 from typing import TYPE_CHECKING, Any
 from unittest.mock import MagicMock, Mock
 
 import pytest
-from PySide6.QtCore import QCoreApplication, QObject
-from PySide6.QtGui import QColor
-from PySide6.QtWidgets import QApplication, QMainWindow
+from PySide6.QtCore import QCoreApplication, QObject, Qt, Signal
+from PySide6.QtGui import QColor, QIcon
+from PySide6.QtWidgets import (
+    QApplication,
+    QListWidget,
+    QListWidgetItem,
+    QMainWindow,
+)
+from pytestqt.qtbot import QtBot
 
 from app.controllers.settings_controller import SettingsController
 from app.models.instance import Instance
 from app.models.settings import Settings
 from app.views import dialogue
+from app.views.modern.modern_mods_table import ModernModsTable
 
 # Ensure the steamworks module is mockable for the MainWindow import chain.
 # This must run at import time, before any test imports MainWindow.
@@ -189,3 +197,138 @@ def make_mod_data(
         "mod_color": mod_color,
         "alternative": None,
     }
+
+
+class _FakeModList(QObject):
+    """A mod list carrying the signals and calls the Modern mods table
+    makes on the classic lists."""
+
+    list_update_signal = Signal(str)
+    refresh_signal = Signal()
+    recalculate_warnings_signal = Signal()
+    tags_changed_signal = Signal()
+
+    def __init__(self, name: str) -> None:
+        super().__init__()
+        self.name = name
+        self.widget = QListWidget()
+        self.paths: list[str] = []
+
+    def get_all_mod_list_items(self) -> list[QListWidgetItem]:
+        return [self.widget.item(i) for i in range(self.widget.count())]
+
+    def toggle_warning(self, packageid: str, uuid: str) -> None:
+        return None
+
+    def rebuild_item_widget_from_uuid(self, uuid: str) -> None:
+        return None
+
+
+def _refuse_hard_exit(code: object) -> None:
+    raise AssertionError(f"os._exit({code}) was called during a test")
+
+
+# Each icon the status icon set caches, and the file it is kept in
+_STATUS_ICON_FILES = {
+    "_error_icon": "error.png",
+    "_warning_icon": "warning.png",
+    "_updated_icon": "updated.png",
+    "_clear_icon": "clear.png",
+    "_new_icon": "new.png",
+    "_local_icon": "local_icon.png",
+}
+
+
+@pytest.fixture
+def status_icons(monkeypatch: pytest.MonkeyPatch) -> QIcon:
+    """The real status icons, whatever an earlier test left cached: the
+    icon set reads its folder once, when it is first imported. The
+    error icon is handed back."""
+    from pathlib import Path
+
+    from app.views.mods_panel import ModListIcons
+
+    folder = Path(__file__).resolve().parents[2] / "themes" / "default-icons"
+    icons: dict[str, QIcon] = {}
+    for cached, file_name in _STATUS_ICON_FILES.items():
+        icon = QIcon(str(folder / file_name))
+        assert not icon.isNull(), file_name
+        monkeypatch.setattr(ModListIcons, cached, icon)
+        icons[cached] = icon
+    return icons["_error_icon"]
+
+
+@pytest.fixture
+def modern_table_factory(
+    qtbot: QtBot, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[Callable[..., ModernModsTable]]:
+    """Builds a Modern mods table over fake lists holding the given mods.
+
+    A hard exit fails the test instead of ending the test run, and every
+    table's threads are stopped before the next test.
+    """
+    built: list[ModernModsTable] = []
+    monkeypatch.setattr(os, "_exit", _refuse_hard_exit)
+
+    def _build(
+        mods: dict[str, object],
+        *,
+        settings: dict[str, Any] | None = None,
+        categories: dict[str, Any] | None = None,
+        list_type: str = "Inactive",
+        tags: dict[str, list[str]] | None = None,
+        symbols: dict[str, str] | None = None,
+    ) -> ModernModsTable:
+        options: dict[str, Any] = {
+            "active_columns": ["Default", "Version", "PackageId"],
+            "modern_ui_striped_rows": False,
+            "modern_ui_category_style": "solid",
+            "modern_ui_category_text_align": "left",
+            "mod_type_filter": False,
+            "categories_file": "",
+        }
+        options.update(settings or {})
+        active, inactive = _FakeModList("Active"), _FakeModList("Inactive")
+        holder = active if list_type == "Active" else inactive
+        for uuid in mods:
+            item = QListWidgetItem(list_type)
+            item.setData(
+                Qt.ItemDataRole.UserRole,
+                SimpleNamespace(
+                    path=uuid,
+                    list_type=list_type,
+                    mod_tags=(tags or {}).get(uuid, []),
+                    mod_color=None,
+                    # A symbol the row was given counts as its own
+                    mod_symbol=(symbols or {}).get(uuid),
+                    mod_symbol_hand_picked=uuid in (symbols or {}),
+                    errors="",
+                    warnings="",
+                    mismatch=False,
+                    invalid=False,
+                    errors_warnings="",
+                    warning_toggled=False,
+                    updated_timestamp=None,
+                ),
+            )
+            holder.widget.addItem(item)
+        mods_panel = SimpleNamespace(
+            active_mods_list=active,
+            inactive_mods_list=inactive,
+            metadata_controller=SimpleNamespace(get_mod=mods.get),
+            update_count=lambda **_kwargs: None,
+        )
+        table = ModernModsTable(
+            SimpleNamespace(**options),  # type: ignore[arg-type]
+            mods_panel,  # type: ignore[arg-type]
+            categories if categories is not None else {"categories": []},
+        )
+        built.append(table)
+        qtbot.addWidget(table)
+        return table
+
+    yield _build
+
+    for table in built:
+        table._stop_csharp_scan_thread()
+        table._stop_folder_size_thread()

@@ -44,6 +44,7 @@ from app.controllers.metadata_controller import MetadataController
 from app.models.settings import Settings
 from app.utils import http
 from app.utils.app_info import AppInfo
+from app.utils.color_vision import shown_color
 from app.utils.generic import launch_process
 from app.views.dialogue import show_information, show_warning
 
@@ -229,8 +230,11 @@ class LogHighlighter(QSyntaxHighlighter):
         self.error_format = self._make_format("#FF0000", bold=True)
         self.exception_format = self._make_format("#FF0000", bold=True)
 
+        # The picked highlight color as chosen; the format shows its
+        # corrected form
+        self.highlight_color = QColor("#005500")
         self.search_format = QTextCharFormat()
-        self.search_format.setBackground(QColor("#005500"))
+        self.search_format.setBackground(shown_color(self.highlight_color))
 
         self.search_term: str | None = None
         self._search_regex: re.Pattern[str] | None = None  # Cache compiled regex
@@ -252,7 +256,8 @@ class LogHighlighter(QSyntaxHighlighter):
 
     def set_highlight_color(self, color: QColor) -> None:
         """Set the color used for search term highlighting and quick navigation."""
-        self.search_format.setBackground(color)
+        self.highlight_color = color
+        self.search_format.setBackground(shown_color(color))
         self.rehighlight()
 
     def set_search_term(self, term: str | None) -> None:
@@ -269,7 +274,7 @@ class LogHighlighter(QSyntaxHighlighter):
 
     def _make_format(self, color: str, bold: bool = False) -> QTextCharFormat:
         fmt = QTextCharFormat()
-        fmt.setForeground(QColor(color))
+        fmt.setForeground(shown_color(QColor(color)))
         if bold:
             fmt.setFontWeight(QFont.Weight.Bold)
         return fmt
@@ -346,7 +351,7 @@ class PlayerLogTab(QWidget):
         self.bookmarked_lines: set[int] = set()  # Store line numbers of bookmarks
 
         self.quick_nav_highlight_format = QTextCharFormat()
-        self.quick_nav_highlight_format.setBackground(QColor("#0076FC"))
+        self.quick_nav_highlight_format.setBackground(shown_color(QColor("#0076FC")))
 
         self._file_change_debounce_timer = QTimer(self)
         self._file_change_debounce_timer.setSingleShot(True)
@@ -395,7 +400,7 @@ class PlayerLogTab(QWidget):
 
     def set_highlight_color(self, color: QColor) -> None:
         self.highlighter.set_highlight_color(color)
-        self.quick_nav_highlight_format.setBackground(color)
+        self.quick_nav_highlight_format.setBackground(shown_color(color))
         self._highlight_quick_navigation(color)
 
     def _highlight_quick_navigation(self, color: QColor) -> None:
@@ -446,7 +451,7 @@ class PlayerLogTab(QWidget):
 
     def pick_highlight_color(self) -> None:
         color = QColorDialog.getColor(
-            self.highlighter.search_format.background().color(),
+            self.highlighter.highlight_color,
             self,
             self.tr("Pick Highlight Color"),
         )
@@ -1437,7 +1442,7 @@ class PlayerLogTab(QWidget):
     def highlight_bookmarks(self) -> None:
         """Highlight only changed bookmark lines for efficiency."""
         fmt = QTextCharFormat()
-        fmt.setBackground(QColor("#FFD700"))  # Gold color for bookmarks
+        fmt.setBackground(shown_color(QColor("#FFD700")))  # Gold color for bookmarks
         clear_fmt = QTextCharFormat()
         clear_fmt.setBackground(QColor("transparent"))
         doc = self.log_display.document()

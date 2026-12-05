@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.utils.app_info import AppInfo
+from app.utils.color_vision import shown_stylesheet
 from app.utils.generic import platform_specific_open
 from app.utils.json_utils import atomic_json_dump
 
@@ -220,12 +221,16 @@ class FileSearchDialog(QDialog):
         self.search_button = QPushButton(self.tr("Search"))
         self.search_button.setMinimumWidth(100)
         self.search_button.setEnabled(True)
-        self.search_button.setStyleSheet("font-weight: bold; background-color: green;")
+        self.search_button.setStyleSheet(
+            shown_stylesheet("font-weight: bold; background-color: green;")
+        )
 
         self.stop_button = QPushButton(self.tr("Stop"))
         self.stop_button.setMinimumWidth(100)
         self.stop_button.setEnabled(False)
-        self.stop_button.setStyleSheet("font-weight: bold; background-color: normal;")
+        self.stop_button.setStyleSheet(
+            shown_stylesheet("font-weight: bold; background-color: normal;")
+        )
 
         buttons_layout.addWidget(self.search_button)
         buttons_layout.addWidget(self.stop_button)
@@ -386,15 +391,19 @@ class FileSearchDialog(QDialog):
         # Enable/disable buttons
         self.search_button.setEnabled(False)
         self.search_button.setStyleSheet(
-            "font-weight: bold; background-color: green; color: white; border: 2px solid darkgreen;"
-            if self.search_button.isEnabled()
-            else "font-weight: bold; background-color: lightgray; color: darkgray; border: 2px solid gray;"
+            shown_stylesheet(
+                "font-weight: bold; background-color: green; color: white; border: 2px solid darkgreen;"
+                if self.search_button.isEnabled()
+                else "font-weight: bold; background-color: lightgray; color: darkgray; border: 2px solid gray;"
+            )
         )
         self.stop_button.setEnabled(True)
         self.stop_button.setStyleSheet(
-            "font-weight: bold; background-color: red; color: white; border: 2px solid darkred;"
-            if self.stop_button.isEnabled()
-            else "font-weight: bold; background-color: lightgray; color: darkgray; border: 2px solid gray;"
+            shown_stylesheet(
+                "font-weight: bold; background-color: red; color: white; border: 2px solid darkred;"
+                if self.stop_button.isEnabled()
+                else "font-weight: bold; background-color: lightgray; color: darkgray; border: 2px solid gray;"
+            )
         )
 
     def _on_search_complete(self) -> None:
@@ -417,11 +426,15 @@ class FileSearchDialog(QDialog):
         # Reset buttons
         self.search_button.setEnabled(True)
         self.search_button.setStyleSheet(
-            "font-weight: bold; background-color: green; color: white; border: 2px solid darkgreen;"
+            shown_stylesheet(
+                "font-weight: bold; background-color: green; color: white; border: 2px solid darkgreen;"
+            )
         )
         self.stop_button.setEnabled(False)
         self.stop_button.setStyleSheet(
-            "font-weight: bold; background-color: lightgray; color: darkgray; border: 2px solid gray;"
+            shown_stylesheet(
+                "font-weight: bold; background-color: lightgray; color: darkgray; border: 2px solid gray;"
+            )
         )
 
         # Focus on filter input if we have results

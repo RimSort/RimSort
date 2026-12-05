@@ -115,3 +115,12 @@ KNOWN_TIER_ONE_MODS = {
     "unlimitedhugs.hugslib",
     "vanillaexpanded.backgrounds",
 }
+
+# Profile formats. The identifier is what gets saved and compared; the
+# label is the display text the settings dialog translates.
+CLASSIC_PROFILE = "RimSort"
+MODERN_PROFILE = "RimSort - Modern UI"
+PROFILE_FORMATS: tuple[tuple[str, str], ...] = (
+    (CLASSIC_PROFILE, CLASSIC_PROFILE),
+    (MODERN_PROFILE, MODERN_PROFILE),
+)
