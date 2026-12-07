@@ -55,7 +55,7 @@ jobs:
       # cache is populated by nix-cache.yml on merges to main, which is
       # what makes PR rebuilds fast.
       - name: Pull from Cachix
-        uses: cachix/cachix-action@v17
+        uses: cachix/cachix-action@v18
         with:
           name: rimsort
 
