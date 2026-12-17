@@ -3574,6 +3574,10 @@ Waylith proporciona códigos auxiliares de compatibilidad para 1.6</translation>
         <translation>Restablecer el color del mod</translation>
     </message>
     <message>
+        <source>Filter by this mod color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&lt;br&gt;This operation will recursively delete all mod files, except for .dds textures found, and attempt to re-download the mods via SteamCMD. Do you want to proceed?</source>
         <translation>&lt;br&gt;Esta operación eliminará recursivamente todos los archivos mod, excepto las texturas .dds encontradas, e intentará volver a descargar los mods a través de SteamCMD. ¿Quieres continuar?</translation>
     </message>
@@ -3867,6 +3871,10 @@ Alternative Dependencies:</source>
     <message>
         <source>Color</source>
         <translation>Color</translation>
+    </message>
+    <message>
+        <source>{0} — Click to clear color filter</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Check Dependencies</source>
