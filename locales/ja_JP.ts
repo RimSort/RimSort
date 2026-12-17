@@ -3585,6 +3585,10 @@ Should be Loaded Before:</source>
         <translation>mod色をリセットします</translation>
     </message>
     <message>
+        <source>Filter by this mod color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&lt;br&gt;This operation will potentially delete .dds textures leftover. Steam is unreliable for this. Do you want to proceed?</source>
         <translation>&lt;br&gt;この操作により、残った .dds テクスチャが削除される可能性があります。これに関しては Steam は信頼できません。続行しますか?</translation>
     </message>
@@ -3910,6 +3914,10 @@ Alternative Dependencies:</source>
     <message>
         <source>Color</source>
         <translation>色</translation>
+    </message>
+    <message>
+        <source>{0} — Click to clear color filter</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Check Dependencies</source>
