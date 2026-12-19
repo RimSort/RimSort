@@ -99,14 +99,14 @@ shfmt-fix:
 jscpd:
     npx --yes jscpd@5.3.0 . --config .jscpd.json
 
-# Run all code quality checks: nix flake check + typecheck + pyright + repo guards
+# Run all code quality checks: nix flake check + typecheck + pyright + rust-fmt + rust-clippy + repo guards
 [unix]
-check: nix-check typecheck pyright deferred-imports eventbus-subscribers
+check: nix-check typecheck pyright rust-fmt rust-clippy deferred-imports eventbus-subscribers
     @echo "Use 'just fix' to automatically fix linting and formatting issues!"
 
-# Run all code quality checks available on Windows: typecheck + pyright + ruff + ruff-format + jscpd + markdownlint + shfmt + repo guards
+# Run all code quality checks available on Windows: typecheck + pyright + ruff + ruff-format + jscpd + markdownlint + shfmt + rust-fmt + rust-clippy + repo guards
 [windows]
-check: typecheck pyright ruff ruff-format jscpd markdownlint shfmt deferred-imports eventbus-subscribers
+check: typecheck pyright ruff ruff-format jscpd markdownlint shfmt rust-fmt rust-clippy deferred-imports eventbus-subscribers
     @echo "Use 'just fix' to automatically fix linting and formatting issues!"
 
 # Check for new function-local from app/ imports (circular-import regression guard)
@@ -120,12 +120,33 @@ eventbus-subscribers:
 
 # Automatically fix linting and formatting issues, then verify the markdown check passes
 # (ruff-fix + ruff-format-fix + shfmt -w + markdownlint-fix + markdownlint check)
-fix: ruff-fix ruff-format-fix shfmt-fix markdownlint-fix markdownlint
+fix: ruff-fix ruff-format-fix shfmt-fix rust-fmt-fix markdownlint-fix markdownlint
     @echo "Auto-fixes applied!"
 
 # Run full CI pipeline locally: all quality checks + tests with coverage
-ci: check test-coverage
+ci: check rust-test test-coverage
     @echo "CI simulation complete!"
+
+# ═══════════════════════════════════════════════════════════════════════════
+# Rust (crates/: rimsort-core + the rimsort_native bindings)
+# `uv sync` builds the extension; these recipes lint and test the crates.
+# ═══════════════════════════════════════════════════════════════════════════
+
+# Check Rust formatting (cargo fmt --check)
+rust-fmt:
+    cargo fmt --all --check
+
+# Fix Rust formatting (cargo fmt)
+rust-fmt-fix:
+    cargo fmt --all
+
+# Lint the Rust crates (clippy, warnings are errors)
+rust-clippy:
+    cargo clippy --workspace --all-targets --locked -- -D warnings
+
+# Run the Rust unit tests
+rust-test:
+    cargo test --workspace --locked
 
 # ═══════════════════════════════════════════════════════════════════════════
 # Dependency Management
@@ -164,12 +185,14 @@ clean:
     rm -rf .pytest_cache .mypy_cache .ruff_cache
     rm -rf htmlcov .coverage coverage.xml
     rm -rf junit/
+    rm -rf target/
     find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
 
 [windows]
 clean:
     Get-ChildItem -Force | Where-Object { $_.Name -in @("build", "dist", ".pytest_cache", ".mypy_cache", ".ruff_cache", "htmlcov", ".coverage", "coverage.xml", "junit") -or $_.Name -like "*.egg-info" } | Remove-Item -Recurse -Force
     Get-ChildItem -Recurse -Directory -Filter __pycache__ | Remove-Item -Recurse -Force
+    if (Test-Path target) { Remove-Item -Recurse -Force target }
 
 # ═══════════════════════════════════════════════════════════════════════════
 # Build / Distribution
