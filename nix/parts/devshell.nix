@@ -14,6 +14,11 @@
           devEnv
           pkgs.uv
           pkgs.just
+          # `just rust-*` recipes (the extension itself is built into devEnv)
+          pkgs.cargo
+          pkgs.rustc
+          pkgs.clippy
+          pkgs.rustfmt
         ]
         ++ hooks.enabledPackages;
 

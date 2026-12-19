@@ -27,6 +27,12 @@ jobs:
         with:
           enable-cache: true
 
+      # uv builds the rimsort_native extension (crates/) during sync;
+      # install the toolchain pinned in rust-toolchain.toml first.
+      - name: Install Rust toolchain
+        shell: bash
+        run: rustup toolchain install
+
       - name: Install Dependencies
         shell: bash
         run: uv sync --locked --dev
