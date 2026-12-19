@@ -10,12 +10,14 @@ members = ["crates/rimsort-core", "crates/rimsort-native"]
 [workspace.package]
 version = "0.0.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.88"
 license = "GPL-3.0-only"
 publish = false
 
 [workspace.dependencies]
 pyo3 = { version = "0.30.1", features = ["abi3-py314"] }
+rimsort-core = { path = "crates/rimsort-core" }
+tempfile = "3"
 
 [workspace.lints.rust]
 missing_docs = "warn"
