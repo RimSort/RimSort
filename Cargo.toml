@@ -16,6 +16,8 @@ publish = false
 
 [workspace.dependencies]
 pyo3 = { version = "0.30.1", features = ["abi3-py314"] }
+rimsort-core = { path = "crates/rimsort-core" }
+tempfile = "3"
 
 [workspace.lints.rust]
 missing_docs = "warn"
