@@ -1,0 +1,7 @@
+# Pinned like Python (==3.14.*) so every contributor and CI job builds with the
+# same compiler. Nix builds ignore this file and use nixpkgs' rustc instead,
+# which must stay at or above the workspace `rust-version`.
+[toolchain]
+channel = "1.100"
+components = ["clippy", "rustfmt"]
+profile = "minimal"
