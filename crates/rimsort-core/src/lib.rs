@@ -5,3 +5,5 @@
 //! bindings crate. Modules follow the `app/` area they replace.
 
 #![forbid(unsafe_code)]
+
+pub mod fs;
