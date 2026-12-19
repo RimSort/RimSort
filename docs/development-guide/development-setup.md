@@ -104,9 +104,9 @@ uv sync --group build    # also install build dependencies (nuitka, etc.)
 The repository root is a [Cargo workspace](https://doc.rust-lang.org/cargo/reference/workspaces.html) with two crates under `crates/`:
 
 - `rimsort-core` — the logic, in plain Rust with no Python dependency
-- `rimsort-native` — thin [PyO3](https://pyo3.rs/) bindings that expose `rimsort-core` to Python as the `rimsort_native` module
+- `rimsort-native` — thin [PyO3](https://pyo3.rs/) bindings that expose `rimsort-core` to Python as the private `rimsort_native._native` module
 
-`crates/` is also a uv workspace member, so `uv sync` (and `just dev-setup`) builds the extension with [maturin](https://www.maturin.rs/) like any other dependency. After changing Rust code, run `uv sync` again to rebuild it. Every function exported to Python must be declared in `crates/rimsort_native.pyi` so type checkers can see it.
+`crates/` is also a uv workspace member, so `uv sync` (and `just dev-setup`) builds the extension with [maturin](https://www.maturin.rs/) like any other dependency. After changing Rust code, run `uv sync` again to rebuild it. The Python side of the package lives in `crates/python/rimsort_native/`: every function exported to Python must be declared in its `_native.pyi` stub so type checkers can see it (a test runs stubtest against the built module), and re-exported from the public submodule for its area, such as `rimsort_native.fs`. App code imports those submodules, never `_native`.
 
 ```shell
 just rust-fmt       # check formatting (just rust-fmt-fix to apply it)

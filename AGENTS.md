@@ -5,7 +5,7 @@
 RimSort is a free and open-source multi-platform mod manager and sorter for RimWorld. It reads RimWorld `About.xml` metadata, sorts mod lists using graph/topological algorithms plus community/user rules databases, and integrates with the Steam Workshop (via SteamworksPy and SteamCMD), Git mods, and optional static metadata databases (`SteamDB`, `Community Rules`).
 
 - **Stack:** Python `==3.14.*` (pinned in `pyproject.toml`), PySide6 6.11 / Qt6 GUI, Rust (pinned in `rust-toolchain.toml`) for performance-sensitive internals via PyO3/maturin, Nuitka 4.x packaging, [uv](https://docs.astral.sh/uv/) for deps, [just](https://just.systems/) task runner. Targets Windows, macOS, and Linux — no platform-locked code without a guard.
-- **Architecture:** pragmatic MVC under `app/` (`views` = PySide6 widgets, `controllers` = glue/logic, `models` = data classes, `services` = reusable operations, `utils` = helpers, `sort` = ordering algorithms, `windows` = top-level dialogs, `cli` = `build-db` etc.). Tests in `tests/` mirror the `app/` layout. The repo root is also a Cargo workspace over `crates/`: `rimsort-core` (plain Rust logic) and `rimsort-native` (PyO3 bindings, imported as `rimsort_native`).
+- **Architecture:** pragmatic MVC under `app/` (`views` = PySide6 widgets, `controllers` = glue/logic, `models` = data classes, `services` = reusable operations, `utils` = helpers, `sort` = ordering algorithms, `windows` = top-level dialogs, `cli` = `build-db` etc.). Tests in `tests/` mirror the `app/` layout. The repo root is also a Cargo workspace over `crates/`: `rimsort-core` (plain Rust logic) and `rimsort-native` (PyO3 bindings, built as `rimsort_native._native` and imported through the `rimsort_native.<area>` submodules).
 
 ## Setup
 
@@ -78,7 +78,7 @@ RimSort is a free and open-source multi-platform mod manager and sorter for RimW
 - `sys.platform == "win32"`-only code must be platform-guarded; the codebase targets Windows, macOS, and Linux.
 - All user-facing strings must go through Qt translations (see i18n below). Log and exception messages stay in English.
 - Prefer type-explicit, readable logic over clever one-liners.
-- Rust: `rustfmt` defaults, clippy-clean with `-D warnings`, no `unsafe` in `rimsort-core` (`#![forbid(unsafe_code)]`). Logic lives in `rimsort-core`; `rimsort-native` only converts arguments, releases the GIL (`py.detach`), and calls into the core. Every Python-visible function must be declared, with a docstring, in `crates/rimsort_native.pyi`. Port by replacing the Python implementation, not by keeping both.
+- Rust: `rustfmt` defaults, clippy-clean with `-D warnings`, no `unsafe` in `rimsort-core` (`#![forbid(unsafe_code)]`). Logic lives in `rimsort-core`; `rimsort-native` only converts arguments, releases the GIL (`py.detach`), and calls into the core. Every Python-visible function must be declared, with a docstring, in `crates/python/rimsort_native/_native.pyi` (checked by stubtest in `tests/native/test_stubs.py`) and re-exported from the `crates/python/rimsort_native/<area>.py` submodule matching its `rimsort-core` module; app code never imports `_native`. Fallible core functions return `Result` and the bindings raise a Python exception (`io::Error` becomes `OSError`); Rust code does not log, so return what Python should log. Port by replacing the Python implementation, not by keeping both.
 
 ## Internationalization (i18n)
 
@@ -103,7 +103,7 @@ RimSort is a free and open-source multi-platform mod manager and sorter for RimW
 | `packaging/` | Release packaging (AppImage, MSI, macOS bundle optimize) |
 | `todds/` | Texture-optimization binary location (runtime only) |
 | `libs/`, `submodules/` | Vendor/extras (see Boundaries) |
-| `crates/` | Rust crates (`rimsort-core`, `rimsort-native`; workspace in the root `Cargo.toml`) and the `rimsort_native` uv workspace member (`pyproject.toml`, `rimsort_native.pyi` stub) |
+| `crates/` | Rust crates (`rimsort-core`, `rimsort-native`; workspace in the root `Cargo.toml`) and the `rimsort_native` uv workspace member (`pyproject.toml`; Python package and `_native.pyi` stub in `python/rimsort_native/`) |
 | `app/utils/github/` | GitHub provider, models, installer, updater |
 | `app/utils/steam/` | Steam integration (`steam/workshop/`, `steam/steamcmd/`) |
 | `distribute.py` | Release build driver |

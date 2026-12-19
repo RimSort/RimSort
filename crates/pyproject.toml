@@ -1,7 +1,8 @@
-# The `rimsort_native` extension module (the rimsort-native crate): a uv
-# workspace member of the root project, so `uv sync` builds it with maturin
-# like any other dependency. It sits here, above the crates, because uv only
-# expands cache-key globs inside the member's own directory.
+# The `rimsort_native` package (Python in python/, the compiled rimsort-native
+# crate as `rimsort_native._native`): a uv workspace member of the root project,
+# so `uv sync` builds it with maturin like any other dependency. It sits here,
+# above the crates, because uv only expands cache-key globs inside the member's
+# own directory.
 [build-system]
 requires = ["maturin>=1.16,<2"]
 build-backend = "maturin"
@@ -14,15 +15,16 @@ requires-python = "==3.14.*"
 
 [tool.maturin]
 manifest-path = "rimsort-native/Cargo.toml"
-module-name = "rimsort_native"
+python-source = "python"
+module-name = "rimsort_native._native"
 features = ["pyo3/extension-module"]
 locked = true
 
 [tool.uv]
-# uv reuses a built wheel until one of these changes: list every build input.
+# uv reuses a built extension until one of these changes: list every Rust build
+# input. The member is installed editable, so python/ changes apply directly.
 cache-keys = [
   { file = "pyproject.toml" },
-  { file = "rimsort_native.pyi" },
   { file = "../rust-toolchain.toml" },
   { file = "../Cargo.toml" },
   { file = "../Cargo.lock" },
