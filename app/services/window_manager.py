@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QWidget
 
 import app.utils.constants as app_constants
 from app.controllers.metadata_controller import MetadataController
-from app.models.metadata.metadata_structure import AboutXmlMod
+from app.models.metadata.metadata_structure import AboutXmlMod, ModType
 from app.utils.ignore_manager import IgnoreManager
 
 
@@ -68,11 +68,20 @@ class WindowManager:
         return result
 
     def get_missing_publishfieldid_paths(self) -> list[str]:
-        """Identify mods lacking a Publish Field ID (Steam Workshop ID)."""
+        """Identify mods lacking a Publish Field ID (Steam Workshop ID).
+
+        Local and git mods are skipped: they are not Steam downloads, so a
+        missing Publish Field ID is expected (e.g. mods in development).
+        Steam and SteamCMD downloads live in folders named after their
+        Publish Field ID, so they resolve one from the folder name even
+        without an ``About/PublishedFileId.txt``.
+        """
         ignored_mods = IgnoreManager.load_ignored_mods()
         result: list[str] = []
         for path, mod in self._metadata_controller.mods_metadata.items():
             if mod.published_file_id is not None:
+                continue
+            if mod.mod_type in (ModType.LOCAL, ModType.GIT):
                 continue
             if isinstance(mod, AboutXmlMod):
                 pid = str(mod.package_id)
