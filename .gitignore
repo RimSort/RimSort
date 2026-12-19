@@ -69,3 +69,6 @@ ltex.dictionary*
 
 # Rust
 /target/
+# extension maturin builds into the editable rimsort_native package
+/crates/python/rimsort_native/*.pyd
+/crates/python/rimsort_native/*.so
