@@ -1,0 +1,61 @@
+# crates
+
+The Rust side of RimSort: performance-sensitive internals that the Python app
+imports as the `rimsort_native` package. Toolchain setup and the `just rust-*`
+commands are in the
+[development setup guide](../docs/development-guide/development-setup.md#rust-code).
+
+## Layout
+
+```text
+crates/
+├── pyproject.toml          # uv workspace member: maturin builds the package
+├── python/rimsort_native/  # the Python package
+│   ├── __init__.py
+│   ├── _native.pyi         # hand-written stub for the compiled module
+│   ├── <area>.py           # public re-exports, one per rimsort-core module
+│   └── py.typed
+├── rimsort-core/           # the logic, in plain Rust (no Python, no unsafe)
+└── rimsort-native/         # thin PyO3 bindings, built as rimsort_native._native
+```
+
+The Cargo workspace itself is the repository root (`Cargo.toml`, `Cargo.lock`,
+`rust-toolchain.toml`), and Cargo builds into `target/` there.
+
+## Exposing a Rust function to Python
+
+1. Write the function in a `rimsort-core` module, named after the `app/` area
+   it replaces, with unit tests next to it. If it can fail, return a `Result`
+   rather than logging: Rust code does not log.
+2. Add a `#[pyfunction]` to the `_native` module in
+   `rimsort-native/src/lib.rs`. It only converts arguments, releases the GIL
+   with `py.detach`, and calls the core; errors become Python exceptions
+   (`io::Error` becomes `OSError`).
+3. Declare it, with a docstring, in `python/rimsort_native/_native.pyi`,
+   including the module's `__all__`. `tests/native/test_stubs.py` runs stubtest
+   to check the stub against the built module.
+4. Re-export it from `python/rimsort_native/<area>.py`, matching the core
+   module (for example `rimsort_native.fs` for `rimsort_core::fs`).
+5. Import it in `app/` from that submodule, never from `_native`, and delete
+   the Python implementation it replaces: there is no fallback.
+6. Run `uv sync` to rebuild the extension, then test the Python-facing
+   behaviour through pytest under `tests/native/` or the caller's tests.
+
+## Why it is laid out this way
+
+- **`pyproject.toml` sits above the crates.** uv only expands its rebuild
+  `cache-keys` globs inside the member's own directory, so the member must
+  contain every crate it builds.
+- **The compiled module is private (`_native`).** PyO3 submodules cannot be
+  imported with `from rimsort_native.fs import ...`; plain Python submodules
+  can, and give each area a stable public name.
+- **The version is `0.0.0+workspace`.** PyPI rejects local versions, so
+  nothing published there can satisfy the root project's requirement, even if
+  someone registers the `rimsort-native` name.
+- **The stub is hand-written.** PyO3's generated stubs (`experimental-inspect`)
+  are still experimental, and maturin 1.16 ignores its `generate-stubs`
+  setting in `pyproject.toml`. stubtest keeps the hand-written stub honest
+  until that changes.
+- **`rust-version` is a real floor.** Nix builds with nixpkgs' `rustc`, not
+  the pinned toolchain, so CI also builds with exactly the declared
+  `rust-version`. Raise it when code needs a newer compiler.

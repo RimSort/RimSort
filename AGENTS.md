@@ -57,7 +57,7 @@ RimSort is a free and open-source multi-platform mod manager and sorter for RimW
 | `just typecheck` | mypy against `pyproject.toml` |
 | `just pyright` | pyright (standard mode) against `pyproject.toml` |
 | `just jscpd` | Copy-paste detection — CI enforces **0% duplication** (config in `.jscpd.json`). If code repeats, extract a shared helper. |
-| `just markdownlint` | Markdown lint for `docs/**` and root `*.md` (rules in `.markdownlint.json`; options in `.markdownlint-cli2.jsonc`) |
+| `just markdownlint` | Markdown lint for `docs/**`, root `*.md` and `crates/**` (rules in `.markdownlint.json`; options in `.markdownlint-cli2.jsonc`) |
 | `just markdownlint-fix` | Auto-fix markdown issues |
 | `just shfmt` | Shell script formatting (fails when any script would be reformatted) |
 | `just shfmt-fix` | Auto-fix shell script formatting |
@@ -78,7 +78,7 @@ RimSort is a free and open-source multi-platform mod manager and sorter for RimW
 - `sys.platform == "win32"`-only code must be platform-guarded; the codebase targets Windows, macOS, and Linux.
 - All user-facing strings must go through Qt translations (see i18n below). Log and exception messages stay in English.
 - Prefer type-explicit, readable logic over clever one-liners.
-- Rust: `rustfmt` defaults, clippy-clean with `-D warnings`, no `unsafe` in `rimsort-core` (`#![forbid(unsafe_code)]`). Logic lives in `rimsort-core`; `rimsort-native` only converts arguments, releases the GIL (`py.detach`), and calls into the core. Every Python-visible function must be declared, with a docstring, in `crates/python/rimsort_native/_native.pyi` (checked by stubtest in `tests/native/test_stubs.py`) and re-exported from the `crates/python/rimsort_native/<area>.py` submodule matching its `rimsort-core` module; app code never imports `_native`. Fallible core functions return `Result` and the bindings raise a Python exception (`io::Error` becomes `OSError`); Rust code does not log, so return what Python should log. Port by replacing the Python implementation, not by keeping both.
+- Rust: `rustfmt` defaults, clippy-clean with `-D warnings`, no `unsafe` in `rimsort-core` (`#![forbid(unsafe_code)]`). Logic lives in `rimsort-core`; `rimsort-native` only converts arguments, releases the GIL (`py.detach`), and calls into the core. Every Python-visible function must be declared, with a docstring, in `crates/python/rimsort_native/_native.pyi` (checked by stubtest in `tests/native/test_stubs.py`) and re-exported from the `crates/python/rimsort_native/<area>.py` submodule matching its `rimsort-core` module; app code never imports `_native`. Fallible core functions return `Result` and the bindings raise a Python exception (`io::Error` becomes `OSError`); Rust code does not log, so return what Python should log. Port by replacing the Python implementation, not by keeping both. `crates/README.md` lists the steps for exposing a function.
 
 ## Internationalization (i18n)
 
