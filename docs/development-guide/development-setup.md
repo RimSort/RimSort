@@ -18,7 +18,7 @@ permalink: development-guide/development-setup
 
 ### Introduction
 
-RimSort is built in Python using the [PySide6](https://pypi.org/project/PySide6/) module, as well as several others. Some modules require special care in order to be built. It is compiled and packaged using [Nuitka](https://nuitka.net/).
+RimSort is built in Python using the [PySide6](https://pypi.org/project/PySide6/) module, as well as several others. Performance-sensitive parts are being rewritten in [Rust](https://www.rust-lang.org/) under `crates/` and are imported from Python as the `rimsort_native` module. Some modules require special care in order to be built. It is compiled and packaged using [Nuitka](https://nuitka.net/).
 
 ## Prerequisites
 
@@ -44,6 +44,7 @@ Your OS needs to be one that PySide6 supports. As an example, we use the followi
 - [Python](https://python.org/) 3.14 (Can be installed with uv if you'd like)
 - [uv](https://docs.astral.sh/uv/getting-started/installation/)
 - [just](https://just.systems/man/en/installation.html) — task runner for development commands
+- [rustup](https://rustup.rs/) — installs the Rust toolchain pinned in `rust-toolchain.toml` automatically the first time it is needed. Rust also needs a platform linker: the Visual Studio C++ Build Tools on Windows, the Xcode Command Line Tools on macOS, or a C compiler such as `gcc` on Linux.
 
 **For code quality checks** (used by `just check` and CI):
 
@@ -96,6 +97,21 @@ If you prefer to do it manually:
 ```shell
 uv sync --dev            # install runtime + dev dependencies (linters, test tools)
 uv sync --group build    # also install build dependencies (nuitka, etc.)
+```
+
+### Rust code
+
+The repository root is a [Cargo workspace](https://doc.rust-lang.org/cargo/reference/workspaces.html) with two crates under `crates/`:
+
+- `rimsort-core` — the logic, in plain Rust with no Python dependency
+- `rimsort-native` — thin [PyO3](https://pyo3.rs/) bindings that expose `rimsort-core` to Python as the `rimsort_native` module
+
+`crates/` is also a uv workspace member, so `uv sync` (and `just dev-setup`) builds the extension with [maturin](https://www.maturin.rs/) like any other dependency. After changing Rust code, run `uv sync` again to rebuild it. Every function exported to Python must be declared in `crates/rimsort_native.pyi` so type checkers can see it.
+
+```shell
+just rust-fmt       # check formatting (just rust-fmt-fix to apply it)
+just rust-clippy    # lint
+just rust-test      # unit tests
 ```
 
 ## Automated build process

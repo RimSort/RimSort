@@ -168,6 +168,14 @@ jobs:
         with:
           enable-cache: false
 
+      # uv builds the rimsort_native extension (crates/) during sync;
+      # install the toolchain pinned in rust-toolchain.toml first.
+      - name: Install Rust toolchain
+        if: matrix.platform == 'Ubuntu-22.04'
+        shell: bash
+        working-directory: validation-source
+        run: rustup toolchain install
+
       - name: Install AppImage GUI test dependencies
         if: matrix.platform == 'Ubuntu-22.04'
         shell: bash

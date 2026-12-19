@@ -155,6 +155,44 @@
           })
         ) (lib.filterAttrs (name: _v: lib.strings.hasPrefix "pyside6" name) prev);
 
+      # The crates/ workspace member: maturin builds the rimsort_native
+      # extension. uv2nix hands it only crates/, but the Cargo workspace root
+      # (Cargo.toml, Cargo.lock) is the repo root, so build from both and start
+      # in crates/. uv locks neither build systems nor crates: maturin comes
+      # from pyproject-build-systems and the crates are vendored from
+      # Cargo.lock (the sandboxed build has no network). nixpkgs' rustc is
+      # used; rust-toolchain.toml only pins rustup toolchains.
+      rustOverrides = final: prev: {
+        rimsort-native = prev.rimsort-native.overrideAttrs (old: {
+          src = lib.fileset.toSource {
+            root = ../..;
+            fileset = lib.fileset.unions [
+              ../../Cargo.toml
+              ../../Cargo.lock
+              ../../crates
+            ];
+          };
+          sourceRoot = "source/crates";
+          # unpack only makes sourceRoot writable; cargo writes target/ at the
+          # workspace root above it
+          postUnpack = old.postUnpack or "" + ''
+            chmod -R u+w -- source
+          '';
+          cargoRoot = "..";
+          cargoDeps = pkgs.rustPlatform.importCargoLock {
+            lockFile = ../../Cargo.lock;
+          };
+          nativeBuildInputs =
+            old.nativeBuildInputs or [ ]
+            ++ [
+              pkgs.cargo
+              pkgs.rustc
+              pkgs.rustPlatform.cargoSetupHook
+            ]
+            ++ final.resolveBuildSystem { maturin = [ ]; };
+        });
+      };
+
       # 4. Python package set
       pythonSet =
         (pkgs.callPackage inputs.pyproject-nix.build.packages { inherit python; }).overrideScope
@@ -163,6 +201,7 @@
               inputs.pyproject-build-systems.overlays.wheel
               uvLockedOverlay
               myOverrides
+              rustOverrides
             ]
           );
 
