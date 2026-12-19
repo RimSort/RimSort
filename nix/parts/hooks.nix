@@ -90,6 +90,11 @@
           pass_filenames = false;
         };
 
+        # Rust: formatting only. clippy and cargo test need the crates.io
+        # dependencies, which the offline sandbox lacks; CI runs them in
+        # rust.yml (and locally via `just rust-clippy` / `just rust-test`).
+        rustfmt.enable = true;
+
         # Shell (repo configs are discovered by the tools)
         shellcheck.enable = true;
         shfmt = {
