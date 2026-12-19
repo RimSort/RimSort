@@ -3,7 +3,9 @@
 # built by maturin through the uv workspace (crates/pyproject.toml).
 [workspace]
 resolver = "3"
-members = ["crates/*"]
+# Listed explicitly, not as crates/*: crates/ also holds the uv package, and
+# builds write into it (e.g. crates/dist/ for the wheel).
+members = ["crates/rimsort-core", "crates/rimsort-native"]
 
 [workspace.package]
 version = "0.0.0"
