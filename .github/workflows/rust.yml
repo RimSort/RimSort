@@ -45,6 +45,14 @@ jobs:
       - name: Test
         run: cargo test --workspace --locked
 
+      # Nix builds with nixpkgs' rustc, not the pinned one; the workspace
+      # `rust-version` is the floor it must meet, so build with exactly that.
+      - name: Check minimum supported Rust version
+        run: |
+          msrv="$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)"
+          rustup toolchain install "$msrv" --profile minimal
+          cargo "+$msrv" check --workspace --all-targets --locked
+
   rust:
     needs: [run-rust-checks]
     if: always()
