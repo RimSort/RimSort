@@ -9,7 +9,10 @@ build-backend = "maturin"
 
 [project]
 name = "rimsort-native"
-version = "0.0.0"
+# The local label (+workspace) keeps this package off package indexes: PyPI
+# rejects local versions, so nothing published there can ever satisfy the root
+# project's `rimsort-native==0.0.0+workspace` requirement.
+version = "0.0.0+workspace"
 description = "Native (Rust) implementations of RimSort internals"
 requires-python = "==3.14.*"
 
