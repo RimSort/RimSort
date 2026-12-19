@@ -66,3 +66,6 @@ ltex.dictionary*
 # direnv (.envrc.local holds personal overrides)
 /.direnv/
 /.envrc.local
+
+# Rust
+/target/

@@ -1,0 +1,26 @@
+# Rust half of RimSort. `rimsort-core` holds the logic as plain Rust;
+# `rimsort-native` exposes it to Python as the `rimsort_native` extension module,
+# built by maturin through the uv workspace (crates/pyproject.toml).
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.85"
+license = "GPL-3.0-only"
+publish = false
+
+[workspace.dependencies]
+pyo3 = { version = "0.30.1", features = ["abi3-py314"] }
+
+[workspace.lints.rust]
+missing_docs = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
