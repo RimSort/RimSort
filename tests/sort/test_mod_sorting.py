@@ -4,12 +4,12 @@ import os
 import sys
 from collections.abc import Generator
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
 from PySide6.QtTest import QSignalSpy
+from rimsort_native import dir_size
 
 from app.models.metadata.metadata_structure import (
     AboutXmlMod,
@@ -22,7 +22,6 @@ from app.sort.mod_sorting import (
     ModsPanelSortKey,
     _build_sort_key_map,
     get_cached_metadata_for_batch,
-    get_dir_size,
     get_mod_metadata,
     path_no_key,
     path_to_author,
@@ -293,7 +292,7 @@ class TestPathToFolderSize:
         with (
             patch("app.sort.mod_sorting.os.path.isdir", return_value=True),
             patch("app.sort.mod_sorting.os.path.getmtime", return_value=12345.0),
-            patch("app.sort.mod_sorting.get_dir_size", return_value=4096),
+            patch("app.sort.mod_sorting.dir_size", return_value=4096),
         ):
             result = path_to_folder_size(_DEFAULT_MOD_PATH, cached)
         assert result == 4096
@@ -319,7 +318,7 @@ class TestPathToFolderSize:
         with (
             patch("app.sort.mod_sorting.os.path.isdir", return_value=True),
             patch("app.sort.mod_sorting.os.path.getmtime", return_value=12345.0),
-            patch("app.sort.mod_sorting.get_dir_size", return_value=8192) as mock_size,
+            patch("app.sort.mod_sorting.dir_size", return_value=8192) as mock_size,
         ):
             first = path_to_folder_size(_DEFAULT_MOD_PATH, cached)
             second = path_to_folder_size(_DEFAULT_MOD_PATH, cached)
@@ -335,7 +334,7 @@ class TestPathToFolderSize:
         with (
             patch("app.sort.mod_sorting.os.path.isdir", return_value=True),
             patch("app.sort.mod_sorting.os.path.getmtime", return_value=99999.0),
-            patch("app.sort.mod_sorting.get_dir_size", return_value=2048) as mock_size,
+            patch("app.sort.mod_sorting.dir_size", return_value=2048) as mock_size,
         ):
             result = path_to_folder_size(_DEFAULT_MOD_PATH, cached)
         assert result == 2048
@@ -354,44 +353,43 @@ class TestPathToFolderSize:
 
 
 # ---------------------------------------------------------------------------
-# get_dir_size -- real filesystem via tmp_path
+# dir_size (rimsort_native) -- real filesystem via tmp_path
 # ---------------------------------------------------------------------------
 
 
 class TestGetDirSize:
     def test_empty_directory(self, tmp_path: Path) -> None:
-        assert get_dir_size(str(tmp_path)) == 0
+        assert dir_size(str(tmp_path)) == 0
 
     def test_single_file(self, tmp_path: Path) -> None:
         f = tmp_path / "file.txt"
         f.write_bytes(b"hello")
-        assert get_dir_size(str(tmp_path)) == 5
+        assert dir_size(str(tmp_path)) == 5
 
     def test_multiple_files(self, tmp_path: Path) -> None:
         (tmp_path / "a.txt").write_bytes(b"aaa")
         (tmp_path / "b.txt").write_bytes(b"bb")
-        assert get_dir_size(str(tmp_path)) == 5
+        assert dir_size(str(tmp_path)) == 5
 
     def test_nested_directories(self, tmp_path: Path) -> None:
         sub = tmp_path / "sub"
         sub.mkdir()
         (tmp_path / "top.txt").write_bytes(b"top")
         (sub / "nested.txt").write_bytes(b"nested")
-        assert get_dir_size(str(tmp_path)) == 9
+        assert dir_size(str(tmp_path)) == 9
 
     def test_deeply_nested(self, tmp_path: Path) -> None:
         deep = tmp_path / "a" / "b" / "c"
         deep.mkdir(parents=True)
         (deep / "deep.txt").write_bytes(b"deep")
-        assert get_dir_size(str(tmp_path)) == 4
+        assert dir_size(str(tmp_path)) == 4
 
-    def test_oserror_on_inaccessible_subdir(self, tmp_path: Path) -> None:
-        (tmp_path / "file.txt").write_bytes(b"ok")
-        with patch(
-            "app.sort.mod_sorting.scanpath", side_effect=OSError("permission denied")
-        ):
-            result = get_dir_size(str(tmp_path))
-        assert result == 0
+    def test_missing_directory(self, tmp_path: Path) -> None:
+        assert dir_size(str(tmp_path / "missing")) == 0
+
+    def test_accepts_path_objects(self, tmp_path: Path) -> None:
+        (tmp_path / "file.txt").write_bytes(b"abc")
+        assert dir_size(tmp_path) == 3
 
 
 def _make_dir_link(link: Path, target: Path) -> None:
@@ -409,7 +407,7 @@ def _make_dir_link(link: Path, target: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# get_dir_size -- link/junction cycle handling
+# dir_size (rimsort_native) -- link/junction cycle handling
 # ---------------------------------------------------------------------------
 
 
@@ -419,7 +417,7 @@ class TestGetDirSizeLinkHandling:
         mod.mkdir()
         (mod / "file.txt").write_bytes(b"abc")
         _make_dir_link(mod / "loop", mod)
-        assert get_dir_size(str(mod)) == 3
+        assert dir_size(str(mod)) == 3
 
     def test_linked_directory_not_traversed(self, tmp_path: Path) -> None:
         outside = tmp_path / "outside"
@@ -429,49 +427,7 @@ class TestGetDirSizeLinkHandling:
         mod.mkdir()
         (mod / "own.txt").write_bytes(b"own")
         _make_dir_link(mod / "link", outside)
-        assert get_dir_size(str(mod)) == 3
-
-    def test_visited_realpath_guards_symmetric_cycle(self, tmp_path: Path) -> None:
-        a = tmp_path / "a"
-        b = tmp_path / "b"
-        a.mkdir()
-        b.mkdir()
-        a_file = a / "contents.bin"
-
-        class _FakeEntry:
-            def __init__(self, path: Path, is_dir: bool, size: int = 0) -> None:
-                self.path = str(path)
-                self._is_dir = is_dir
-                self._size = size
-
-            def is_dir(self) -> bool:
-                return self._is_dir
-
-            def is_file(self) -> bool:
-                return not self._is_dir
-
-            def is_symlink(self) -> bool:
-                return False
-
-            def stat(self) -> SimpleNamespace:
-                return SimpleNamespace(st_size=self._size)
-
-        def fake_scan(current: str) -> list[_FakeEntry]:
-            current_path = Path(current)
-            if current_path == a:
-                return [
-                    _FakeEntry(a_file, is_dir=False, size=7),
-                    _FakeEntry(b, is_dir=True),
-                ]
-            if current_path == b:
-                return [_FakeEntry(a, is_dir=True)]
-            return [_FakeEntry(a, is_dir=True)]
-
-        with patch(
-            "app.sort.mod_sorting.scanpath",
-            side_effect=fake_scan,
-        ):
-            assert get_dir_size(str(tmp_path)) == 7
+        assert dir_size(str(mod)) == 3
 
     @pytest.mark.skipif(
         sys.platform == "win32", reason="file symlinks require elevated privileges"
@@ -480,7 +436,7 @@ class TestGetDirSizeLinkHandling:
         real = tmp_path / "real.txt"
         real.write_bytes(b"x" * 50)
         os.symlink(real, tmp_path / "link.txt")
-        assert get_dir_size(str(tmp_path)) == 50
+        assert dir_size(str(tmp_path)) == 50
 
 
 class TestFolderSizeRequestWorker:
@@ -707,7 +663,7 @@ class TestBuildSortKeyMap:
         with (
             patch("app.sort.mod_sorting.os.path.isdir", return_value=True),
             patch("app.sort.mod_sorting.os.path.getmtime", return_value=100.0),
-            patch("app.sort.mod_sorting.get_dir_size", return_value=999),
+            patch("app.sort.mod_sorting.dir_size", return_value=999),
         ):
             result = _build_sort_key_map(
                 ["/mods/m"], ModsPanelSortKey.FOLDER_SIZE, cached
