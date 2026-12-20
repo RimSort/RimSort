@@ -803,15 +803,6 @@ wheels = [
 ]
 
 [[package]]
-name = "networkx"
-version = "3.7"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/dc/76/3af777226b63a5e64a6b36b1ec5855c14e2b94a37096d4760e595fc43511/networkx-3.7.tar.gz", hash = "sha256:fd77a511bd90f39f3d016351345b52cf5319b813bdca01de3f755d3cca62e96a", size = 1866482, upload-time = "2026-09-21T16:45:16.974Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/7e/cd/fe58041e9011f307c490e3e17dd48cc516448f7c698a3f2d9d9d65d7e6a8/networkx-3.7-py3-none-any.whl", hash = "sha256:e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0", size = 2142205, upload-time = "2026-09-21T16:45:14.609Z" },
-]
-
-[[package]]
 name = "nodeenv"
 version = "1.11.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1336,7 +1327,6 @@ dependencies = [
     { name = "lxml" },
     { name = "msgspec" },
     { name = "natsort" },
-    { name = "networkx" },
     { name = "packaging" },
     { name = "platformdirs" },
     { name = "psutil" },
@@ -1349,7 +1339,6 @@ dependencies = [
     { name = "sqlalchemy" },
     { name = "steam" },
     { name = "steamfiles" },
-    { name = "toposort" },
     { name = "watchdog" },
     { name = "zstandard" },
 ]
@@ -1373,13 +1362,11 @@ dev = [
     { name = "types-beautifulsoup4" },
     { name = "types-greenlet" },
     { name = "types-lxml" },
-    { name = "types-networkx" },
     { name = "types-pexpect" },
     { name = "types-psutil" },
     { name = "types-pygit2" },
     { name = "types-pygments" },
     { name = "types-requests" },
-    { name = "types-toposort" },
 ]
 
 [package.metadata]
@@ -1394,7 +1381,6 @@ requires-dist = [
     { name = "lxml", specifier = "==6.1.3" },
     { name = "msgspec", specifier = "==0.22.0" },
     { name = "natsort", specifier = "==8.4.0" },
-    { name = "networkx", specifier = "==3.7" },
     { name = "packaging", specifier = "==26.3" },
     { name = "platformdirs", specifier = "==4.14.5" },
     { name = "psutil", specifier = "==7.2.2" },
@@ -1407,7 +1393,6 @@ requires-dist = [
     { name = "sqlalchemy", specifier = ">=2.1.1" },
     { name = "steam", specifier = "==1.4.4" },
     { name = "steamfiles", git = "https://github.com/RimSort/steamfiles" },
-    { name = "toposort", specifier = "==1.10" },
     { name = "watchdog", specifier = "==7.1.1" },
     { name = "zstandard", specifier = "==0.26.0" },
 ]
@@ -1429,13 +1414,11 @@ dev = [
     { name = "types-beautifulsoup4", specifier = ">=4.12.0.20250516" },
     { name = "types-greenlet", specifier = ">=3.5.0.20260518" },
     { name = "types-lxml", specifier = ">=2025.3.30" },
-    { name = "types-networkx", specifier = ">=3.6.1.20260728" },
     { name = "types-pexpect", specifier = ">=4.9.0.20260518" },
     { name = "types-psutil", specifier = ">=7.2.2.20260518" },
     { name = "types-pygit2", specifier = ">=1.15.0.20250319" },
     { name = "types-pygments", specifier = ">=2.20.0.20260728" },
     { name = "types-requests", specifier = ">=2.33.0.20260712" },
-    { name = "types-toposort", specifier = ">=1.10.0.20250401" },
 ]
 
 [[package]]
@@ -1566,15 +1549,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "toposort"
-version = "1.10"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/69/19/8e955d90985ecbd3b9adb2a759753a6840da2dff3c569d412b2c9217678b/toposort-1.10.tar.gz", hash = "sha256:bfbb479c53d0a696ea7402601f4e693c97b0367837c8898bc6471adfca37a6bd", size = 11132, upload-time = "2023-02-27T13:59:51.834Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/f6/17/57b444fd314d5e1593350b9a31d000e7411ba8e17ce12dc7ad54ca76b810/toposort-1.10-py3-none-any.whl", hash = "sha256:cbdbc0d0bee4d2695ab2ceec97fe0679e9c10eab4b2a87a9372b929e70563a87", size = 8500, upload-time = "2023-02-25T20:07:06.538Z" },
-]
-
-[[package]]
 name = "types-beautifulsoup4"
 version = "4.12.0.20250516"
 source = { registry = "https://pypi.org/simple" }
@@ -1635,15 +1609,6 @@ wheels = [
 ]
 
 [[package]]
-name = "types-networkx"
-version = "3.7.0.20261218"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/e1/48/9bcd4855db07ae0d918364e553c905cb874e32bed946a2a72563a074d3a9/types_networkx-3.7.0.20261218.tar.gz", hash = "sha256:a191943d0d68688d7546839b490adb70dcd1e372cfacb607d3842b77a504208a", size = 79317, upload-time = "2026-12-18T07:27:10.007Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/96/74/abffce154faec990c70c0f23433cd687c45e008d0b37235251e5481dd5b0/types_networkx-3.7.0.20261218-py3-none-any.whl", hash = "sha256:6c5d8427dc452aed0f5a097b632fc05a3d5bd663386ddd33f74c1911f18928fb", size = 169555, upload-time = "2026-12-18T07:27:08.863Z" },
-]
-
-[[package]]
 name = "types-pexpect"
 version = "4.9.0.20261205"
 source = { registry = "https://pypi.org/simple" }
@@ -1701,15 +1666,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/4f/cd/3b2a3362a526f91c33f785a291462b2ec448ae531101c62372fc30a21f53/types_setuptools-84.0.0.20260812.tar.gz", hash = "sha256:09bedc248ebbb7a232c9419dfcdca329706e61bf2aa5743e9424d027f1d956b4", size = 46545, upload-time = "2026-08-12T03:52:42.316Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/8a/e5/3a41cab4066465593facd660b2683c017f3d88d3297cdd26db0677b8e479/types_setuptools-84.0.0.20260812-py3-none-any.whl", hash = "sha256:799c08e4bc6a288e8a0b538afb5f5ff320a08927ba8dbedb30c74ee3ba5d867b", size = 70320, upload-time = "2026-08-12T03:52:41.154Z" },
-]
-
-[[package]]
-name = "types-toposort"
-version = "1.10.0.20260408"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/ae/d9/ac6ba9d91f56c08132207dcf1cc9362a779820a4142a0d09d718425d0f47/types_toposort-1.10.0.20260408.tar.gz", hash = "sha256:97b44ae93fb2e10dea7e72ea1921823d1c2a3d6ef7d164b35848c74e417bc6ae", size = 7760, upload-time = "2026-04-08T04:26:53.532Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/db/1e/50e2d3e58a7e556f3f05d06cb34cef15cc45a8a7bb6107d96ff48b20738c/types_toposort-1.10.0.20260408-py3-none-any.whl", hash = "sha256:25e9d5bb06204b9344e8fd0d99263811a304bc956becb4042a2cd617a1848a2d", size = 7527, upload-time = "2026-04-08T04:26:52.732Z" },
 ]
 
 [[package]]

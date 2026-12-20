@@ -1,7 +1,7 @@
 from unittest.mock import MagicMock, patch
 
 import pytest
-from toposort import CircularDependencyError
+from rimsort_native.sort import CircularDependencyError
 
 from app.sort.topo_sort import do_topo_sort
 from tests.sort.conftest import (
@@ -61,6 +61,9 @@ class TestDoTopoSort:
         with pytest.raises(CircularDependencyError):
             do_topo_sort(graph, {"/mods/a", "/mods/b"}, mods)
         mock_warning.assert_called_once()
+        details = mock_warning.call_args.kwargs["details"]
+        assert details.startswith("mod.a -> mod.b\n\n")
+        assert "More loops may remain" in details
 
     def test_diamond_dag(self) -> None:
         mods, graph, active = diamond_mods()
