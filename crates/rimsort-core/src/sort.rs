@@ -328,3 +328,157 @@ mod tests {
         assert_eq!(find_cycles(&g), levels(&[&["m00", "m01"]]));
     }
 }
+
+/// Properties that pin down the levels exactly: an item's level is one more
+/// than its deepest dependency's, which is what the `toposort` package returned.
+#[cfg(test)]
+mod properties {
+    use super::{DependencyGraph, find_cycles, topo_levels};
+    use proptest::prelude::*;
+    use std::collections::{BTreeSet, HashMap, HashSet, VecDeque};
+
+    /// Graphs of up to 40 items, with self-dependencies and items that appear
+    /// only as dependencies. Half are acyclic, so both outcomes are covered.
+    fn arb_graph() -> impl Strategy<Value = DependencyGraph> {
+        (1usize..40)
+            .prop_flat_map(|n| {
+                (
+                    proptest::collection::vec(proptest::bool::weighted(0.9), n),
+                    proptest::collection::vec((0..n, 0..n), 0..n * 3),
+                    any::<bool>(),
+                )
+            })
+            .prop_map(|(is_key, edges, acyclic)| {
+                let name = |i: usize| format!("m{i:02}");
+                let mut graph: DependencyGraph = is_key
+                    .iter()
+                    .enumerate()
+                    .filter(|(_, key)| **key)
+                    .map(|(i, _)| (name(i), HashSet::new()))
+                    .collect();
+                for (item, dep) in edges {
+                    if acyclic && item < dep {
+                        continue;
+                    }
+                    if let Some(deps) = graph.get_mut(&name(item)) {
+                        deps.insert(name(dep));
+                    }
+                }
+                graph
+            })
+    }
+
+    fn all_items(graph: &DependencyGraph) -> BTreeSet<&str> {
+        graph
+            .iter()
+            .flat_map(|(item, deps)| std::iter::once(item).chain(deps))
+            .map(String::as_str)
+            .collect()
+    }
+
+    /// Dependencies of `item`, without itself.
+    fn deps<'a>(graph: &'a DependencyGraph, item: &'a str) -> impl Iterator<Item = &'a str> {
+        graph
+            .get(item)
+            .into_iter()
+            .flatten()
+            .map(String::as_str)
+            .filter(move |dep| *dep != item)
+    }
+
+    /// Shortest number of edges from `from` to each item reachable through
+    /// at least one edge.
+    fn distances<'a>(graph: &'a DependencyGraph, from: &'a str) -> HashMap<&'a str, usize> {
+        let mut distance = HashMap::new();
+        let mut queue = VecDeque::from([(from, 0)]);
+        while let Some((item, d)) = queue.pop_front() {
+            for dep in deps(graph, item) {
+                if !distance.contains_key(dep) {
+                    distance.insert(dep, d + 1);
+                    queue.push_back((dep, d + 1));
+                }
+            }
+        }
+        distance
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig::with_cases(2000))]
+
+        #[test]
+        fn levels_are_dependencies_first_and_as_early_as_possible(graph in arb_graph()) {
+            let Ok(levels) = topo_levels(&graph) else {
+                return Ok(());
+            };
+            let mut level_of = HashMap::new();
+            for (i, level) in levels.iter().enumerate() {
+                prop_assert!(!level.is_empty());
+                prop_assert!(level.is_sorted());
+                for item in level {
+                    prop_assert!(level_of.insert(item.as_str(), i).is_none(), "{item} twice");
+                }
+            }
+            prop_assert_eq!(level_of.keys().copied().collect::<BTreeSet<_>>(), all_items(&graph));
+            for (&item, &level) in &level_of {
+                let dep_levels: Vec<usize> = deps(&graph, item).map(|d| level_of[d]).collect();
+                prop_assert!(dep_levels.iter().all(|&d| d < level));
+                prop_assert_eq!(dep_levels.into_iter().max().map_or(0, |d| d + 1), level);
+            }
+        }
+
+        #[test]
+        fn unsorted_items_are_exactly_those_reaching_a_cycle(graph in arb_graph()) {
+            let cycles = find_cycles(&graph);
+            let cyclic: HashSet<&str> = cycles.iter().flatten().map(String::as_str).collect();
+            let blocked: BTreeSet<&str> = all_items(&graph)
+                .into_iter()
+                .filter(|item| {
+                    cyclic.contains(item) || distances(&graph, item).keys().any(|r| cyclic.contains(r))
+                })
+                .collect();
+            match topo_levels(&graph) {
+                Ok(_) => prop_assert!(cycles.is_empty()),
+                Err(error) => {
+                    prop_assert!(!cycles.is_empty());
+                    let unsorted: Vec<&str> = error.unsorted.iter().map(String::as_str).collect();
+                    prop_assert_eq!(unsorted, blocked.into_iter().collect::<Vec<_>>());
+                }
+            }
+        }
+
+        #[test]
+        fn one_shortest_cycle_per_mutually_dependent_group(graph in arb_graph()) {
+            let reach: HashMap<&str, HashMap<&str, usize>> = all_items(&graph)
+                .into_iter()
+                .map(|item| (item, distances(&graph, item)))
+                .collect();
+            // Each group of mutually dependent items, named by its first item.
+            let groups: BTreeSet<&str> = reach
+                .iter()
+                .filter(|(item, r)| r.contains_key(*item))
+                .map(|(item, r)| {
+                    r.keys()
+                        .copied()
+                        .filter(|other| reach[other].contains_key(item))
+                        .min()
+                        .unwrap_or(item)
+                })
+                .collect();
+
+            let cycles = find_cycles(&graph);
+            prop_assert!(cycles.is_sorted());
+            let starts: Vec<&str> = cycles.iter().map(|c| c[0].as_str()).collect();
+            prop_assert_eq!(starts, groups.into_iter().collect::<Vec<_>>());
+            for cycle in &cycles {
+                let members: HashSet<&String> = cycle.iter().collect();
+                prop_assert_eq!(members.len(), cycle.len());
+                prop_assert!(cycle.len() >= 2);
+                for (item, next) in cycle.iter().zip(cycle.iter().cycle().skip(1)) {
+                    prop_assert!(graph[item].contains(next), "{item} -> {next} is not an edge");
+                }
+                let start = cycle[0].as_str();
+                prop_assert_eq!(cycle.len(), reach[start][start]);
+            }
+        }
+    }
+}
