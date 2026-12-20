@@ -10,7 +10,7 @@ dependencies = [
     "base58>=2.1.1",
     "beautifulsoup4==4.15.0",
     "certifi==2026.10.23",
-    "charset-normalizer==3.5.2",
+    "charset-normalizer==3.5.3",
     "click==8.5.1",
     "loguru==0.8.0",
     "lxml==6.1.3",
