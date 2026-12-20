@@ -65,6 +65,17 @@ class TestDoTopoSort:
         assert details.startswith("mod.a -> mod.b\n\n")
         assert "More loops may remain" in details
 
+    def test_same_name_ties_ordered_by_package_id(self) -> None:
+        """Names equal ignoring case keep the same order on every run."""
+        mods = {
+            "/mods/1": make_listed_mod("/mods/1", name="Same", package_id="mod.c"),
+            "/mods/2": make_listed_mod("/mods/2", name="SAME", package_id="mod.a"),
+            "/mods/3": make_listed_mod("/mods/3", name="same", package_id="mod.b"),
+        }
+        graph: dict[str, set[str]] = {"mod.a": set(), "mod.b": set(), "mod.c": set()}
+        result = do_topo_sort(graph, set(mods), mods)
+        assert result == ["/mods/2", "/mods/3", "/mods/1"]
+
     def test_diamond_dag(self) -> None:
         mods, graph, active = diamond_mods()
         result = do_topo_sort(graph, active, mods)
