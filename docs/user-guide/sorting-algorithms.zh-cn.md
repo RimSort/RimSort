@@ -73,7 +73,7 @@ _强制应用_ 本质上指算法以递归方式将依赖项直接插入到依�
 
 第二种算法，拓扑排序算法（Topological）采用 [拓扑排序](https://en.wikipedia.org/wiki/Topological_sorting) 思想来整理 Mod。
 
-拓扑排序算法使用 [Toposort](https://pypi.org/project/toposort/) 包将 Mod 列表排序为「拓扑层级」：第一拓扑层的 Mod 不依赖任何其他 Mod；当第一层 Mod 被处理后，第二层 Mod 将不再依赖其他 Mod；依此类推。这是对有向图线性排序的数学解法（Mod 的 `loadAfter` 和 `loadBefore` 关系本质上构成有向图）。
+拓扑排序算法使用[拓扑排序](https://en.wikipedia.org/wiki/Topological_sorting)将 Mod 列表排序为「拓扑层级」：第一拓扑层的 Mod 不依赖任何其他 Mod；当第一层 Mod 被处理后，第二层 Mod 将不再依赖其他 Mod；依此类推。这是对有向图线性排序的数学解法（Mod 的 `loadAfter` 和 `loadBefore` 关系本质上构成有向图）。
 
 同一拓扑层级内的 Mod 顺序无关紧要。但 RimSort 实现上会在将拓扑层级加入最终加载顺序前，对其中的 Mod 进行字母顺序排序。
 

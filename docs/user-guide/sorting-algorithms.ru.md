@@ -69,7 +69,7 @@ RimSort предлагает два алгоритма. С `v1.0.10` по умо
 По умолчанию (v1.0.10)
 {: .label .label-green }
 
-Алгоритм `Topological` использует [топологическую сортировку](https://en.wikipedia.org/wiki/Topological_sorting) ([Toposort](https://pypi.org/project/toposort/)): уровни — моды без зависимостей, затем следующий уровень и т.д.
+Алгоритм `Topological` использует [топологическую сортировку](https://en.wikipedia.org/wiki/Topological_sorting): уровни — моды без зависимостей, затем следующий уровень и т.д.
 
 `loadAfter` / `loadBefore` образуют направленный граф. Внутри уровня — алфавитный порядок.
 
