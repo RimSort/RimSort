@@ -816,8 +816,8 @@ wheels = [
 
 [[package]]
 name = "nuitka"
-version = "4.3.5"
-source = { git = "https://github.com/Nuitka/Nuitka?tag=4.3.5#938d53ad236e8e3734b5c41a0d2f4753b665a377" }
+version = "4.4.4"
+source = { git = "https://github.com/Nuitka/Nuitka?tag=4.4.4#9079954ec29f7ee1b6dc2a47f3f75413cb9e8fb4" }
 
 [[package]]
 name = "packaging"
@@ -1406,7 +1406,7 @@ requires-dist = [
 ]
 
 [package.metadata.requires-dev]
-build = [{ name = "nuitka", git = "https://github.com/Nuitka/Nuitka?tag=4.3.5" }]
+build = [{ name = "nuitka", git = "https://github.com/Nuitka/Nuitka?tag=4.4.4" }]
 dev = [
     { name = "googletrans", specifier = ">=4.0.0rc1" },
     { name = "mypy", specifier = ">=1.20.2" },
