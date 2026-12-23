@@ -425,6 +425,19 @@ class TestRunnerPanelSteamcmdLogTail:
 
         assert messages == ["line one", "line two"]
 
+    def test_handle_output_replaces_undecodable_bytes(self, tmp_path: Path) -> None:
+        panel = _make_steamcmd_panel(tmp_path)
+        panel._is_process_running = lambda name: name == "todds"
+        messages: list[str] = []
+        panel.message = lambda line: messages.append(line)
+        panel.process.readAll.return_value.data.return_value = (
+            b"first line\nC:/Mods/\xa8/a.png\nProgress: 1/2"
+        )
+
+        panel.handle_output()
+
+        assert messages == ["first line\nC:/Mods/\ufffd/a.png\nProgress: 1/2"]
+
 
 def _make_panel_with_real_output_handler(tmp_path: Path) -> Any:
     panel = _make_steamcmd_panel(tmp_path)
