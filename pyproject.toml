@@ -30,7 +30,7 @@ dependencies = [
     "steamfiles",
     "toposort==1.10",
     "watchdog==7.1.1",
-    "zstandard==0.25.0",
+    "zstandard==0.26.0",
 ]
 
 [tool.uv.sources]
