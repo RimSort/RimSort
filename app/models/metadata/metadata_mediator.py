@@ -1,4 +1,5 @@
 import gzip
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -10,8 +11,9 @@ from PySide6.QtCore import QMutex, QRunnable, QThread, QThreadPool
 from app.models.metadata.metadata_factory import (
     create_listed_mod_from_path,
     create_rules_from_external_rules,
+    decode_steam_db,
     read_rules_db,
-    read_steam_db,
+    read_steam_db_bytes,
 )
 from app.models.metadata.metadata_structure import (
     AboutXmlMod,
@@ -50,6 +52,8 @@ class MetadataMediator:
         self._user_rules: ExternalRulesSchema | None = None
         self._community_rules: ExternalRulesSchema | None = None
         self._steam_db: SteamDbSchema | None = None
+        # SHA-256 of the file content that _steam_db was decoded from
+        self._steam_db_digest: bytes | None = None
         self._mods_metadata: dict[str, ListedMod] | None = None
         self._game_version: str = "Unknown"
         self._no_version_warning: list[str] | None = None
@@ -67,6 +71,8 @@ class MetadataMediator:
 
     @property
     def steam_db(self) -> SteamDbSchema | None:
+        """The Steam DB file as of the last load. Do not modify it in place: write
+        changes to the file, and the next refresh loads them."""
         return self._steam_db
 
     @property
@@ -112,6 +118,29 @@ class MetadataMediator:
     @property
     def use_this_instead(self) -> dict[str, Any] | None:
         return self._use_this_instead
+
+    def load_steam_db(self) -> None:
+        """Load the Steam DB, keeping the decoded one if the file is unchanged.
+
+        The file is always read, so changes made outside RimSort are picked up.
+        """
+        data = (
+            read_steam_db_bytes(self.steam_db_path)
+            if self.steam_db_path is not None
+            else None
+        )
+        if self.steam_db_path is None or data is None:
+            self._steam_db = None
+            self._steam_db_digest = None
+            return
+
+        digest = hashlib.sha256(data).digest()
+        if self._steam_db is not None and digest == self._steam_db_digest:
+            logger.info("SteamDB is unchanged, keeping the loaded data")
+            return
+
+        self._steam_db = decode_steam_db(data, self.steam_db_path)
+        self._steam_db_digest = digest
 
     def _load_no_version_warning(self) -> None:
         """Load No Version Warning DB (ModIdsToFix.xml)."""
@@ -229,11 +258,7 @@ class MetadataMediator:
             if self.community_rules_path is not None
             else None
         )
-        self._steam_db = (
-            read_steam_db(self.steam_db_path)
-            if self.steam_db_path is not None
-            else None
-        )
+        self.load_steam_db()
 
         # Load additional external metadata
         self._load_no_version_warning()

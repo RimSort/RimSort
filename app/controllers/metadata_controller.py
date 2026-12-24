@@ -22,6 +22,7 @@ from app.models.metadata.metadata_structure import (
     ReplacementInfo,
     SteamDbEntry,
     SteamDbEntryBlacklist,
+    SteamDbSchema,
 )
 from app.models.settings import Instance, Settings
 from app.services.game_layout_service import resolve_game_layout
@@ -36,7 +37,6 @@ if TYPE_CHECKING:
     from app.models.metadata.metadata_db import AuxMetadataEntry
     from app.models.metadata.metadata_structure import (
         ExternalRulesSchema,
-        SteamDbSchema,
     )
 
 
@@ -66,7 +66,6 @@ class MetadataController(QObject):
     mod_metadata_updated_signal = Signal(str)
     show_warning_signal = Signal(str, str, str, str)
     metadata_refreshed = Signal()
-    steam_db_updated = Signal()
 
     # ---- Lifecycle ----
 
@@ -739,34 +738,36 @@ class MetadataController(QObject):
         blacklisted: bool,
         comment: str = "",
     ) -> bool:
-        """Set or clear the blacklist status for a SteamDB entry.
+        """Set or clear the blacklist status for an entry in the SteamDB file.
 
         Creates the entry if the published_file_id doesn't exist in the
-        database yet. Persists the updated database to disk.
+        database yet. The change is applied to the current content of the file.
+
+        This only writes the file. ``steam_db`` keeps the old status until the
+        next metadata refresh, so callers must refresh after this returns True.
 
         :param published_file_id: The Steam Workshop published file ID
         :param blacklisted: True to blacklist, False to clear
         :param comment: Reason for blacklisting (ignored when clearing)
-        :return: True if the operation succeeded, False if no DB loaded
+        :return: True if the file was written, False if there is no valid file
         """
+        # Pick up changes made to the file since it was last loaded
+        self.metadata_mediator.load_steam_db()
         steam_db = self.metadata_mediator.steam_db
-        if steam_db is None or self.metadata_mediator.steam_db_path is None:
+        steam_db_path = self.metadata_mediator.steam_db_path
+        if steam_db is None or steam_db_path is None:
             return False
 
-        if published_file_id not in steam_db.database:
-            steam_db.database[published_file_id] = SteamDbEntry()
-
-        entry = steam_db.database[published_file_id]
-
-        if blacklisted:
-            entry.blacklist = SteamDbEntryBlacklist(value=True, comment=comment)
-        else:
-            entry.blacklist = SteamDbEntryBlacklist()
-
-        result = self._persist_steam_db()
-        if result:
-            self.steam_db_updated.emit()
-        return result
+        entry = msgspec.structs.replace(
+            steam_db.database.get(published_file_id, SteamDbEntry()),
+            blacklist=SteamDbEntryBlacklist(value=True, comment=comment)
+            if blacklisted
+            else SteamDbEntryBlacklist(),
+        )
+        self._write_steam_db(
+            steam_db_path, {**steam_db.database, published_file_id: entry}
+        )
+        return True
 
     # ---- Private helpers ----
 
@@ -792,21 +793,17 @@ class MetadataController(QObject):
         repo_name = Path(repo_url).name
         return AppInfo().databases_folder / repo_name / file_name
 
-    def _persist_steam_db(self) -> bool:
-        """Persist the in-memory SteamDbSchema to disk.
+    def _write_steam_db(self, path: Path, database: dict[str, SteamDbEntry]) -> None:
+        """Write a Steam DB file.
 
-        Updates the version timestamp using the configured database_expiry
-        offset, then serializes the full schema with msgspec.
+        Sets the version timestamp using the configured database_expiry offset.
 
-        :return: True if written successfully, False if no DB or path
+        :param path: Path to the Steam DB file
+        :param database: The database entries by published file ID
         """
-        steam_db = self.metadata_mediator.steam_db
-        steam_db_path = self.metadata_mediator.steam_db_path
-        if steam_db is None or steam_db_path is None:
-            return False
-
-        steam_db.version = int(time.time() + self.settings.database_expiry)
+        steam_db = SteamDbSchema(
+            version=int(time.time() + self.settings.database_expiry),
+            database=database,
+        )
         encoded = msgspec.json.encode(steam_db)
-        formatted = msgspec.json.format(encoded, indent=4)
-        steam_db_path.write_bytes(formatted)
-        return True
+        path.write_bytes(msgspec.json.format(encoded, indent=4))

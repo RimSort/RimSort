@@ -15,6 +15,7 @@ from app.models.metadata.metadata_structure import (
     AboutXmlMod,
     CaseInsensitiveStr,
     ModType,
+    SteamDbEntry,
     SteamDbSchema,
 )
 from app.models.settings import Settings
@@ -561,8 +562,10 @@ def test_set_steam_db_blacklist_adds_entry(
     )
     assert result is True
 
-    # Verify in-memory
+    # Verify in-memory: unchanged until the next load
     assert mc.steam_db is not None
+    assert mc.steam_db.database[known_pfid].blacklist.value is False
+    mc.metadata_mediator.load_steam_db()
     entry = mc.steam_db.database[known_pfid]
     assert entry.blacklist.value is True
     assert entry.blacklist.comment == "test reason"
@@ -592,6 +595,7 @@ def test_set_steam_db_blacklist_creates_entry_for_unknown_pfid(
 
     result = mc.set_steam_db_blacklist(new_pfid, blacklisted=True, comment="spam mod")
     assert result is True
+    mc.metadata_mediator.load_steam_db()
 
     # Verify entry was created in memory
     assert new_pfid in mc.steam_db.database
@@ -621,12 +625,14 @@ def test_set_steam_db_blacklist_clears_entry(
 
     # First blacklist it
     mc.set_steam_db_blacklist(pfid, blacklisted=True, comment="blocked")
+    mc.metadata_mediator.load_steam_db()
     assert mc.steam_db is not None
     assert mc.steam_db.database[pfid].blacklist.value is True
 
     # Then clear it
     result = mc.set_steam_db_blacklist(pfid, blacklisted=False)
     assert result is True
+    mc.metadata_mediator.load_steam_db()
 
     # Verify in-memory: defaults mean value=False, comment=""
     entry = mc.steam_db.database[pfid]
@@ -636,6 +642,49 @@ def test_set_steam_db_blacklist_clears_entry(
     # Verify on disk: blacklist should be omitted (omit_defaults=True)
     disk_data = msgspec.json.decode(dest.read_bytes(), type=SteamDbSchema)
     assert disk_data.database[pfid].blacklist.value is False
+
+
+def test_set_steam_db_blacklist_failed_save_changes_nothing(
+    metadata_controller_with_steamdb: MetadataController,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Verify the loaded DB still matches the file when saving fails."""
+    mc = metadata_controller_with_steamdb
+    mc.refresh_metadata()
+
+    def fail(*_args: object) -> None:
+        raise OSError("disk full")
+
+    monkeypatch.setattr(mc, "_write_steam_db", fail)
+    with pytest.raises(OSError, match="disk full"):
+        mc.set_steam_db_blacklist("999999999", blacklisted=True, comment="spam")
+
+    assert mc.steam_db is not None
+    assert "999999999" not in mc.steam_db.database
+
+
+def test_set_steam_db_blacklist_keeps_outside_changes(
+    metadata_controller_with_steamdb: MetadataController,
+    tmp_path: Path,
+) -> None:
+    """Verify edits made to the file since the last refresh are not overwritten."""
+    mc = metadata_controller_with_steamdb
+    mc.refresh_metadata()
+    dest = tmp_path / "steamDB.json"
+    data = msgspec.json.decode(
+        Path("tests/data/dbs/steamDB.json").read_bytes(), type=SteamDbSchema
+    )
+    data.database["111"] = SteamDbEntry(steamName="added outside RimSort")
+    dest.write_bytes(msgspec.json.encode(data))
+    mc.metadata_mediator.steam_db_path = dest
+
+    assert mc.set_steam_db_blacklist("999999999", blacklisted=True, comment="spam")
+
+    disk_data = msgspec.json.decode(dest.read_bytes(), type=SteamDbSchema)
+    assert disk_data.database["111"].steamName == "added outside RimSort"
+    assert disk_data.database["999999999"].blacklist.value is True
+    mc.metadata_mediator.load_steam_db()
+    assert mc.steam_db == disk_data
 
 
 def test_set_steam_db_blacklist_returns_false_when_no_db(
