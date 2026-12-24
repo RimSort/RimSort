@@ -3122,7 +3122,8 @@ class MainContent(QObject):
             comment=comment or "",
         )
         if success:
-            # Do a full refresh of metadata and UI
+            # Required: only the file was changed, the refresh loads it.
+            # Not done on failure, as it would discard unsaved mod list changes.
             self._do_refresh()
         else:
             logger.warning(

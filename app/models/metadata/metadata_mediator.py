@@ -71,8 +71,8 @@ class MetadataMediator:
 
     @property
     def steam_db(self) -> SteamDbSchema | None:
-        """The decoded Steam DB file. Do not modify it in place: write changes to
-        the file and call ``load_steam_db``."""
+        """The Steam DB file as of the last load. Do not modify it in place: write
+        changes to the file, and the next refresh loads them."""
         return self._steam_db
 
     @property

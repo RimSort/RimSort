@@ -66,7 +66,6 @@ class MetadataController(QObject):
     mod_metadata_updated_signal = Signal(str)
     show_warning_signal = Signal(str, str, str, str)
     metadata_refreshed = Signal()
-    steam_db_updated = Signal()
 
     # ---- Lifecycle ----
 
@@ -739,16 +738,18 @@ class MetadataController(QObject):
         blacklisted: bool,
         comment: str = "",
     ) -> bool:
-        """Set or clear the blacklist status for a SteamDB entry.
+        """Set or clear the blacklist status for an entry in the SteamDB file.
 
         Creates the entry if the published_file_id doesn't exist in the
-        database yet. The change is applied to the current content of the
-        database file, which is then loaded again.
+        database yet. The change is applied to the current content of the file.
+
+        This only writes the file. ``steam_db`` keeps the old status until the
+        next metadata refresh, so callers must refresh after this returns True.
 
         :param published_file_id: The Steam Workshop published file ID
         :param blacklisted: True to blacklist, False to clear
         :param comment: Reason for blacklisting (ignored when clearing)
-        :return: True if the operation succeeded, False if no DB loaded
+        :return: True if the file was written, False if there is no valid file
         """
         # Pick up changes made to the file since it was last loaded
         self.metadata_mediator.load_steam_db()
@@ -766,9 +767,6 @@ class MetadataController(QObject):
         self._write_steam_db(
             steam_db_path, {**steam_db.database, published_file_id: entry}
         )
-        self.metadata_mediator.load_steam_db()
-        self._steamdb_packageid_to_name_cache = None
-        self.steam_db_updated.emit()
         return True
 
     # ---- Private helpers ----

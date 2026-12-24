@@ -562,8 +562,10 @@ def test_set_steam_db_blacklist_adds_entry(
     )
     assert result is True
 
-    # Verify in-memory
+    # Verify in-memory: unchanged until the next load
     assert mc.steam_db is not None
+    assert mc.steam_db.database[known_pfid].blacklist.value is False
+    mc.metadata_mediator.load_steam_db()
     entry = mc.steam_db.database[known_pfid]
     assert entry.blacklist.value is True
     assert entry.blacklist.comment == "test reason"
@@ -593,6 +595,7 @@ def test_set_steam_db_blacklist_creates_entry_for_unknown_pfid(
 
     result = mc.set_steam_db_blacklist(new_pfid, blacklisted=True, comment="spam mod")
     assert result is True
+    mc.metadata_mediator.load_steam_db()
 
     # Verify entry was created in memory
     assert new_pfid in mc.steam_db.database
@@ -622,12 +625,14 @@ def test_set_steam_db_blacklist_clears_entry(
 
     # First blacklist it
     mc.set_steam_db_blacklist(pfid, blacklisted=True, comment="blocked")
+    mc.metadata_mediator.load_steam_db()
     assert mc.steam_db is not None
     assert mc.steam_db.database[pfid].blacklist.value is True
 
     # Then clear it
     result = mc.set_steam_db_blacklist(pfid, blacklisted=False)
     assert result is True
+    mc.metadata_mediator.load_steam_db()
 
     # Verify in-memory: defaults mean value=False, comment=""
     entry = mc.steam_db.database[pfid]
@@ -678,6 +683,7 @@ def test_set_steam_db_blacklist_keeps_outside_changes(
     disk_data = msgspec.json.decode(dest.read_bytes(), type=SteamDbSchema)
     assert disk_data.database["111"].steamName == "added outside RimSort"
     assert disk_data.database["999999999"].blacklist.value is True
+    mc.metadata_mediator.load_steam_db()
     assert mc.steam_db == disk_data
 
 
