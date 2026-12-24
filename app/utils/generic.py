@@ -18,7 +18,7 @@ from typing import Any
 import requests
 import vdf  # type: ignore
 from loguru import logger
-from PySide6.QtCore import QCoreApplication
+from PySide6.QtCore import QCoreApplication, QThread
 from PySide6.QtWidgets import QApplication
 
 from app.services.game_layout_service import find_game_executable, resolve_game_layout
@@ -767,7 +767,10 @@ def check_internet_connection(timeout: float = 10) -> bool:
     logger.error(
         f"No internet connection detected. Failed to reach: {', '.join(failed_urls)}"
     )
-    dialogue.show_internet_connection_error(failed_urls=failed_urls)
+    # Background callers handle the failure through the return value. Qt widgets
+    # may only be created on the GUI thread.
+    if QThread.isMainThread():
+        dialogue.show_internet_connection_error(failed_urls=failed_urls)
     return False
 
 
