@@ -149,6 +149,7 @@ class ModListItemInner(QWidget):
         show_tags: bool = False,
         metadata_controller: MetadataController | None = None,
         soft_warning: bool = False,
+        mod_tags: list[str] | None = None,
     ) -> None:
         """
         Initialize the QWidget with mod path. Metadata can be accessed via MetadataController.
@@ -167,6 +168,7 @@ class ModListItemInner(QWidget):
         :param settings: an instance of Settings for accessing settings
         :param path: str, the path of the mod which corresponds to a mod's metadata
         :param mod_color: QColor, the color of the mod's text/background in the modlist
+        :param mod_tags: the mod's tags if just read, otherwise they are read from the Aux Metadata DB
         """
 
         super().__init__()
@@ -213,7 +215,9 @@ class ModListItemInner(QWidget):
         self.mod_tags_label.setObjectName("ListItemTagsLabel")
 
         # Visuals
-        self.setToolTip(self.get_tool_tip_text())
+        if mod_tags is None:
+            mod_tags = auxdb_get_mod_tags(self.settings, self.path)
+        self.setToolTip(self.get_tool_tip_text(mod_tags))
         self.main_item_layout = QHBoxLayout()
         self.main_item_layout.setContentsMargins(0, 0, 0, 0)
         self.main_item_layout.setSpacing(0)
@@ -377,7 +381,7 @@ class ModListItemInner(QWidget):
             )
         self.main_item_layout.addStretch()
         self.setLayout(self.main_item_layout)
-        self.update_tags_label()
+        self.update_tags_label(mod_tags)
 
         # Reveal if errors or warnings exist
         if self.warnings:
@@ -494,17 +498,17 @@ class ModListItemInner(QWidget):
 
         return count
 
-    def get_tool_tip_text(self) -> str:
+    def get_tool_tip_text(self, tags: list[str]) -> str:
         """
         Compose a mod_list_item's tool_tip_text
 
+        :param tags: the mod's tags
         :return: string containing the tool_tip_text
         """
         mod = self.metadata_controller.get_mod(self.path)
 
         name_line = f"Mod: {mod.name if mod is not None else 'Not specified'}\n"
 
-        tags = auxdb_get_mod_tags(self.settings, self.path)
         tags_line = f"Tags: {', '.join(tags) if tags else 'None'}\n"
 
         if isinstance(mod, AboutXmlMod) and mod.authors:
@@ -1267,6 +1271,9 @@ class ModListWidget(QListWidget):
         self.settings = settings
 
         super().__init__()
+
+        # True while a rebuild repaints, just before it loads the visible widgets
+        self._defer_visible_widgets = False
 
         # Track when a custom widget (ModListItemInner) is selected/not selected
         self.selectionModel().selectionChanged.connect(self.on_selection_changed)
@@ -2992,7 +2999,9 @@ class ModListWidget(QListWidget):
         rect = self.visualItemRect(item)
         return rect.top() < self.viewport().height() and rect.bottom() > 0
 
-    def create_widget_for_item(self, item: CustomListWidgetItem) -> None:
+    def create_widget_for_item(
+        self, item: CustomListWidgetItem, mod_tags: list[str] | None = None
+    ) -> None:
         data = item.data(Qt.ItemDataRole.UserRole)
         if data is None:
             logger.debug("Attempted to create widget for item with None data")
@@ -3033,6 +3042,7 @@ class ModListWidget(QListWidget):
                 show_tags=show_tags,
                 metadata_controller=self.metadata_controller,
                 soft_warning=bool(data.__dict__.get("soft_warning", False)),
+                mod_tags=mod_tags,
             )
             widget.toggle_warning_signal.connect(self.toggle_warning)
             widget.toggle_error_signal.connect(self.toggle_warning)
@@ -3053,12 +3063,25 @@ class ModListWidget(QListWidget):
 
     def check_widgets_visible(self) -> None:
         # This function checks the visibility of each item and creates a widget if the item is visible and not already setup.
+        if not self._defer_visible_widgets:
+            self._create_visible_widgets()
+
+    def _create_visible_widgets(self, use_item_tags: bool = False) -> None:
+        """
+        Create the missing widgets of visible items.
+
+        :param use_item_tags: True if the item data was just read, so its tags
+            are current. Otherwise each widget reads its tags from the Aux Metadata DB.
+        """
         indexes = self.get_visible_indexes()
         for idx in indexes:
             item = self.item(idx)
             # Check for visible item without a widget set
             if item and self.itemWidget(item) is None:
-                self.create_widget_for_item(item)
+                data = item.data(Qt.ItemDataRole.UserRole)
+                self.create_widget_for_item(
+                    item, getattr(data, "mod_tags", None) if use_item_tags else None
+                )
 
     def get_visible_indexes(self) -> set[int]:
         """This function returns the set of indexes for items that are currently visible in the viewport."""
@@ -4048,23 +4071,23 @@ class ModListWidget(QListWidget):
         self.clear()
         self.paths = []
         if uuids:  # Insert data...
-            for uuid_key in uuids:
-                if is_divider_uuid(uuid_key):
-                    continue
-                _mod = self.metadata_controller.get_mod(uuid_key)
-                mod_path = str(_mod.mod_path) if _mod and _mod.mod_path else uuid_key
-                aux_metadata_controller = (
-                    AuxMetadataController.get_or_create_cached_instance(
-                        self.settings.aux_db_path
-                    )
+            aux_metadata_controller = (
+                AuxMetadataController.get_or_create_cached_instance(
+                    self.settings.aux_db_path
                 )
-                with aux_metadata_controller.Session() as aux_metadata_session:
-                    aux_metadata_controller.get_or_create(
-                        aux_metadata_session, mod_path
-                    )
-                    aux_metadata_controller.update(
-                        aux_metadata_session, mod_path, outdated=False
-                    )
+            )
+            mod_uuids = [u for u in uuids if not is_divider_uuid(u)]
+            with aux_metadata_controller.Session() as aux_metadata_session:
+                # Read every entry fresh, once per rebuild. Holding the list keeps
+                # the entries in the session, so the per-mod lookups below hit them.
+                aux_entries = aux_metadata_controller.get_or_create_many(
+                    aux_metadata_session, mod_uuids
+                )
+                for aux_entry in aux_entries:
+                    aux_entry.outdated = False
+                aux_metadata_session.commit()
+
+                for uuid_key in mod_uuids:
                     list_item = CustomListWidgetItem(self)
                     data = CustomListWidgetItemMetadata(
                         path=uuid_key,
@@ -4074,9 +4097,8 @@ class ModListWidget(QListWidget):
                         settings=self.settings,
                     )
                     data.__dict__["show_tags"] = self.show_tags
-                list_item.setData(Qt.ItemDataRole.UserRole, data)
-                self.addItem(list_item)
-                # When refreshing, update entry if needed?
+                    list_item.setData(Qt.ItemDataRole.UserRole, data)
+                    self.addItem(list_item)
             # Set uuids list to match the widget after all items are added
             self.paths = list(uuids)
 
@@ -4100,9 +4122,15 @@ class ModListWidget(QListWidget):
         )
         # Enable updates and repaint
         self.setUpdatesEnabled(True)
-        self.repaint()
+        # Repainting can resize the list, which would load the visible widgets
+        # without the tags that were just read
+        self._defer_visible_widgets = True
+        try:
+            self.repaint()
+        finally:
+            self._defer_visible_widgets = False
         # Load visible widgets after rebuild completes
-        self.check_widgets_visible()
+        self._create_visible_widgets(use_item_tags=True)
         # Emit signal to update counts and errors/warnings
         self.list_update_signal.emit(str(self.count()))
 
@@ -4206,7 +4234,7 @@ class ModListWidget(QListWidget):
             widget.set_tags_visible(
                 item_data.__dict__["show_tags"], item_data["mod_tags"]
             )
-            widget.setToolTip(widget.get_tool_tip_text())
+            widget.setToolTip(widget.get_tool_tip_text(item_data["mod_tags"]))
             widget._resize_text_after_icon_toggle()
 
         if self.currentItem() == item:

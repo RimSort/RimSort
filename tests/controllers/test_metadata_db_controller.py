@@ -2,6 +2,7 @@ from collections.abc import Generator
 from pathlib import Path
 
 import pytest
+from sqlalchemy import event
 
 from app.controllers.metadata_db_controller import AuxMetadataController
 from app.models.metadata.metadata_db import AuxMetadataEntry, TagsEntry
@@ -47,6 +48,41 @@ def test_get(temp_db: AuxMetadataController) -> None:
         entry = temp_db.get(session, item_path)
         assert entry is not None
         assert entry.path == str(item_path)
+
+
+def test_get_or_create_many(temp_db: AuxMetadataController) -> None:
+    with temp_db.Session() as session:
+        existing = temp_db.get_or_create(session, "/mods/existing")
+        existing.user_notes = "keep me"
+        existing.tags.append(TagsEntry(tag="qol"))
+        session.commit()
+
+    statements: list[str] = []
+    with temp_db.Session() as session:
+        entries = temp_db.get_or_create_many(
+            session, ["/mods/existing", "/mods/new", "/mods/new"]
+        )
+        session.commit()
+
+        event.listen(
+            temp_db.engine,
+            "before_cursor_execute",
+            lambda _conn, _cursor, statement, *_args: statements.append(statement),
+        )
+        found = temp_db.get(session, "/mods/existing")
+        created = temp_db.get(session, "/mods/new")
+        assert found is not None
+        assert found.user_notes == "keep me"
+        assert [tag.tag for tag in found.tags] == ["qol"]
+        assert created is not None
+        assert created.user_notes == ""
+        assert created.outdated is False
+        assert created.tags == []
+
+    assert statements == []
+    assert len(entries) == 2
+    with temp_db.Session() as session:
+        assert session.query(AuxMetadataEntry).count() == 2
 
 
 def test_get_value_equals(temp_db: AuxMetadataController) -> None:
