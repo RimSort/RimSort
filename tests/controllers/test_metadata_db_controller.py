@@ -1,10 +1,12 @@
 from collections.abc import Generator
+from datetime import datetime
 from pathlib import Path
 
 import pytest
 
 from app.controllers.metadata_db_controller import AuxMetadataController
 from app.models.metadata.metadata_db import AuxMetadataEntry, TagsEntry
+from app.models.metadata.metadata_structure import ListedMod, ModType
 
 
 @pytest.fixture()
@@ -47,6 +49,96 @@ def test_get(temp_db: AuxMetadataController) -> None:
         entry = temp_db.get(session, item_path)
         assert entry is not None
         assert entry.path == str(item_path)
+
+
+def test_sync_mods_preserves_user_data_and_clears_removed_workshop_id(
+    temp_db: AuxMetadataController,
+) -> None:
+    old_timestamp = datetime.fromisoformat("2000-01-01")
+    with temp_db.Session() as session:
+        temp_db.add(
+            session,
+            [
+                AuxMetadataEntry(
+                    path="changed",
+                    type=str(ModType.STEAM_WORKSHOP),
+                    published_file_id="123",
+                    user_notes="Keep my notes",
+                    outdated=True,
+                    tags=[TagsEntry(tag="test")],
+                ),
+                AuxMetadataEntry(
+                    path="unchanged",
+                    type=str(ModType.LOCAL),
+                    db_time_touched=old_timestamp,
+                ),
+            ],
+        )
+
+    with temp_db.Session() as session:
+        temp_db.sync_mods(
+            session,
+            {
+                path: ListedMod(_mod_type=ModType.LOCAL)
+                for path in ("changed", "unchanged", "new")
+            },
+        )
+        session.commit()
+
+    with temp_db.Session() as session:
+        changed = temp_db.get(session, "changed")
+        unchanged = temp_db.get(session, "unchanged")
+        new = temp_db.get(session, "new")
+        assert changed is not None
+        assert changed.type == str(ModType.LOCAL)
+        assert changed.published_file_id is None
+        assert changed.user_notes == "Keep my notes"
+        assert changed.outdated is True
+        assert changed.tags == ["test"]
+        assert unchanged is not None and unchanged.db_time_touched == old_timestamp
+        assert new is not None and new.type == str(ModType.LOCAL)
+
+
+def test_sync_mods_empty_mapping_is_noop(temp_db: AuxMetadataController) -> None:
+    with temp_db.Session() as session:
+        temp_db.sync_mods(session, {})
+        session.commit()
+
+    with temp_db.Session() as session:
+        assert session.query(AuxMetadataEntry).all() == []
+
+
+def test_sync_mods_skips_unreadable_published_file_id_and_syncs_remaining(
+    temp_db: AuxMetadataController, tmp_path: Path
+) -> None:
+    broken_dir = tmp_path / "broken_mod"
+    (broken_dir / "About").mkdir(parents=True)
+    (broken_dir / "About" / "PublishedFileId.txt").write_bytes(b"\xff\xfe")
+
+    valid_dir = tmp_path / "valid_mod"
+    (valid_dir / "About").mkdir(parents=True)
+    (valid_dir / "About" / "PublishedFileId.txt").write_text("456", encoding="utf-8")
+
+    with temp_db.Session() as session:
+        temp_db.sync_mods(
+            session,
+            {
+                str(broken_dir): ListedMod(
+                    _mod_path=broken_dir, _mod_type=ModType.LOCAL
+                ),
+                str(valid_dir): ListedMod(
+                    _mod_path=valid_dir, _mod_type=ModType.STEAM_WORKSHOP
+                ),
+            },
+        )
+        session.commit()
+
+    with temp_db.Session() as session:
+        assert temp_db.get(session, broken_dir) is None
+        valid = temp_db.get(session, valid_dir)
+        assert valid is not None
+        assert valid.type == str(ModType.STEAM_WORKSHOP)
+        assert valid.published_file_id == "456"
 
 
 def test_get_value_equals(temp_db: AuxMetadataController) -> None:
