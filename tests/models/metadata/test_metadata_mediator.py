@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -207,3 +208,70 @@ def test_is_waylith(
 ) -> None:
     mediator._game_version = game_version
     assert mediator.is_waylith is expected
+
+
+def _write_steam_db(path: Path, name: str) -> None:
+    path.write_text(
+        json.dumps({"version": 1, "database": {"123": {"steamName": name}}}),
+        encoding="utf-8",
+    )
+
+
+@pytest.fixture
+def steam_db_file(mediator: MetadataMediator, tmp_path: Path) -> Path:
+    path = tmp_path / "steamDB.json"
+    _write_steam_db(path, "first")
+    mediator.steam_db_path = path
+    mediator.refresh_metadata()
+    assert mediator.steam_db is not None
+    return path
+
+
+def test_refresh_keeps_decoded_steam_db_when_file_is_unchanged(
+    mediator: MetadataMediator, steam_db_file: Path
+) -> None:
+    before = mediator.steam_db
+    steam_db_file.touch()
+
+    mediator.refresh_metadata()
+
+    assert mediator.steam_db is before
+
+
+def test_refresh_reloads_steam_db_with_same_size_and_modified_time(
+    mediator: MetadataMediator, steam_db_file: Path
+) -> None:
+    before = steam_db_file.stat()
+    _write_steam_db(steam_db_file, "other")
+    os.utime(steam_db_file, ns=(before.st_atime_ns, before.st_mtime_ns))
+    assert steam_db_file.stat().st_size == before.st_size
+
+    mediator.refresh_metadata()
+
+    assert mediator.steam_db is not None
+    assert mediator.steam_db.database["123"].steamName == "other"
+
+
+def test_refresh_drops_steam_db_when_file_is_gone_or_invalid(
+    mediator: MetadataMediator, steam_db_file: Path
+) -> None:
+    content = steam_db_file.read_bytes()
+    steam_db_file.write_text("not json", encoding="utf-8")
+    mediator.refresh_metadata()
+    assert mediator.steam_db is None
+
+    steam_db_file.write_bytes(content)
+    mediator.refresh_metadata()
+    assert mediator.steam_db is not None
+
+    steam_db_file.unlink()
+    mediator.refresh_metadata()
+    assert mediator.steam_db is None
+
+    steam_db_file.write_bytes(content)
+    mediator.refresh_metadata()
+    assert mediator.steam_db is not None
+
+    mediator.steam_db_path = None
+    mediator.refresh_metadata()
+    assert mediator.steam_db is None
