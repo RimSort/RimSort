@@ -86,7 +86,7 @@ def encode_json(data: Any, *, indent: int = 0, ensure_ascii: bool = False) -> by
 
     Uses msgspec, and the much slower ``json`` module for the few values only that
     one can encode, such as ``None`` as a key or unpaired surrogates in file names.
-    NaN and infinity are encoded as ``null``.
+    NaN and infinity are not supported: msgspec encodes them as ``null``.
 
     :param data: The data to encode, which may contain msgspec structs
     :param indent: Spaces per indentation level, or 0 for a single line
