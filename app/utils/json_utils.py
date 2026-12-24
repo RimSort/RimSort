@@ -1,11 +1,13 @@
 import json
 import os
+import re
 import stat
 import sys
 import tempfile
 import time
 from typing import Any
 
+import msgspec
 from loguru import logger
 
 _REPLACE_ATTEMPTS = 5
@@ -68,12 +70,55 @@ def _replace_with_retry(
             attempt += 1
 
 
-def atomic_json_dump(data: Any, path: str, **kwargs: Any) -> None:
+def _encode_str_subclass(value: Any) -> str:
+    """Encode the string subclasses that msgspec does not support itself."""
+    if isinstance(value, str):
+        return str(value)
+    raise TypeError(f"Object of type {type(value).__name__} is not JSON serializable")
+
+
+def _escape_non_ascii(match: re.Match[str]) -> str:
+    return json.dumps(match.group())[1:-1]
+
+
+def encode_json(data: Any, *, indent: int = 0, ensure_ascii: bool = False) -> bytes:
+    """Encode data as UTF-8 JSON.
+
+    Uses msgspec, and the much slower ``json`` module for the few values only that
+    one can encode, such as ``None`` as a key or unpaired surrogates in file names.
+    NaN and infinity are not supported: msgspec encodes them as ``null``.
+
+    :param data: The data to encode, which may contain msgspec structs
+    :param indent: Spaces per indentation level, or 0 for a single line
+    :param ensure_ascii: Escape all non-ASCII characters
+    :return: The encoded JSON
+    """
+    try:
+        encoded = msgspec.json.encode(data, enc_hook=_encode_str_subclass)
+    except TypeError, UnicodeEncodeError:
+        return json.dumps(data, indent=indent or None).encode("ascii")
+    encoded = msgspec.json.format(encoded, indent=indent)
+    if ensure_ascii and not encoded.isascii():
+        # Non-ASCII characters only occur inside strings, where escapes are valid
+        text = re.sub(r"[^\x00-\x7f]+", _escape_non_ascii, encoded.decode("utf-8"))
+        encoded = text.encode("ascii")
+    return encoded
+
+
+def atomic_json_dump(
+    data: Any, path: str, *, indent: int = 0, ensure_ascii: bool = False
+) -> None:
+    """Write data to a JSON file, replacing the file only once it is complete.
+
+    Files are UTF-8, so read them with an explicit encoding. See ``encode_json``
+    for the parameters.
+    """
+    encoded = encode_json(data, indent=indent, ensure_ascii=ensure_ascii)
     dirpath = os.path.dirname(path) or "."
     fd, tmp = tempfile.mkstemp(suffix=".json", dir=dirpath)
     try:
-        with os.fdopen(fd, "w", encoding="utf-8") as f:
-            json.dump(data, f, **kwargs)
+        with os.fdopen(fd, "wb") as f:
+            f.write(encoded)
             f.flush()
             os.fsync(fd)
         _replace_with_retry(tmp, path)
