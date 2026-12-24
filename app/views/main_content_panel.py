@@ -3127,7 +3127,16 @@ class MainContent(QObject):
             self._do_refresh()
         else:
             logger.warning(
-                "Could not update SteamDB blacklist: no Steam database loaded"
+                "Could not update SteamDB blacklist: no valid Steam database file"
+            )
+            dialogue.show_warning(
+                title=self.tr("Blacklist not changed"),
+                text=self.tr(
+                    "The Steam Workshop database file is missing or could not be read, so the blacklist was not changed."
+                ),
+                information=self.tr(
+                    "Repair the file or download the database again, then refresh and try again."
+                ),
             )
 
     def _do_edit_steam_webapi_key(self) -> None:
