@@ -297,7 +297,7 @@ class Settings(QObject):
             self.debug_logging_enabled = False
 
         try:
-            with open(str(self._settings_file), "r") as file:
+            with open(str(self._settings_file), "r", encoding="utf-8") as file:
                 data = json.load(file)
                 # Assume there are mitigations unless we reach else block
                 mitigations = True
@@ -441,7 +441,7 @@ class Settings(QObject):
 
         except FileNotFoundError:
             self._save_after_load()
-        except JSONDecodeError:
+        except JSONDecodeError, UnicodeDecodeError:
             self.handle_corrupted_settings()
 
     def _save_after_load(self) -> None:
@@ -467,7 +467,12 @@ class Settings(QObject):
             self._debug_file.unlink(missing_ok=True)
 
         self._validate_steam_integration_config()
-        atomic_json_dump(self._to_dict(), str(self._settings_file), indent=4)
+        self._write_settings_file(self._to_dict())
+
+    def _write_settings_file(self, data: dict[str, Any]) -> None:
+        # Older versions read this file with the locale encoding, so keep it ASCII
+        # for users who downgrade
+        atomic_json_dump(data, str(self._settings_file), indent=4, ensure_ascii=True)
 
     def _save_blinking_preference(self, disabled: bool) -> None:
         """Persist the preference without writing other in-memory settings."""
@@ -476,7 +481,7 @@ class Settings(QObject):
         if not isinstance(data, dict):
             raise TypeError("Settings file must contain a JSON object")
         data["disable_save_button_blinking"] = disabled
-        atomic_json_dump(data, str(self._settings_file), indent=4)
+        self._write_settings_file(data)
 
     def handle_corrupted_settings(self) -> None:
         use_old_backup = False

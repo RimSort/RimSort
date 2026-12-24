@@ -2,12 +2,20 @@ import json
 import os
 import stat
 import sys
+from enum import StrEnum
 from pathlib import Path
+from typing import Any
 from unittest.mock import patch
 
+import msgspec
 import pytest
 
-from app.utils.json_utils import _clear_read_only_flag, atomic_json_dump
+from app.models.metadata.metadata_structure import CaseInsensitiveStr
+from app.utils.json_utils import (
+    _clear_read_only_flag,
+    atomic_json_dump,
+    encode_json,
+)
 
 
 def test_atomic_json_dump_retries_transient_replace_permission_error(
@@ -131,3 +139,53 @@ def test_atomic_json_dump_replaces_read_only_destination(tmp_path: Path) -> None
     atomic_json_dump({"language": "en"}, str(target))
 
     assert json.loads(target.read_text(encoding="utf-8")) == {"language": "en"}
+
+
+class _Color(StrEnum):
+    RED = "red"
+
+
+@pytest.mark.parametrize("indent", [0, 2, 4])
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"a": [1, {"b": None}], "t": True, "f": 1.5, "empty": [[], {}], "s": "x, y: z"},
+        {"path": "C:\\Users\\José", "emoji": "😀", "quote": 'é"\\\n'},
+        {1: "int key", "big": 2**70, "tuple": (1, 2)},
+        {CaseInsensitiveStr("Author.Mod"): [CaseInsensitiveStr("Other.Mod")]},
+        [_Color.RED],
+        {None: 1, True: "é"},
+        ["unpaired \udce9"],
+    ],
+)
+def test_encode_json_matches_json_module(data: Any, indent: int) -> None:
+    """Everything the json module can encode gives the same data."""
+    expected = json.dumps(data, indent=indent or None)
+
+    assert encode_json(data, indent=indent, ensure_ascii=True).decode() == expected
+    assert json.loads(encode_json(data, indent=indent)) == json.loads(expected)
+
+
+def test_encode_json_writes_utf8_unless_ascii_is_requested() -> None:
+    assert encode_json("é") == '"é"'.encode()
+    assert encode_json("é", ensure_ascii=True) == b'"\\u00e9"'
+
+
+def test_encode_json_supports_structs() -> None:
+    class Entry(msgspec.Struct):
+        name: str
+
+    assert encode_json({"entry": Entry("a")}) == b'{"entry": {"name": "a"}}'
+
+
+def test_atomic_json_dump_keeps_file_when_data_cannot_be_encoded(
+    tmp_path: Path,
+) -> None:
+    target = tmp_path / "settings.json"
+    target.write_text("{}", encoding="utf-8")
+
+    with pytest.raises(TypeError, match="not JSON serializable"):
+        atomic_json_dump({"bad": object()}, str(target))
+
+    assert target.read_text(encoding="utf-8") == "{}"
+    assert list(tmp_path.iterdir()) == [target]

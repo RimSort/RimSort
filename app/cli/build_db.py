@@ -89,7 +89,7 @@ def build_db(
         settings_path = AppInfo().app_storage_folder / "settings.json"
         if settings_path.exists():
             try:
-                with open(settings_path) as f:
+                with open(settings_path, encoding="utf-8") as f:
                     settings = json.load(f)
                     api_key = settings.get("steam_apikey")
                     if api_key and not quiet:
