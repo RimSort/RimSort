@@ -116,6 +116,8 @@ class TestFindSteamRoot:
 class TestGetLinuxPaths:
     """Tests for PathAutodetectService.get_linux_paths()."""
 
+    _UNITY_CONFIG = ".config/unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Config"
+
     def _call(self) -> tuple[Path, Path, Path]:
         return _make_service().get_linux_paths()
 
@@ -157,11 +159,32 @@ class TestGetLinuxPaths:
 
     def test_snap_path(self, tmp_path: Path) -> None:
         steam_root = _setup_steam_root(tmp_path, "snap/steam/common/.local/share/Steam")
+        snap_config = tmp_path / "snap/steam/common" / self._UNITY_CONFIG
+        snap_config.mkdir(parents=True)
 
         with patch("pathlib.Path.home", return_value=tmp_path):
             result = self._call()
 
         assert result[0] == steam_root / "steamapps" / "common" / "RimWorld"
+        assert result[1] == snap_config
+        assert result[2] == steam_root / "steamapps" / "workshop" / "content" / "294100"
+
+    def test_snap_without_snap_config_uses_native_config(self, tmp_path: Path) -> None:
+        _setup_steam_root(tmp_path, "snap/steam/common/.local/share/Steam")
+
+        with patch("pathlib.Path.home", return_value=tmp_path):
+            result = self._call()
+
+        assert result[1] == tmp_path / self._UNITY_CONFIG
+
+    def test_native_steam_ignores_snap_config(self, tmp_path: Path) -> None:
+        _setup_steam_root(tmp_path, ".steam/steam")
+        (tmp_path / "snap/steam/common" / self._UNITY_CONFIG).mkdir(parents=True)
+
+        with patch("pathlib.Path.home", return_value=tmp_path):
+            result = self._call()
+
+        assert result[1] == tmp_path / self._UNITY_CONFIG
 
     def test_vdf_finds_rimworld_in_secondary_library(self, tmp_path: Path) -> None:
         steam_root = tmp_path / ".steam" / "steam"

@@ -139,12 +139,16 @@ class PathAutodetectService:
 
         Checks Debian, native, Flatpak, and Snap Steam installations in priority
         order. Uses VDF parsing to locate RimWorld in non-default library folders.
-        Detects Proton prefix for config folder. When no Steam installation is
-        found, non-Steam sources (e.g. GOG) are probed before the fallback.
+        Detects Proton prefix or Snap home for config folder. When no Steam
+        installation is found, non-Steam sources (e.g. GOG) are probed before the
+        fallback.
 
         :return: (game_folder, config_folder, steam_mods_folder)
         """
         user_home = Path.home()
+        # Snap sets $HOME to this folder for Steam and the games it launches.
+        snap_home = user_home / "snap" / "steam" / "common"
+        snap_steam_root = snap_home / ".local" / "share" / "Steam"
         candidates = [
             user_home / ".steam" / "debian-installation",
             user_home / ".steam" / "steam",
@@ -156,7 +160,7 @@ class PathAutodetectService:
             / ".local"
             / "share"
             / "Steam",
-            user_home / "snap" / "steam" / "common" / ".local" / "share" / "Steam",
+            snap_steam_root,
         ]
 
         steam_root = self._find_steam_root(candidates)
@@ -173,17 +177,10 @@ class PathAutodetectService:
                     f"VDF parsing did not find RimWorld, using fallback: {game_folder}"
                 )
 
-            steam_mods_folder_str = get_path_up_to_string(
-                game_folder, "common", exclude=True
-            )
-            if steam_mods_folder_str == "":
-                steam_mods_folder = (
-                    steam_root / "steamapps" / "workshop" / "content" / "294100"
-                )
-            else:
-                steam_mods_folder = (
-                    Path(steam_mods_folder_str) / "workshop" / "content" / "294100"
-                )
+            # game_folder is always <library>/steamapps/common/RimWorld here.
+            # Don't search for "common" by name: Snap's own path contains it too.
+            steamapps_folder = game_folder.parent.parent
+            steam_mods_folder = steamapps_folder / "workshop" / "content" / "294100"
         else:
             game_folder = (
                 user_home / ".steam" / "steam" / "steamapps" / "common" / "RimWorld"
@@ -202,14 +199,19 @@ class PathAutodetectService:
             game_folder, self._find_non_steam_game_folder_linux
         )
 
-        native_config = (
-            user_home
-            / ".config"
+        unity_config = (
+            Path(".config")
             / "unity3d"
             / "Ludeon Studios"
             / "RimWorld by Ludeon Studios"
             / "Config"
         )
+        native_config = user_home / unity_config
+        if steam_root == snap_steam_root:
+            snap_config = snap_home / unity_config
+            if snap_config.exists():
+                logger.info(f"Snap Steam config detected: {snap_config}")
+                native_config = snap_config
         if steam_root:
             proton_config = (
                 steam_root
