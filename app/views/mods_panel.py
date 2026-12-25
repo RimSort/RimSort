@@ -2007,7 +2007,7 @@ class ModListWidget(QListWidget):
                     if steam_db_database and mod_metadata.get("publishedfileid"):
                         publishedfileid = mod_metadata["publishedfileid"]
                         steam_entry = steam_db_database.get(publishedfileid)
-                        if steam_entry and steam_entry.blacklist:
+                        if steam_entry and steam_entry.blacklist.value:
                             steamdb_remove_blacklist = publishedfileid
                             remove_from_steamdb_blacklist_action = QAction()
                             remove_from_steamdb_blacklist_action.setText(
