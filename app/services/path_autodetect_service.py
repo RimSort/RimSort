@@ -11,7 +11,9 @@ from loguru import logger
 
 from app.services.game_layout_service import (
     LINUX_EXECUTABLES,
+    LINUX_NATIVE_EXECUTABLES,
     WINDOWS_EXECUTABLES,
+    find_game_executable,
     has_game_version_file,
     resolve_game_layout,
 )
@@ -165,6 +167,7 @@ class PathAutodetectService:
 
         steam_root = self._find_steam_root(candidates)
         self._detected_steam_root = steam_root
+        proton_steamapps_folders: list[Path] = []
 
         if steam_root:
             game_folder_str = find_steam_rimworld(steam_root)
@@ -181,6 +184,8 @@ class PathAutodetectService:
             # Don't search for "common" by name: Snap's own path contains it too.
             steamapps_folder = game_folder.parent.parent
             steam_mods_folder = steamapps_folder / "workshop" / "content" / "294100"
+            # Steam keeps a game's Proton prefix in the same library as the game.
+            proton_steamapps_folders = [steamapps_folder, steam_root / "steamapps"]
         else:
             game_folder = (
                 user_home / ".steam" / "steam" / "steamapps" / "common" / "RimWorld"
@@ -212,10 +217,15 @@ class PathAutodetectService:
             if snap_config.exists():
                 logger.info(f"Snap Steam config detected: {snap_config}")
                 native_config = snap_config
-        if steam_root:
+        config_folder = native_config
+        executable = find_game_executable(game_folder, "Linux")
+        if executable is not None and executable.name in LINUX_NATIVE_EXECUTABLES:
+            # A prefix left over from an earlier Proton install is stale.
+            logger.debug("Native Linux build found, ignoring any Proton prefix")
+            proton_steamapps_folders = []
+        for proton_steamapps_folder in proton_steamapps_folders:
             proton_config = (
-                steam_root
-                / "steamapps"
+                proton_steamapps_folder
                 / "compatdata"
                 / "294100"
                 / "pfx"
@@ -231,10 +241,7 @@ class PathAutodetectService:
             if proton_config.exists():
                 logger.info(f"Proton prefix detected for config: {proton_config}")
                 config_folder = proton_config
-            else:
-                config_folder = native_config
-        else:
-            config_folder = native_config
+                break
 
         return game_folder, config_folder, steam_mods_folder
 

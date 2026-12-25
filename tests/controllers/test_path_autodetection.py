@@ -117,6 +117,10 @@ class TestGetLinuxPaths:
     """Tests for PathAutodetectService.get_linux_paths()."""
 
     _UNITY_CONFIG = ".config/unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Config"
+    _PROTON_CONFIG = (
+        "steamapps/compatdata/294100/pfx/drive_c/users/steamuser/AppData/LocalLow/"
+        "Ludeon Studios/RimWorld by Ludeon Studios/Config"
+    )
 
     def _call(self) -> tuple[Path, Path, Path]:
         return _make_service().get_linux_paths()
@@ -233,6 +237,50 @@ class TestGetLinuxPaths:
             result = self._call()
 
         assert result[1] == proton_config
+
+    def test_proton_config_in_secondary_library(self, tmp_path: Path) -> None:
+        steam_root = _setup_steam_root(tmp_path, ".steam/steam")
+        library = _setup_steam_root(tmp_path, "games/SteamLibrary")
+        (steam_root / self._PROTON_CONFIG).mkdir(parents=True)
+        (library / self._PROTON_CONFIG).mkdir(parents=True)
+        (library / "steamapps/common/RimWorld/RimWorldWin64.exe").touch()
+
+        with (
+            patch("pathlib.Path.home", return_value=tmp_path),
+            patch(
+                "app.services.path_autodetect_service.find_steam_rimworld",
+                return_value=str(library / "steamapps/common/RimWorld"),
+            ),
+        ):
+            result = self._call()
+
+        assert result[1] == library / self._PROTON_CONFIG
+
+    @pytest.mark.parametrize(
+        ("executable_name", "uses_proton"),
+        [("RimWorldLinux", False), ("RimWorldWin64.exe", True)],
+    )
+    def test_proton_config_depends_on_installed_build(
+        self, tmp_path: Path, executable_name: str, uses_proton: bool
+    ) -> None:
+        steam_root = _setup_steam_root(tmp_path, ".steam/steam")
+        (steam_root / self._PROTON_CONFIG).mkdir(parents=True)
+        executable = steam_root / "steamapps/common/RimWorld" / executable_name
+        executable.touch()
+        executable.chmod(0o755)
+
+        with (
+            patch("pathlib.Path.home", return_value=tmp_path),
+            patch("app.services.game_layout_service.os.access", return_value=True),
+        ):
+            result = self._call()
+
+        expected = (
+            steam_root / self._PROTON_CONFIG
+            if uses_proton
+            else tmp_path / self._UNITY_CONFIG
+        )
+        assert result[1] == expected
 
     def test_native_config_when_no_proton(self, tmp_path: Path) -> None:
         _setup_steam_root(tmp_path, ".steam/steam")
