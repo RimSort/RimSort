@@ -3522,6 +3522,10 @@ Waylith 1.6 için uyumluluk taslakları sağlar</translation>
         <translation>Mod Rengi Sıfırla</translation>
     </message>
     <message>
+        <source>Filter by this mod color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>You have selected {len} mods for resubscribe:(unsubscribe + subscribe).</source>
         <translation>Yeniden abone olmak için {len} mod seçtiniz:(abonelikten çık + abone ol).</translation>
     </message>
@@ -3876,6 +3880,10 @@ An alternative updated mod is recommended:
     <message>
         <source>Color</source>
         <translation>Renk</translation>
+    </message>
+    <message>
+        <source>{0} — Click to clear color filter</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Check Dependencies</source>

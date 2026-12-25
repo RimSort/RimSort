@@ -3591,6 +3591,10 @@ Should be Loaded Before:</source>
         <translation>Сбросить цвет мода</translation>
     </message>
     <message>
+        <source>Filter by this mod color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&lt;br&gt;This operation will potentially delete .dds textures leftover. Steam is unreliable for this. Do you want to proceed?</source>
         <translation>&lt;br&gt;Эта операция может удалить оставшиеся текстуры .dds. Steam не всегда надёжно справляется с этим. Продолжить?</translation>
     </message>
@@ -3879,6 +3883,10 @@ Alternative Dependencies:</source>
     <message>
         <source>Color</source>
         <translation>Цвет</translation>
+    </message>
+    <message>
+        <source>{0} — Click to clear color filter</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Check Dependencies</source>
