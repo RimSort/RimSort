@@ -280,6 +280,14 @@ If you installed Steam via Flatpak, all paths are sandboxed under `~/.var/app/co
 {: .warning }
 > **Snap Steam is not recommended and not supported.** The Steam Snap package has known issues with game compatibility and is not officially supported by Valve. Use the native `.deb` package or the Flatpak version instead.
 
+RimSort can still autodetect Snap Steam. Its paths are all under `~/snap/steam/common/`:
+
+| Path | Location |
+|------|----------|
+| Game install | `~/snap/steam/common/.local/share/Steam/steamapps/common/RimWorld/` |
+| Config folder | `~/snap/steam/common/.config/unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Config/` |
+| Workshop mods | `~/snap/steam/common/.local/share/Steam/steamapps/workshop/content/294100/` |
+
 #### Proton (Windows version of RimWorld via Steam Play)
 
 If you are running the Windows version of RimWorld through Proton instead of the native Linux build, the config folder is inside Proton's virtual Windows filesystem:
