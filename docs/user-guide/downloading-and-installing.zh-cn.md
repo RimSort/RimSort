@@ -109,7 +109,7 @@ chmod +x RimSort-*.AppImage
 
 ### Ubuntu Tarball
 
-预构建的 tarball 发行版在 Ubuntu 22.04 和 24.04 上编译。它们也可能适用于其他基于 Debian 的发行版或 glibc 和库版本兼容的发行版，但这不保证。
+预构建的 tarball 发行版在 Ubuntu 22.04、24.04 和 26.04 上编译。它们也可能适用于其他基于 Debian 的发行版或 glibc 和库版本兼容的发行版，但这不保证。
 
 1. 下载并解压与您的 Ubuntu 版本匹配的 Ubuntu `.tar.gz`（或 `.zip`）发行版
 2. 运行可执行文件：

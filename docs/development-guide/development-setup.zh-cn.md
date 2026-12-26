@@ -32,6 +32,7 @@ RimSort 目前支持 Windows、macOS 和 Linux，不过我们目前仅为 Ubuntu
 - Linux：
   - `ubuntu-22.04`
   - `ubuntu-24.04`
+  - `ubuntu-26.04`
 - macOS 构建：
   - `macos-latest`（arm）
 - Windows：
