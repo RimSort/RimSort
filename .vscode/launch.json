@@ -5,7 +5,8 @@
       "name": "RimSort",
       "type": "debugpy",
       "request": "launch",
-      "module": "app"
+      "module": "app",
+      "preLaunchTask": "Build native extension"
     }
   ]
 }
