@@ -5,6 +5,7 @@ import pytest
 from PySide6.QtCore import Qt
 from pytestqt.qtbot import QtBot
 from sqlalchemy import event
+from sqlalchemy.exc import OperationalError
 
 from app.controllers.metadata_controller import MetadataController
 from app.controllers.metadata_db_controller import AuxMetadataController
@@ -133,6 +134,53 @@ def test_rebuild_creates_missing_entries_and_clears_outdated(
     assert not any(entry.outdated for entry in entries.values())
     assert entries[existing].user_notes == "keep me"
     assert [_data(mod_list, row).path for row in range(2)] == [existing, missing]
+
+
+@pytest.mark.parametrize(
+    "target, method",
+    [
+        (AuxMetadataController, "get_or_create_many"),
+        (CustomListWidgetItemMetadata, "get_alternative_by_path"),
+    ],
+    ids=["loading entries", "building items"],
+)
+def test_failed_rebuild_keeps_the_old_list_usable(
+    mod_list: ModListWidget,
+    monkeypatch: pytest.MonkeyPatch,
+    target: type,
+    method: str,
+) -> None:
+    old, new = _paths(mod_list)[:2]
+    _rebuild(mod_list, [old])
+
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            target,
+            method,
+            MagicMock(side_effect=OperationalError("", {}, Exception("locked"))),
+        )
+        with pytest.raises(OperationalError):
+            _rebuild(mod_list, [new])
+
+    assert mod_list.paths == [old]
+    assert mod_list.count() == 1
+    assert _data(mod_list, 0).path == old
+    assert mod_list.updatesEnabled()
+    # Fails if the failed rebuild left the signals disconnected
+    assert mod_list.model().rowsInserted.disconnect(mod_list.handle_rows_inserted)
+    assert mod_list.model().rowsAboutToBeRemoved.disconnect(
+        mod_list.handle_rows_removed
+    )
+
+
+def test_rebuild_with_no_mods_empties_the_list(mod_list: ModListWidget) -> None:
+    _rebuild(mod_list, _paths(mod_list))
+
+    _rebuild(mod_list, [])
+
+    assert mod_list.count() == 0
+    assert mod_list.paths == []
+    assert mod_list.updatesEnabled()
 
 
 def test_rebuild_query_count_does_not_grow_with_mod_count(

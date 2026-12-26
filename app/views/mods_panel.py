@@ -4056,6 +4056,39 @@ class ModListWidget(QListWidget):
                         descending=True,
                         settings=self.settings,
                     )
+        # Build every item before touching the list, so that it stays as it was if
+        # the Aux Metadata DB fails
+        items: list[CustomListWidgetItem] = []
+        mod_uuids = [u for u in uuids if not is_divider_uuid(u)]
+        if mod_uuids:
+            aux_metadata_controller = (
+                AuxMetadataController.get_or_create_cached_instance(
+                    self.settings.aux_db_path
+                )
+            )
+            with aux_metadata_controller.Session() as aux_metadata_session:
+                # Read every entry fresh, once per rebuild. Holding the list keeps
+                # the entries in the session, so the per-mod lookups below hit them.
+                aux_entries = aux_metadata_controller.get_or_create_many(
+                    aux_metadata_session, mod_uuids
+                )
+                for aux_entry in aux_entries:
+                    aux_entry.outdated = False
+                aux_metadata_session.commit()
+
+                for uuid_key in mod_uuids:
+                    list_item = CustomListWidgetItem()
+                    data = CustomListWidgetItemMetadata(
+                        path=uuid_key,
+                        list_type=self.list_type,
+                        aux_metadata_controller=aux_metadata_controller,
+                        aux_metadata_session=aux_metadata_session,
+                        settings=self.settings,
+                    )
+                    data.__dict__["show_tags"] = self.show_tags
+                    list_item.setData(Qt.ItemDataRole.UserRole, data, avoid_emit=True)
+                    items.append(list_item)
+
         # Disable updates and disconnect model signals during rebuild
         self.setUpdatesEnabled(False)
         # Temporarily disconnect model signals to avoid cascading updates and duplicate items
@@ -4069,49 +4102,10 @@ class ModListWidget(QListWidget):
             pass  # Signal not connected
 
         self.clear()
-        self.paths = []
-        if uuids:  # Insert data...
-            aux_metadata_controller = (
-                AuxMetadataController.get_or_create_cached_instance(
-                    self.settings.aux_db_path
-                )
-            )
-            mod_uuids = [u for u in uuids if not is_divider_uuid(u)]
-            with aux_metadata_controller.Session() as aux_metadata_session:
-                # Read every entry fresh, once per rebuild. Holding the list keeps
-                # the entries in the session, so the per-mod lookups below hit them.
-                aux_entries = aux_metadata_controller.get_or_create_many(
-                    aux_metadata_session, mod_uuids
-                )
-                for aux_entry in aux_entries:
-                    aux_entry.outdated = False
-                aux_metadata_session.commit()
-
-                for uuid_key in mod_uuids:
-                    list_item = CustomListWidgetItem(self)
-                    data = CustomListWidgetItemMetadata(
-                        path=uuid_key,
-                        list_type=self.list_type,
-                        aux_metadata_controller=aux_metadata_controller,
-                        aux_metadata_session=aux_metadata_session,
-                        settings=self.settings,
-                    )
-                    data.__dict__["show_tags"] = self.show_tags
-                    list_item.setData(Qt.ItemDataRole.UserRole, data)
-                    self.addItem(list_item)
-            # Set uuids list to match the widget after all items are added
-            self.paths = list(uuids)
-
-        else:  # ...unless we don't have mods, at which point reenable updates and exit
-            self.setUpdatesEnabled(True)
-            # Reconnect model signals
-            self.model().rowsInserted.connect(
-                self.handle_rows_inserted, Qt.ConnectionType.QueuedConnection
-            )
-            self.model().rowsAboutToBeRemoved.connect(
-                self.handle_rows_removed, Qt.ConnectionType.QueuedConnection
-            )
-            return
+        for item in items:
+            self.addItem(item)
+        # Set uuids list to match the widget after all items are added
+        self.paths = list(uuids)
 
         # Reconnect model signals
         self.model().rowsInserted.connect(
@@ -4122,6 +4116,8 @@ class ModListWidget(QListWidget):
         )
         # Enable updates and repaint
         self.setUpdatesEnabled(True)
+        if not uuids:
+            return
         # Repainting can resize the list, which would load the visible widgets
         # without the tags that were just read
         self._defer_visible_widgets = True
