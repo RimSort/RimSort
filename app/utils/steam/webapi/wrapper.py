@@ -23,6 +23,7 @@ from app.utils.constants import RIMWORLD_DLC_METADATA
 from app.utils.generic import chunks
 from app.utils.json_utils import atomic_json_dump
 from app.utils.steam.availability import check_steam_available
+from app.utils.steam.snap import get_snap_steam_home
 from app.utils.steam.steamworks.wrapper import (
     SteamworksAppDependenciesQuery,
     _pool_init_worker,
@@ -255,6 +256,7 @@ class DynamicQuery(QObject):
     :param life: The lifespan of the Query in terms of the seconds added to the time of
     database generation. This adds an 'expiry' to the data being cached.
     :param get_appid_deps: This toggle determines whether or not to query DLC dependency data
+    :param use_snap_steam: Whether the Steam snap may be used to query DLC dependency data
     """
 
     dq_messaging_signal = Signal(str)
@@ -267,6 +269,7 @@ class DynamicQuery(QObject):
         life: int = 0,
         callback: Callable[[str], None] | None = None,
         output_database_path: str = "",
+        use_snap_steam: bool = True,
     ) -> None:
         QObject.__init__(self)
 
@@ -277,6 +280,7 @@ class DynamicQuery(QObject):
         self.expiry = self.__expires(life)
         self.get_appid_deps = get_appid_deps
         self.output_database_path = output_database_path
+        self.use_snap_steam = use_snap_steam
         self.next_cursor = "*"
         self.pagenum = 1
         self.pages = 1
@@ -786,12 +790,13 @@ class DynamicQuery(QObject):
         libs_path = str(AppInfo().libs_folder)
         project_root = str(AppInfo().application_folder)
         init_lock = Lock()
+        steam_home = get_snap_steam_home() if self.use_snap_steam else None
         COOLDOWN_INTERVAL = 6000  # pfids — give Steam client a 30s breather
         pfids_processed = 0
         with Pool(
             processes=num_processes,
             initializer=_pool_init_worker,
-            initargs=(project_root, libs_path, init_lock),
+            initargs=(project_root, libs_path, init_lock, steam_home),
         ) as pool:
             for i, result in enumerate(
                 pool.imap_unordered(SteamworksAppDependenciesQuery.run, queries)

@@ -45,6 +45,9 @@ class AdvancedTabController(BaseTabController):
             self.settings.debug_logging_enabled
         )
         self.dialog.watchdog_checkbox.setChecked(self.settings.watchdog_toggle)
+        self.dialog.disable_snap_steam_checkbox.setChecked(
+            self.settings.disable_snap_steam
+        )
         self.dialog.backup_saves_on_launch_checkbox.setChecked(
             self.settings.backup_saves_on_launch
         )
@@ -95,6 +98,9 @@ class AdvancedTabController(BaseTabController):
             self.dialog.debug_logging_checkbox.isChecked()
         )
         self.settings.watchdog_toggle = self.dialog.watchdog_checkbox.isChecked()
+        self.settings.disable_snap_steam = (
+            self.dialog.disable_snap_steam_checkbox.isChecked()
+        )
         self.settings.backup_saves_on_launch = (
             self.dialog.backup_saves_on_launch_checkbox.isChecked()
         )

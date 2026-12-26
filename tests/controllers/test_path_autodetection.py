@@ -359,7 +359,7 @@ class TestGetDarwinPaths:
         assert "294100" in str(result[2])
 
 
-class TestSnapWarning:
+class TestSnapDetection:
     """Tests for Snap detection via PathAutodetectService.detected_steam_root."""
 
     def test_snap_steam_root_detected(self, tmp_path: Path) -> None:
@@ -371,6 +371,15 @@ class TestSnapWarning:
 
         assert service.detected_steam_root is not None
         assert "snap" in service.detected_steam_root.parts
+
+    def test_snap_steam_ignored_when_disabled(self, tmp_path: Path) -> None:
+        _setup_steam_root(tmp_path, "snap/steam/common/.local/share/Steam")
+        service = PathAutodetectService(use_snap_steam=False)
+
+        with patch("pathlib.Path.home", return_value=tmp_path):
+            service.get_linux_paths()
+
+        assert service.detected_steam_root is None
 
     def test_native_steam_root_not_flagged(self, tmp_path: Path) -> None:
         _setup_steam_root(tmp_path, ".steam/steam")

@@ -1,3 +1,5 @@
+import sys
+
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIntValidator, QShowEvent
 from PySide6.QtWidgets import (
@@ -1683,6 +1685,19 @@ This basically preserves your mod coloring, user notes etc. for this many second
             )
         )
         group_layout.addWidget(self.include_mod_notes_in_mod_name_filter_checkbox)
+
+        self.disable_snap_steam_checkbox = QCheckBox(
+            self.tr("Disable Steam snap support")
+        )
+        self.disable_snap_steam_checkbox.setToolTip(
+            self.tr(
+                "Ignore the snap version of Steam when detecting paths, connecting to Steam and launching the game. "
+                "Enable this if RimSort uses the Steam snap when it should not."
+            )
+        )
+        group_layout.addWidget(self.disable_snap_steam_checkbox)
+        if not sys.platform.startswith("linux"):
+            self.disable_snap_steam_checkbox.hide()
 
         backup_layout = QHBoxLayout()
         self.enable_backup_before_update_checkbox = QCheckBox(

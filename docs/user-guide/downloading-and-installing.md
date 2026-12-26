@@ -278,15 +278,17 @@ If you installed Steam via Flatpak, all paths are sandboxed under `~/.var/app/co
 | Workshop mods | `~/.var/app/com.valvesoftware.Steam/.local/share/Steam/steamapps/workshop/content/294100/` |
 
 {: .warning }
-> **Snap Steam is not recommended and not supported.** The Steam Snap package has known issues with game compatibility and is not officially supported by Valve. Use the native `.deb` package or the Flatpak version instead.
+> **The Steam snap is not recommended.** RimSort's Steam integration works with it, but the package has known issues with game compatibility and is not officially supported by Valve. Use the native `.deb` package or the Flatpak version instead.
 
-RimSort can still autodetect Snap Steam. Its paths are all under `~/snap/steam/common/`:
+RimSort can still autodetect the Steam snap. Its paths are all under `~/snap/steam/common/`:
 
 | Path | Location |
 |------|----------|
 | Game install | `~/snap/steam/common/.local/share/Steam/steamapps/common/RimWorld/` |
 | Config folder | `~/snap/steam/common/.config/unity3d/Ludeon Studios/RimWorld by Ludeon Studios/Config/` |
 | Workshop mods | `~/snap/steam/common/.local/share/Steam/steamapps/workshop/content/294100/` |
+
+If RimSort uses the Steam snap when it should not, for example because of a leftover snap folder, turn on **Settings → Advanced → Disable Steam snap support**.
 
 #### Proton (Windows version of RimWorld via Steam Play)
 
