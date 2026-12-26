@@ -4,12 +4,79 @@ Keep in sync with its exports; ``tests/native/test_stubs.py`` runs stubtest
 against the built module.
 """
 
+from collections.abc import Callable, Sequence
+from datetime import timedelta
 from os import PathLike
+from typing import Literal, final
 
-__all__ = ["CircularDependencyError", "dir_size", "find_cycles", "topo_levels"]
+__all__ = [
+    "CircularDependencyError",
+    "SteamClient",
+    "SteamError",
+    "SteamInitError",
+    "dir_size",
+    "find_cycles",
+    "topo_levels",
+]
 
 class CircularDependencyError(ValueError):
     """The dependency graph has a cycle, so it cannot be sorted."""
+
+class SteamError(RuntimeError):
+    """A request to the Steam client failed."""
+
+class SteamInitError(SteamError):
+    """The Steamworks API could not be initialised."""
+
+@final
+class SteamClient:
+    """A connection to the running Steam client.
+
+    A process can have one at a time: the Steamworks API is global to it. Every
+    method releases the GIL, and raises :class:`SteamError` if the client was
+    shut down or is in use by another call.
+    """
+
+    def __new__(cls) -> SteamClient:
+        """Connect to Steam, as the app in ``steam_appid.txt`` in the working directory.
+
+        :raises SteamInitError: If Steam is not running or refuses.
+        """
+
+    def run_subscriptions(
+        self,
+        action: Literal["subscribe", "unsubscribe", "resubscribe"],
+        ids: Sequence[int],
+        on_event: Callable[[str, str, int, str | None], object],
+    ) -> list[tuple[str, int, str | None]]:
+        """Run ``action`` on the Workshop items ``ids`` and wait for the results.
+
+        Resubscribing unsubscribes from, subscribes to and downloads the items,
+        finishing each stage for all of them before the next. Waits up to 30
+        seconds for results after the last request.
+
+        ``on_event`` is called with ``"requested"`` or ``"finished"``, the
+        operation (``"subscribe"``, ``"unsubscribe"`` or ``"download"``), the
+        item, and the error message if it failed. If it raises, the work is
+        still completed before the exception is passed on.
+
+        :return: The operation, item and error message, if any, of every
+            operation. A finished download only means that Steam queued it.
+        :raises ValueError: If ``action`` is not valid.
+        """
+
+    def app_dependencies(
+        self, id: int, timeout: timedelta, poll_interval: timedelta
+    ) -> list[int]:
+        """Return the IDs of the apps, such as DLC, that a Workshop item requires.
+
+        Steam reports at most 32.
+
+        :raises SteamError: If the request fails or ``timeout`` passes.
+        """
+
+    def shutdown(self) -> None:
+        """Disconnect from Steam. Does nothing if already disconnected."""
 
 def dir_size(path: str | PathLike[str]) -> int:
     """Return the total size in bytes of all files under ``path``.

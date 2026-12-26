@@ -1,11 +1,15 @@
-# Rust half of RimSort. `rimsort-core` holds the logic as plain Rust;
-# `rimsort-native` exposes it to Python as the `rimsort_native` extension module,
+# Rust half of RimSort. `rimsort-core` holds the logic as plain Rust and
+# `rimsort-steam` talks to the Steam client; `rimsort-native` exposes them to Python as the `rimsort_native` extension module,
 # built by maturin through the uv workspace (crates/pyproject.toml).
 [workspace]
 resolver = "3"
 # Listed explicitly, not as crates/*: crates/ also holds the uv package, and
 # builds write into it (e.g. crates/dist/ for the wheel).
-members = ["crates/rimsort-core", "crates/rimsort-native"]
+members = [
+  "crates/rimsort-core",
+  "crates/rimsort-native",
+  "crates/rimsort-steam",
+]
 
 [workspace.package]
 version = "0.0.0"
@@ -18,6 +22,10 @@ publish = false
 proptest = { version = "1.12.0", default-features = false, features = ["std"] }
 pyo3 = { version = "0.30.1", features = ["abi3-py314"] }
 rimsort-core = { path = "crates/rimsort-core" }
+rimsort-steam = { path = "crates/rimsort-steam" }
+# Bumping this can change the Steamworks SDK version it is built against: keep
+# the libraries in crates/python/rimsort_native/ in step (see crates/README.md).
+steamworks = { version = "0.13.1", features = ["raw-bindings"] }
 tempfile = "3"
 
 [workspace.lints.rust]

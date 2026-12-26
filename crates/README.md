@@ -13,9 +13,11 @@ crates/
 ├── python/rimsort_native/  # the Python package
 │   ├── __init__.py
 │   ├── _native.pyi         # hand-written stub for the compiled module
-│   ├── <area>.py           # public re-exports, one per rimsort-core module
+│   ├── <area>.py           # public re-exports, one per area
+│   ├── libsteam_api.*, steam_api64.dll  # Valve's Steamworks library
 │   └── py.typed
 ├── rimsort-core/           # the logic, in plain Rust (no Python, no unsafe)
+├── rimsort-steam/          # Steam client access, through steamworks-rs
 └── rimsort-native/         # thin PyO3 bindings, built as rimsort_native._native
 ```
 
@@ -24,7 +26,8 @@ The Cargo workspace itself is the repository root (`Cargo.toml`, `Cargo.lock`,
 
 ## Exposing a Rust function to Python
 
-1. Write the function in a `rimsort-core` module, named after the `app/` area
+1. Write the function in a `rimsort-core` module (or in `rimsort-steam`, if it
+   talks to the Steam client), named after the `app/` area
    it replaces, with unit tests next to it. If it can fail, return a `Result`
    rather than logging: Rust code does not log.
 2. Add a `#[pyfunction]` to the `_native` module in
@@ -40,6 +43,27 @@ The Cargo workspace itself is the repository root (`Cargo.toml`, `Cargo.lock`,
    the Python implementation it replaces: there is no fallback.
 6. Run `uv sync` to rebuild the extension, then test the Python-facing
    behaviour through pytest under `tests/native/` or the caller's tests.
+
+## The Steam crate
+
+`rimsort-steam` is separate from `rimsort-core` because it links Valve's
+`libsteam_api`, which nothing in the core should need in order to build or be
+tested, and because it contains unsafe code.
+
+**The Steamworks library.** The extension loads the copy next to it in
+`python/rimsort_native/`. These files come from **Steamworks SDK 1.64**
+(`redistributable_bin/`), the version that `steamworks-sys` 0.13.0 is generated
+from. When bumping `steamworks`, check the SDK version in its README and replace
+all three files if it changed. If one is missing or too old, importing
+`rimsort_native` fails.
+
+**The unsafe code.** `steamworks` does not wrap `GetAppDependencies`, so
+`app_dependencies.rs` calls it through the raw bindings. Miri cannot run Valve's
+library, so that module is split: the `RawSteam` trait only forwards calls, and
+everything that touches the memory Steam returns is generic over it. The tests
+use a fake that allocates and frees like Steam does. `just rust-miri` runs them
+for Linux, Windows and macOS, whose Steam structs are laid out differently. Keep
+new logic out of the forwarding half, where Miri cannot see it.
 
 ## Why it is laid out this way
 

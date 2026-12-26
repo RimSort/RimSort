@@ -148,6 +148,19 @@ rust-clippy:
 rust-test:
     cargo test --workspace --locked
 
+# Miri needs a nightly compiler; everything else uses rust-toolchain.toml
+miri_toolchain := "nightly-2026-12-26"
+
+# Check the unsafe Rust code for undefined behaviour, with the memory layout of each platform (installs a nightly toolchain)
+rust-miri:
+    rustup toolchain install {{miri_toolchain}} --profile minimal --component miri,rust-src
+    just _rust-miri-target x86_64-unknown-linux-gnu
+    just _rust-miri-target x86_64-pc-windows-msvc
+    just _rust-miri-target aarch64-apple-darwin
+
+_rust-miri-target TARGET $MIRIFLAGS="-Zmiri-symbolic-alignment-check":
+    cargo +{{miri_toolchain}} miri test -p rimsort-steam --locked --target {{TARGET}}
+
 # ═══════════════════════════════════════════════════════════════════════════
 # Dependency Management
 # ═══════════════════════════════════════════════════════════════════════════
@@ -164,12 +177,6 @@ dev-setup: submodules-init
     set -euo pipefail
     if [ -z "${RIMSORT_NIX_SHELL:-}" ]; then
         uv sync --locked --dev --group build
-    fi
-    # The SteamworksPy loader only looks for the generic name on Linux. Copy only
-    # when it differs: overwriting a library a running app has loaded can crash it.
-    swpy="libs/SteamworksPy_$(uname -m).so"
-    if [ "$(uname -s)" = "Linux" ] && [ -f "$swpy" ] && ! cmp -s "$swpy" libs/SteamworksPy.so; then
-        cp "$swpy" libs/SteamworksPy.so
     fi
     just i18n-compile  # not a dependency — must run after uv sync so pyside6-lrelease is available
 
