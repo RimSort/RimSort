@@ -31,6 +31,7 @@ Reference:
 
 from __future__ import annotations
 
+import os
 import sys
 from collections.abc import Callable
 from multiprocessing import Process
@@ -219,17 +220,33 @@ class SteamworksInterface:
 WORKER_INTERFACE: list[SteamworksInterface | None] = [None]
 
 
-def _pool_init_worker(project_root: str, libs_path: str, init_lock: MpLock) -> None:
+def _use_steam_home(steam_home: Path | None) -> None:
+    """Make the Steamworks API look for the Steam client in another home directory.
+
+    This changes ``HOME``, so only call it in a Steamworks child process.
+
+    :param steam_home: Home directory the client runs with, or None for the default
+    """
+    if steam_home is not None:
+        logger.info(f"Using Steam from {steam_home}")
+        os.environ["HOME"] = str(steam_home)
+
+
+def _pool_init_worker(
+    project_root: str,
+    libs_path: str,
+    init_lock: MpLock,
+    steam_home: Path | None = None,
+) -> None:
     """Initialize worker process: set env, chdir, create shared SteamworksInterface.
 
     Acquires *init_lock* before calling SteamInit() so that only one worker
     process initializes at a time. This prevents the Steam client from being
     overwhelmed by N concurrent pipe registrations (``pipes.cpp`` stall).
     """
-    import os
-
     os.environ["SWPY_PATH"] = libs_path
     os.chdir(project_root)
+    _use_steam_home(steam_home)
     with init_lock:
         si = SteamworksInterface(callbacks=True, callbacks_total=0, _libs=libs_path)
         if not si.steam_not_running:
@@ -350,12 +367,17 @@ class SteamworksAppDependenciesQuery:
 
 class SteamworksGameLaunch(Process):
     def __init__(
-        self, game_install_path: str, run_args: str = "", _libs: str | None = None
+        self,
+        game_install_path: str,
+        run_args: str = "",
+        _libs: str | None = None,
+        env: dict[str, str] | None = None,
     ) -> None:
         Process.__init__(self)
         self._libs = _libs
         self.game_install_path = game_install_path
         self.run_args = run_args
+        self.env = env
 
     def run(self) -> None:
         """
@@ -365,6 +387,7 @@ class SteamworksGameLaunch(Process):
         :param run_args: is a string representing the args to pass to the generated executable path
         """
         logger.info("Creating SteamworksInterface and launching game executable")
+        os.environ.update(self.env or {})
         # Try to initialize the SteamWorks API, but allow game to launch if Steam not found
         steamworks_interface = SteamworksInterface(callbacks=False, _libs=self._libs)
 
@@ -413,6 +436,7 @@ class SteamworksSubscriptionHandler(Process):
         action: str,
         pfid_or_pfids: int | list[int],
         _libs: str | None = None,
+        steam_home: Path | None = None,
     ):
         """
         Initialize subscription handler.
@@ -421,6 +445,7 @@ class SteamworksSubscriptionHandler(Process):
             action: Operation type ("subscribe", "unsubscribe", or "resubscribe")
             pfid_or_pfids: Single mod ID or list of mod IDs to process
             _libs: Optional custom path to Steamworks libraries
+            steam_home: Home directory the Steam client runs with, if not the default
 
         Raises:
             ValueError: If action is not one of the valid types
@@ -435,6 +460,7 @@ class SteamworksSubscriptionHandler(Process):
             )
 
         self._libs = _libs
+        self._steam_home = steam_home
         self.action = action
         # Normalize to list for consistent handling
         self.pfid_or_pfids = (
@@ -469,6 +495,7 @@ class SteamworksSubscriptionHandler(Process):
         callbacks_total = len(self.pfid_or_pfids) * callback_multiplier
         logger.warning(f"Queuing {len(self.pfid_or_pfids)} mod(s) for {self.action}")
 
+        _use_steam_home(self._steam_home)
         steamworks_interface = SteamworksInterface(
             callbacks=True, callbacks_total=callbacks_total, _libs=self._libs
         )

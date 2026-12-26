@@ -5498,6 +5498,14 @@ E.g., 'oels.vehiclemapframework', alternatives: 'oels.vehiclemapframework.dev'</
         <translation>このオプションには、MOD 名で検索するときに MOD ノートの検索が含まれます。</translation>
     </message>
     <message>
+        <source>Disable Steam snap support</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ignore the snap version of Steam when detecting paths, connecting to Steam and launching the game. Enable this if RimSort uses the Steam snap when it should not.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Create backup before RimSort update</source>
         <translation>RIMSORTアップデートの前にバックアップを作成します</translation>
     </message>
@@ -5741,18 +5749,6 @@ Please choose one of the following options to proceed.</source>
     <message>
         <source>If you are still facing issues even after Steam is installed and running, please report this issue to https://github.com/RimSort/RimSort/issues</source>
         <translation>Steam をインストールして実行した後でも問題が解決しない場合は、この問題を https://github.com/RimSort/RimSort/issues に報告してください。</translation>
-    </message>
-    <message>
-        <source>Snap Steam Detected</source>
-        <translation>スナップスチームを検出しました</translation>
-    </message>
-    <message>
-        <source>For full Steam support, please install native Steam from the official repository.</source>
-        <translation>Steam を完全にサポートするには、公式リポジトリからネイティブ Steam をインストールしてください。</translation>
-    </message>
-    <message>
-        <source>Snap Steam is sandboxed and incompatible with Steamworks API</source>
-        <translation>Snap Steam はサンドボックス化されており、Steamworks API と互換性がありません</translation>
     </message>
 </context>
 <context>

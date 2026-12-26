@@ -287,7 +287,9 @@ def apply_launch_prefix(executable_path: str, args: list[str]) -> tuple[str, lis
     return prefix[0], prefix[1:] + [executable_path, *args]
 
 
-def launch_game_process(game_install_path: Path, run_args: str = "") -> None:
+def launch_game_process(
+    game_install_path: Path, run_args: str = "", env: dict[str, str] | None = None
+) -> None:
     """
     This function starts the Rimworld game process in it's own Process,
     by launching the executable found in the configured game directory.
@@ -300,6 +302,7 @@ def launch_game_process(game_install_path: Path, run_args: str = "") -> None:
     :param game_install_path: is a path to the game folder
     :param run_args: a launch command string with optional Steam-style
                      %command% syntax (e.g., "PROTON_LOG=1 gamemoderun %command% -logfile /tmp/log")
+    :param env: extra environment variables for the game; run_args take precedence
     """
     if not game_install_path:
         logger.error("The path to the game folder is empty")
@@ -345,6 +348,7 @@ def launch_game_process(game_install_path: Path, run_args: str = "") -> None:
         env_vars = {}
         wrapper_commands = []
         game_args = []
+    env_vars = {**(env or {}), **env_vars}
 
     logger.info(
         f"Launching the game with subprocess.Popen(): `{executable_path}` "
@@ -862,24 +866,5 @@ def show_no_steam_warning() -> None:
         details=translate(
             "SteamworksInterface",
             "If you are still facing issues even after Steam is installed and running, please report this issue to https://github.com/RimSort/RimSort/issues",
-        ),
-    )
-
-
-def show_snap_steam_warning() -> None:
-    """
-    Show snap steam warning in a thread-safe manner.
-    """
-    dialogue.show_warning(
-        title=translate("SteamworksInterface", "Snap Steam Detected"),
-        text=translate("SteamworksInterface", "Steam Integration Unavailable"),
-        information=translate(
-            "SteamworksInterface",
-            "For full Steam support, please install native Steam "
-            "from the official repository.",
-        ),
-        details=translate(
-            "SteamworksInterface",
-            "Snap Steam is sandboxed and incompatible with Steamworks API",
         ),
     )

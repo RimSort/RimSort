@@ -437,7 +437,9 @@ class SettingsController(QObject):
         """
         logger.info("USER ACTION: starting autodetect paths")
 
-        autodetect = PathAutodetectService()
+        autodetect = PathAutodetectService(
+            use_snap_steam=not self.settings_dialog.disable_snap_steam_checkbox.isChecked()
+        )
 
         os_paths: tuple[Path, Path, Path]
         if SystemInfo().operating_system == SystemInfo.OperatingSystem.MACOS:
@@ -446,20 +448,6 @@ class SettingsController(QObject):
         elif SystemInfo().operating_system == SystemInfo.OperatingSystem.LINUX:
             os_paths = autodetect.get_linux_paths()
             logger.info(f"Running on Linux with the following paths: {os_paths}")
-            if (
-                autodetect.detected_steam_root is not None
-                and "snap" in autodetect.detected_steam_root.parts
-            ):
-                show_warning(
-                    title="Unsupported Steam installation",
-                    text="Snap-based Steam installation detected.",
-                    information=(
-                        "Steam installed via Snap is not officially supported and may cause issues. "
-                        "We recommend installing Steam via your distribution's native package manager "
-                        "or Flatpak instead.<br><br>"
-                        "Autodetection will continue, but some paths may not work correctly."
-                    ),
-                )
         elif sys.platform == "win32":
             os_paths = autodetect.get_windows_paths()
             logger.info(f"Running on Windows with the following paths: {os_paths}")

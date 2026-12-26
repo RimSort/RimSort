@@ -55,7 +55,12 @@ class PathAutodetectService:
     _MAX_METADATA_ENTRIES = 100
     _MAX_METADATA_FILE_BYTES = 5 * 1024 * 1024
 
-    def __init__(self) -> None:
+    def __init__(self, use_snap_steam: bool = True) -> None:
+        """Create the service.
+
+        :param use_snap_steam: Whether to look for the Steam snap on Linux.
+        """
+        self._use_snap_steam = use_snap_steam
         self._detected_steam_root: Path | None = None
 
     @property
@@ -137,7 +142,7 @@ class PathAutodetectService:
     def get_linux_paths(self) -> tuple[Path, Path, Path]:
         """Get paths for Linux.
 
-        Checks Debian, native, Flatpak, and Snap Steam installations in priority
+        Checks Debian, native, Flatpak, and snap Steam installations in priority
         order. Uses VDF parsing to locate RimWorld in non-default library folders.
         Detects Proton prefix or Snap home for config folder. When no Steam
         installation is found, non-Steam sources (e.g. GOG) are probed before the
@@ -160,8 +165,9 @@ class PathAutodetectService:
             / ".local"
             / "share"
             / "Steam",
-            snap_steam_root,
         ]
+        if self._use_snap_steam:
+            candidates.append(snap_steam_root)
 
         steam_root = self._find_steam_root(candidates)
         self._detected_steam_root = steam_root
@@ -210,7 +216,7 @@ class PathAutodetectService:
         if steam_root == snap_steam_root:
             snap_config = snap_home / unity_config
             if snap_config.exists():
-                logger.info(f"Snap Steam config detected: {snap_config}")
+                logger.info(f"Steam snap config detected: {snap_config}")
                 native_config = snap_config
         if steam_root:
             proton_config = (

@@ -5498,6 +5498,14 @@ E.g., 'oels.vehiclemapframework', alternatives: 'oels.vehiclemapframework.dev'</
         <translation>이 옵션은 모드 이름으로 검색할 때 모드 메모 검색을 포함합니다.</translation>
     </message>
     <message>
+        <source>Disable Steam snap support</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ignore the snap version of Steam when detecting paths, connecting to Steam and launching the game. Enable this if RimSort uses the Steam snap when it should not.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Create backup before RimSort update</source>
         <translation>RimSort 업데이트 전에 백업을 생성합니다</translation>
     </message>
@@ -5741,18 +5749,6 @@ Please choose one of the following options to proceed.</source>
     <message>
         <source>If you are still facing issues even after Steam is installed and running, please report this issue to https://github.com/RimSort/RimSort/issues</source>
         <translation>Steam을 설치하고 실행한 후에도 여전히 문제가 발생하는 경우 이 문제를 https://github.com/RimSort/RimSort/issues에 보고해 주세요.</translation>
-    </message>
-    <message>
-        <source>Snap Steam Detected</source>
-        <translation>순간 증기 감지됨</translation>
-    </message>
-    <message>
-        <source>For full Steam support, please install native Steam from the official repository.</source>
-        <translation>전체 Steam 지원을 받으려면 공식 저장소에서 기본 Steam을 설치하세요.</translation>
-    </message>
-    <message>
-        <source>Snap Steam is sandboxed and incompatible with Steamworks API</source>
-        <translation>Snap Steam은 샌드박스 처리되어 Steamworks API와 호환되지 않습니다.</translation>
     </message>
 </context>
 <context>
