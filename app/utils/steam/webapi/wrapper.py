@@ -5,7 +5,6 @@ import traceback
 from collections.abc import Callable
 from logging import WARNING, getLogger
 from math import ceil
-from multiprocessing import Lock, Pool, cpu_count
 from time import sleep, time
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlparse
@@ -23,10 +22,7 @@ from app.utils.constants import RIMWORLD_DLC_METADATA
 from app.utils.generic import chunks
 from app.utils.json_utils import atomic_json_dump
 from app.utils.steam.availability import check_steam_available
-from app.utils.steam.steamworks.wrapper import (
-    SteamworksAppDependenciesQuery,
-    _pool_init_worker,
-)
+from app.utils.steam.steamworks.wrapper import query_app_dependencies
 from app.views.dialogue import show_warning
 
 STEAM_THERE_WAS_A_PROBLEM_FLAG = "There was a problem accessing the item. "
@@ -701,8 +697,8 @@ class DynamicQuery(QObject):
         Given a list of PublishedFileIds and a query, return the query after looking up
         and appending DLC dependency data from the Steamworks API.
 
-        Uses multiprocessing.Pool with cpu_count() workers. SteamInit() calls
-        are serialized via a shared Lock to prevent pipe-registration storms.
+        The query runs in a process of its own. If it stops early, the results so far
+        are kept.
 
         https://partner.steamgames.com/doc/api/ISteamUGC#GetAppDependencies
 
@@ -729,7 +725,7 @@ class DynamicQuery(QObject):
 
         self._emit_message(
             f"\nSteamworks API: ISteamUGC/GetAppDependencies initializing for "
-            f"{total_to_query} mods ({cpu_count()} workers)"
+            f"{total_to_query} mods"
             + (f", {skipped} already resolved" if skipped else "")
         )
 
@@ -748,66 +744,34 @@ class DynamicQuery(QObject):
             )
             return
 
-        # Run the Steamworks query using multiprocessing Pool.
-        # Each worker has its own connection to Steam (separate IPC pipe),
-        # but connecting in _pool_init_worker is serialized via init_lock
-        # so the Steam client is not overwhelmed by concurrent pipe registration.
-        # Leave 2 cores free for the system/Steam client; add a 30s cooldown
-        # every 6000 pfids to prevent the Steam client IPC pipe from
-        # overflowing (pipes.cpp:BWrite failed) under sustained load.
-        num_processes = max(1, cpu_count() - 2)
-        interval = 0.2
-        est_seconds = int(total_to_query * interval / num_processes)
-        if est_seconds < 60:
-            est_str = f"{est_seconds}s"
-        else:
-            est_str = f"{est_seconds // 60}m {est_seconds % 60}s"
-        self._emit_message(f"Estimated time: ~{est_str}.\nPlease wait...")
-
-        # Split pfids into fixed-size chunks so results trickle back via imap_unordered
-        CHUNK_SIZE = 100
-        pfid_chunks = list(chunks(pfids_needing_deps, limit=CHUNK_SIZE))
-
-        queries = [
-            SteamworksAppDependenciesQuery(
-                pfid_or_pfids=[int(pfid) for pfid in chunk],
-                interval=interval,
-            )
-            for chunk in pfid_chunks
-        ]
-
+        # Report progress in steps, as there are tens of thousands of mods
+        PROGRESS_STEP = 100
+        steps = ceil(total_to_query / PROGRESS_STEP)
+        self._emit_message(f"Progress: 0/{steps}")
         pfids_appid_deps: dict[int, list[int]] = {}
-        total_chunks = len(queries)
-        self._emit_message(f"Progress: 0/{total_chunks}")
-        project_root = str(AppInfo().application_folder)
-        init_lock = Lock()
-        COOLDOWN_INTERVAL = 6000  # pfids — give Steam client a 30s breather
-        pfids_processed = 0
-        with Pool(
-            processes=num_processes,
-            initializer=_pool_init_worker,
-            initargs=(project_root, init_lock),
-        ) as pool:
-            for i, result in enumerate(
-                pool.imap_unordered(SteamworksAppDependenciesQuery.run, queries)
-            ):
-                if result is not None:
-                    pfids_appid_deps.update(result)
-                pfids_processed += CHUNK_SIZE
-                if pfids_processed % COOLDOWN_INTERVAL == 0:
-                    remaining = total_to_query - pfids_processed
-                    remaining_est = int(remaining * interval / num_processes) + 30
-                    if remaining_est < 60:
-                        est_str = f"{remaining_est}s"
-                    else:
-                        est_str = f"{remaining_est // 60}m {remaining_est % 60}s"
-                    self._emit_message(
-                        f"Cooldown: 30s pause after ~{pfids_processed} pfids "
-                        f"to let Steam client recover. "
-                        f"~{remaining} pfids remaining (est. {est_str})"
-                    )
-                    sleep(30)
-                self._emit_message(f"Progress: {i + 1}/{total_chunks}")
+        received = 0
+        failed = 0
+        for queried_pfid, app_ids, error in query_app_dependencies(
+            [int(pfid) for pfid in pfids_needing_deps],
+            str(AppInfo().application_folder),
+        ):
+            received += 1
+            if error is not None:
+                failed += 1
+                logger.warning(f"GetAppDependencies failed for {queried_pfid}: {error}")
+            elif app_ids:
+                pfids_appid_deps[queried_pfid] = app_ids
+            if received % PROGRESS_STEP == 0 or received == total_to_query:
+                self._emit_message(
+                    f"Progress: {ceil(received / PROGRESS_STEP)}/{steps}"
+                )
+        if failed:
+            self._emit_message(f"\n{failed} mods could not be queried.")
+        if received < total_to_query:
+            self._emit_message(
+                f"\nThe Steamworks query stopped early: "
+                f"{received} of {total_to_query} mods were queried."
+            )
 
         self._merge_app_deps(query, pfids_appid_deps)
         self._emit_message(f"\nTotal: {len(pfids_appid_deps.keys())}")

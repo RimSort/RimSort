@@ -12,6 +12,8 @@ use std::ffi::{c_int, c_void};
 use std::fmt;
 use std::marker::PhantomData;
 use std::mem::{MaybeUninit, size_of};
+use std::num::NonZeroUsize;
+use std::ops::ControlFlow;
 use std::ptr::{NonNull, addr_of};
 use std::time::Duration;
 
@@ -24,6 +26,21 @@ const COMPLETED_SIZE: usize = size_of::<sys::SteamAPICallCompleted_t>();
 const RESULT_ID: c_int = sys::GetAppDependenciesResult_t_k_iCallback as c_int;
 const RESULT_SIZE: usize = size_of::<sys::GetAppDependenciesResult_t>();
 const RESULT_OK: i32 = sys::EResult::k_EResultOK as i32;
+
+/// Fewest requests in a row to time out before Steam counts as unresponsive.
+const MIN_TIMEOUTS: usize = 3;
+
+/// How to pace a query for many items.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct QueryOptions {
+    /// How many requests may await an answer at once.
+    pub max_in_flight: NonZeroUsize,
+    /// How long to wait for the answer to each request.
+    pub timeout: Duration,
+    /// Time between checks for answers. As new requests are only sent after a
+    /// check, this also limits how fast they are sent.
+    pub poll_interval: Duration,
+}
 
 /// Why an item's app dependencies could not be read.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -41,6 +58,8 @@ pub enum QueryError {
     Steam(i32),
     /// Steam did not answer in time.
     TimedOut,
+    /// Steam stopped answering, so the remaining items have no result.
+    Unresponsive,
 }
 
 impl fmt::Display for QueryError {
@@ -52,6 +71,7 @@ impl fmt::Display for QueryError {
             Self::UnexpectedResult => write!(f, "Steam returned an unexpected result"),
             Self::Steam(code) => write!(f, "Steam returned error code {code}"),
             Self::TimedOut => write!(f, "Steam did not answer in time"),
+            Self::Unresponsive => write!(f, "Steam stopped answering"),
         }
     }
 }
@@ -208,44 +228,92 @@ impl<S: RawSteam> Drop for Callback<'_, S> {
     }
 }
 
-/// Ask the Steam client which apps a Workshop item requires.
+/// Ask the Steam client which apps each Workshop item requires. See [`query`].
 pub(crate) fn query_steam(
     client: &Client,
     clock: &impl Clock,
-    id: u64,
-    timeout: Duration,
-    poll_interval: Duration,
-) -> Result<Vec<u32>, QueryError> {
+    ids: &[u64],
+    options: &QueryOptions,
+    on_result: impl FnMut(u64, Result<Vec<u32>, QueryError>) -> ControlFlow<()>,
+) -> Result<(), QueryError> {
     let mut steam = LiveSteam::new(client).ok_or(QueryError::NotSent)?;
-    query(&mut steam, clock, id, timeout, poll_interval)
+    query(&mut steam, clock, ids, options, on_result)
 }
 
+/// A request that Steam has not answered.
+struct Request {
+    call: sys::SteamAPICall_t,
+    id: u64,
+    deadline: Duration,
+}
+
+/// Query every item in `ids`, passing each result to `on_result` as it arrives,
+/// in any order, until that returns `Break`.
+///
+/// Fails if Steam stops answering, leaving items without a result.
 fn query<S: RawSteam>(
     steam: &mut S,
     clock: &impl Clock,
-    id: u64,
-    timeout: Duration,
-    poll_interval: Duration,
-) -> Result<Vec<u32>, QueryError> {
-    let call = steam.request_app_dependencies(id);
-    if call == sys::k_uAPICallInvalid {
-        return Err(QueryError::NotSent);
-    }
-    let end = clock.now() + timeout;
+    ids: &[u64],
+    options: &QueryOptions,
+    mut on_result: impl FnMut(u64, Result<Vec<u32>, QueryError>) -> ControlFlow<()>,
+) -> Result<(), QueryError> {
+    let limit = options.max_in_flight.get();
+    let mut waiting = ids.iter().copied();
+    // Oldest first, and so also in order of their deadlines.
+    let mut in_flight: Vec<Request> = Vec::new();
+    let mut timeouts = 0;
     loop {
-        steam.run_frame();
-        while let Some(callback) = Callback::next(steam) {
-            if let Some(completed) = callback.completed_call()
-                && completed.m_hAsyncCall == call
-            {
-                return read_result(callback.steam, &completed);
+        while in_flight.len() < limit
+            && let Some(id) = waiting.next()
+        {
+            let call = steam.request_app_dependencies(id);
+            if call != sys::k_uAPICallInvalid {
+                in_flight.push(Request {
+                    call,
+                    id,
+                    deadline: clock.now() + options.timeout,
+                });
+            } else if on_result(id, Err(QueryError::NotSent)).is_break() {
+                return Ok(());
             }
         }
-        let now = clock.now();
-        if now >= end {
-            return Err(QueryError::TimedOut);
+        if in_flight.is_empty() {
+            return Ok(());
         }
-        clock.sleep(poll_interval.min(end - now));
+
+        steam.run_frame();
+        while let Some(callback) = Callback::next(steam) {
+            // Skips answers to requests that already timed out.
+            if let Some(completed) = callback.completed_call()
+                && let Some(index) = in_flight
+                    .iter()
+                    .position(|request| request.call == completed.m_hAsyncCall)
+            {
+                let request = in_flight.remove(index);
+                timeouts = 0;
+                let result = read_result(callback.steam, &completed);
+                if on_result(request.id, result).is_break() {
+                    return Ok(());
+                }
+            }
+        }
+
+        let now = clock.now();
+        let expired = in_flight.partition_point(|request| request.deadline <= now);
+        for request in in_flight.drain(..expired) {
+            timeouts += 1;
+            if on_result(request.id, Err(QueryError::TimedOut)).is_break() {
+                return Ok(());
+            }
+        }
+        if timeouts >= limit.max(MIN_TIMEOUTS) && waiting.len() > 0 {
+            return Err(QueryError::Unresponsive);
+        }
+        // Refill the window at once if requests expired, or wait for answers.
+        if let Some(oldest) = in_flight.first() {
+            clock.sleep(options.poll_interval.min(oldest.deadline - now));
+        }
     }
 }
 
@@ -292,7 +360,7 @@ fn read_result<S: RawSteam>(
 #[cfg(test)]
 mod tests {
     use std::cell::{Cell, RefCell};
-    use std::collections::VecDeque;
+    use std::collections::{BTreeMap, VecDeque};
 
     use proptest::prelude::*;
 
@@ -302,6 +370,14 @@ mod tests {
     const CALL: sys::SteamAPICall_t = 42;
     const TIMEOUT: Duration = Duration::from_secs(10);
     const POLL_INTERVAL: Duration = Duration::from_millis(200);
+
+    fn options(max_in_flight: usize) -> QueryOptions {
+        QueryOptions {
+            max_in_flight: NonZeroUsize::new(max_in_flight).unwrap(),
+            timeout: TIMEOUT,
+            poll_interval: POLL_INTERVAL,
+        }
+    }
 
     /// A callback as Steam would queue it: an ID and its data.
     type Queued = (c_int, Vec<u8>);
@@ -333,7 +409,9 @@ mod tests {
     /// `free_last_callback` really frees. Under Miri, touching one after that
     /// or outside its bounds is an error, and so is leaking one.
     struct FakeSteam {
-        call: sys::SteamAPICall_t,
+        /// Handle of the next request; later ones count up from it.
+        call: Cell<sys::SteamAPICall_t>,
+        requested: RefCell<Vec<u64>>,
         /// Callbacks that each `run_frame` adds to the queue.
         frames: RefCell<VecDeque<Vec<Queued>>>,
         queue: RefCell<VecDeque<Queued>>,
@@ -341,28 +419,55 @@ mod tests {
         taken: Cell<usize>,
         freed: Cell<usize>,
         answer: Answer,
-        fetched: Cell<bool>,
+        fetched: RefCell<Vec<sys::SteamAPICall_t>>,
     }
 
     impl FakeSteam {
         fn new(frames: Vec<Vec<Queued>>, answer: Answer) -> Self {
             Self {
-                call: CALL,
+                call: Cell::new(CALL),
+                requested: RefCell::default(),
                 frames: RefCell::new(frames.into()),
                 queue: RefCell::default(),
                 current: Cell::new(None),
                 taken: Cell::new(0),
                 freed: Cell::new(0),
                 answer,
-                fetched: Cell::new(false),
+                fetched: RefCell::default(),
             }
         }
 
+        /// Query one item.
         fn query(&mut self) -> Result<Vec<u32>, QueryError> {
-            let result = query(self, &ManualClock::default(), 1, TIMEOUT, POLL_INTERVAL);
+            let (mut results, end) = self.query_all(&[1], 1);
+            assert_eq!(end, Ok(()));
+            assert_eq!(results.len(), 1);
+            results.remove(0).1
+        }
+
+        /// Query `ids`, returning the results in the order they arrived.
+        #[allow(clippy::type_complexity)]
+        fn query_all(
+            &mut self,
+            ids: &[u64],
+            max_in_flight: usize,
+        ) -> (
+            Vec<(u64, Result<Vec<u32>, QueryError>)>,
+            Result<(), QueryError>,
+        ) {
+            let mut results = Vec::new();
+            let clock = ManualClock::default();
+            let end = query(self, &clock, ids, &options(max_in_flight), |id, result| {
+                results.push((id, result));
+                ControlFlow::Continue(())
+            });
+            self.assert_all_freed();
+            (results, end)
+        }
+
+        fn assert_all_freed(&self) {
             assert_eq!(self.taken, self.freed, "every callback must be freed");
             assert!(self.current.get().is_none());
-            result
         }
     }
 
@@ -370,8 +475,13 @@ mod tests {
     // initialised bytes until it is freed, and `call_result` writes only
     // within `result`.
     unsafe impl RawSteam for FakeSteam {
-        fn request_app_dependencies(&self, _id: u64) -> sys::SteamAPICall_t {
-            self.call
+        fn request_app_dependencies(&self, id: u64) -> sys::SteamAPICall_t {
+            self.requested.borrow_mut().push(id);
+            let call = self.call.get();
+            if call != sys::k_uAPICallInvalid {
+                self.call.set(call + 1);
+            }
+            call
         }
 
         fn run_frame(&self) {
@@ -408,8 +518,13 @@ mod tests {
             result: &mut MaybeUninit<sys::GetAppDependenciesResult_t>,
             failed: &mut bool,
         ) -> bool {
-            assert_eq!(call, CALL, "only our own call may be fetched");
-            self.fetched.set(true);
+            assert!(
+                (CALL..self.call.get()).contains(&call),
+                "only our own calls may be fetched"
+            );
+            let mut fetched = self.fetched.borrow_mut();
+            assert!(!fetched.contains(&call), "a call may be fetched once");
+            fetched.push(call);
             *failed = self.answer.failed;
             if !self.answer.written {
                 return false;
@@ -517,25 +632,105 @@ mod tests {
     fn gives_up_at_the_timeout() {
         let mut steam = FakeSteam::new(vec![], Answer::apps(&[1]));
         let clock = ManualClock::default();
-        let result = query(&mut steam, &clock, 1, TIMEOUT, POLL_INTERVAL);
-        assert_eq!(result, Err(QueryError::TimedOut));
+        let mut results = Vec::new();
+        let end = query(&mut steam, &clock, &[1], &options(1), |id, result| {
+            results.push((id, result));
+            ControlFlow::Continue(())
+        });
+        assert_eq!(end, Ok(()));
+        assert_eq!(results, [(1, Err(QueryError::TimedOut))]);
         assert_eq!(clock.now(), TIMEOUT);
-        assert!(!steam.fetched.get());
+        assert!(steam.fetched.borrow().is_empty());
     }
 
     #[test]
     fn a_rejected_request_is_not_waited_for() {
         let mut steam = FakeSteam::new(vec![], Answer::apps(&[1]));
-        steam.call = sys::k_uAPICallInvalid;
+        steam.call.set(sys::k_uAPICallInvalid);
         assert_eq!(steam.query(), Err(QueryError::NotSent));
         assert_eq!(steam.taken.get(), 0);
+    }
+
+    /// The answer to the `n`th request, counting from 0.
+    fn answer_to(n: u64) -> Queued {
+        completed(CALL + n, RESULT_ID, RESULT_SIZE)
+    }
+
+    #[test]
+    fn answers_are_matched_to_their_items_in_any_order() {
+        let frames = vec![vec![answer_to(2), answer_to(0)], vec![answer_to(1)]];
+        let mut steam = FakeSteam::new(frames, Answer::apps(&[5]));
+        let (results, end) = steam.query_all(&[10, 11, 12], 3);
+        assert_eq!(end, Ok(()));
+        let apps = || Ok(vec![5]);
+        assert_eq!(results, [(12, apps()), (10, apps()), (11, apps())]);
+    }
+
+    #[test]
+    fn repeated_answers_are_ignored() {
+        let frames = vec![
+            vec![answer_to(0), answer_to(0)],
+            vec![answer_to(0), answer_to(1)],
+        ];
+        let mut steam = FakeSteam::new(frames, Answer::apps(&[5]));
+        let (results, _) = steam.query_all(&[10, 11], 2);
+        assert_eq!(results.len(), 2);
+        assert_eq!(*steam.fetched.borrow(), [CALL, CALL + 1]);
+    }
+
+    #[test]
+    fn requests_never_exceed_the_limit() {
+        // Nothing is answered, so only the first window is ever sent.
+        for limit in [3, 8] {
+            let mut steam = FakeSteam::new(vec![], Answer::apps(&[]));
+            let ids: Vec<u64> = (0..100).collect();
+            let (results, _) = steam.query_all(&ids, limit);
+            assert_eq!(steam.requested.borrow().len(), limit);
+            assert_eq!(results.len(), limit);
+        }
+    }
+
+    #[test]
+    fn a_missing_answer_does_not_hold_up_the_rest() {
+        let frames = vec![vec![answer_to(1)], vec![answer_to(2)], vec![answer_to(3)]];
+        let mut steam = FakeSteam::new(frames, Answer::apps(&[5]));
+        let (results, end) = steam.query_all(&[10, 11, 12, 13], 2);
+        assert_eq!(end, Ok(()));
+        let order: Vec<u64> = results.iter().map(|(id, _)| *id).collect();
+        assert_eq!(order, [11, 12, 13, 10]);
+        assert_eq!(results[3].1, Err(QueryError::TimedOut));
+    }
+
+    #[test]
+    fn stops_once_steam_no_longer_answers() {
+        let ids: Vec<u64> = (0..1000).collect();
+        let mut steam = FakeSteam::new(vec![vec![answer_to(0)]], Answer::apps(&[5]));
+        let (results, end) = steam.query_all(&ids, 4);
+        assert_eq!(end, Err(QueryError::Unresponsive));
+        // One answer and four timeouts, during which the window was refilled.
+        assert_eq!(results.len(), 5);
+        assert_eq!(steam.requested.borrow().len(), 8);
+    }
+
+    #[test]
+    fn the_receiver_can_stop_the_query() {
+        let frames = vec![vec![answer_to(0), answer_to(1)]];
+        let mut steam = FakeSteam::new(frames, Answer::apps(&[5]));
+        let mut count = 0;
+        let clock = ManualClock::default();
+        let end = query(&mut steam, &clock, &[1, 2, 3], &options(2), |_, _| {
+            count += 1;
+            ControlFlow::Break(())
+        });
+        assert_eq!((count, end), (1, Ok(())));
+        steam.assert_all_freed();
     }
 
     /// Any callback, biased towards ones that look like finished calls.
     fn any_callback() -> impl Strategy<Value = Queued> {
         let ids = prop_oneof![Just(COMPLETED_ID), any::<c_int>()];
         let raw = (ids, prop::collection::vec(any::<u8>(), 0..32));
-        let call = (CALL - 1..=CALL + 1, any::<bool>(), 0..RESULT_SIZE * 2).prop_map(
+        let call = (CALL - 1..CALL + 8, any::<bool>(), 0..RESULT_SIZE * 2).prop_map(
             |(call, right, size)| {
                 if right {
                     completed(call, RESULT_ID, RESULT_SIZE)
@@ -556,23 +751,37 @@ mod tests {
         })]
 
         /// Whatever Steam queues, every callback taken is freed once (checked
-        /// by `FakeSteam::query`) and a result needs an answer to our call.
+        /// by `FakeSteam::query_all`), no call is fetched twice, and each item
+        /// has at most one result, or exactly one unless Steam went silent.
         #[test]
         fn any_callbacks_are_handled(
             frames in prop::collection::vec(prop::collection::vec(any_callback(), 0..6), 0..6),
             code in prop_oneof![Just(RESULT_OK), any::<i32>()],
             count in any::<u32>(),
+            items in 1..8u64,
+            limit in 1..5usize,
         ) {
             let answer = Answer { code, count, ..Answer::apps(&[3; 32]) };
             let mut steam = FakeSteam::new(frames, answer);
-            match steam.query() {
-                Ok(apps) => {
-                    prop_assert!(steam.fetched.get());
-                    prop_assert_eq!(apps.len(), count.min(32) as usize);
+            let ids: Vec<u64> = (0..items).collect();
+            let (results, end) = steam.query_all(&ids, limit);
+            let fetched = steam.fetched.borrow().len();
+            let mut answered = 0;
+            let mut by_id = BTreeMap::new();
+            for (id, result) in results {
+                match &result {
+                    Ok(apps) => prop_assert_eq!(apps.len(), count.min(32) as usize),
+                    Err(QueryError::Steam(error)) => prop_assert_eq!(*error, code),
+                    Err(QueryError::TimedOut) => {}
+                    Err(error) => prop_assert_eq!(*error, QueryError::UnexpectedResult),
                 }
-                Err(QueryError::Steam(error)) => prop_assert_eq!(error, code),
-                Err(QueryError::TimedOut) => prop_assert!(!steam.fetched.get()),
-                Err(error) => prop_assert_eq!(error, QueryError::UnexpectedResult),
+                answered += usize::from(result != Err(QueryError::TimedOut));
+                prop_assert!(by_id.insert(id, result).is_none());
+            }
+            prop_assert_eq!(answered, fetched);
+            match end {
+                Ok(()) => prop_assert_eq!(by_id.len(), ids.len()),
+                Err(error) => prop_assert_eq!(error, QueryError::Unresponsive),
             }
         }
     }

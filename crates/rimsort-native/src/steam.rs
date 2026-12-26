@@ -1,5 +1,7 @@
 //! Bindings for `rimsort_steam` and `rimsort_core::subscriptions`.
 
+use std::num::NonZeroUsize;
+use std::ops::ControlFlow;
 use std::sync::{Mutex, TryLockError};
 use std::time::Duration;
 
@@ -8,6 +10,7 @@ use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
 use rimsort_core::clock::SystemClock;
 use rimsort_core::subscriptions::{self, Action, Event, Operation, Outcome};
+use rimsort_steam::QueryOptions;
 
 create_exception!(
     rimsort_native._native,
@@ -114,18 +117,36 @@ impl PySteamClient {
         })
     }
 
-    /// Return the IDs of the apps that a Workshop item requires.
+    /// Look up the IDs of the apps that Workshop items require.
     fn app_dependencies(
         &self,
         py: Python<'_>,
-        id: u64,
+        ids: Vec<u64>,
+        max_in_flight: NonZeroUsize,
         timeout: Duration,
         poll_interval: Duration,
-    ) -> PyResult<Vec<u32>> {
+        on_result: Py<PyAny>,
+    ) -> PyResult<()> {
+        let options = QueryOptions {
+            max_in_flight,
+            timeout,
+            poll_interval,
+        };
         self.with(py, |client| {
-            connected(client)?
-                .app_dependencies(id, timeout, poll_interval)
-                .map_err(|e| SteamError::new_err(e.to_string()))
+            let mut callback = Ok(());
+            let end = connected(client)?.app_dependencies(&ids, &options, |id, result| {
+                let (apps, error) = match result {
+                    Ok(apps) => (apps, None),
+                    Err(error) => (Vec::new(), Some(error.to_string())),
+                };
+                callback = Python::attach(|py| on_result.call1(py, (id, apps, error)).map(drop));
+                match callback {
+                    Ok(()) => ControlFlow::Continue(()),
+                    Err(_) => ControlFlow::Break(()),
+                }
+            });
+            callback?;
+            end.map_err(|e| SteamError::new_err(e.to_string()))
         })
     }
 

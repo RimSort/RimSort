@@ -1,15 +1,15 @@
 //! The connection to the Steam client.
 
 use std::fmt;
+use std::ops::ControlFlow;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
-use std::time::Duration;
 
 use rimsort_core::clock::SystemClock;
 use rimsort_core::subscriptions::{Failure, Operation, Outcome, Workshop};
 use steamworks::{Client, ItemState, PublishedFileId, SteamError};
 
-use crate::app_dependencies::{self, QueryError};
+use crate::app_dependencies::{self, QueryError, QueryOptions};
 
 /// Whether this process has a [`SteamClient`]. The Steamworks API is global to
 /// the process, so shutting one client down would break any other.
@@ -73,26 +73,22 @@ impl SteamClient {
         })
     }
 
-    /// Return the IDs of the apps (such as DLC) that a Workshop item requires.
+    /// Look up the IDs of the apps (such as DLC) that Workshop items require.
     ///
-    /// Checks for the answer every `poll_interval` until `timeout`.
+    /// Passes the result for each of `ids` to `on_result` as it arrives, in any
+    /// order, until that returns `Break`. Fails if Steam stops answering,
+    /// leaving items without a result.
     pub fn app_dependencies(
         &self,
-        id: u64,
-        timeout: Duration,
-        poll_interval: Duration,
-    ) -> Result<Vec<u32>, QueryError> {
+        ids: &[u64],
+        options: &QueryOptions,
+        on_result: impl FnMut(u64, Result<Vec<u32>, QueryError>) -> ControlFlow<()>,
+    ) -> Result<(), QueryError> {
         // The query reads Steam's results itself, and would discard these.
         if self.unanswered.load(Ordering::Acquire) > 0 {
             return Err(QueryError::Busy);
         }
-        app_dependencies::query_steam(
-            &self.client,
-            &SystemClock::new(),
-            id,
-            timeout,
-            poll_interval,
-        )
+        app_dependencies::query_steam(&self.client, &SystemClock::new(), ids, options, on_result)
     }
 
     /// A handler that records the result of `operation` on `id`.

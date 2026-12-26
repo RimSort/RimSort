@@ -1,9 +1,10 @@
 """Tests for the Steamworks API processes, run in-process against a fake client."""
 
+import os
+import sys
 from collections.abc import Callable, Generator
-from datetime import timedelta
+from multiprocessing.connection import Connection
 from pathlib import Path
-from threading import Lock
 from unittest.mock import Mock
 
 import pytest
@@ -26,7 +27,6 @@ def client(monkeypatch: pytest.MonkeyPatch) -> Mock:
     client = Mock(spec=SteamClient)
     client.run_subscriptions.return_value = []
     monkeypatch.setattr(wrapper, "SteamClient", Mock(return_value=client))
-    monkeypatch.setattr(wrapper, "_worker_client", None)
     return client
 
 
@@ -36,7 +36,6 @@ def no_steam(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(
         wrapper, "SteamClient", Mock(side_effect=SteamInitError("not running"))
     )
-    monkeypatch.setattr(wrapper, "_worker_client", None)
 
 
 @pytest.fixture
@@ -123,32 +122,66 @@ class TestGameLaunch:
 
 
 class TestAppDependenciesQuery:
-    def test_keeps_only_mods_with_dependencies(
-        self, client: Mock, logs: list[str]
-    ) -> None:
-        client.app_dependencies.side_effect = [[1149640], [], SteamError("timeout")]
-        assert SteamworksAppDependenciesQuery([1, 2, 3], 0.2).run() == {1: [1149640]}
-        client.app_dependencies.assert_called_with(
-            3, timedelta(seconds=20), timedelta(seconds=0.2)
-        )
-        assert len(logs) == 1
-        assert "failed for 3: timeout" in logs[0]
-
-    def test_queries_share_a_connection(self, client: Mock) -> None:
-        client.app_dependencies.return_value = []
-        SteamworksAppDependenciesQuery(1).run()
-        SteamworksAppDependenciesQuery(2).run()
-        assert isinstance(wrapper.SteamClient, Mock)
-        wrapper.SteamClient.assert_called_once_with()
-
-    @pytest.mark.usefixtures("no_steam")
-    def test_returns_none_without_steam(self) -> None:
-        assert SteamworksAppDependenciesQuery(1).run() is None
-
-    def test_worker_connects_from_the_project_root(
+    def test_sends_each_result(
         self, client: Mock, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         monkeypatch.chdir(Path.cwd())  # restored afterwards
-        wrapper._pool_init_worker(str(tmp_path), Lock())  # type: ignore[arg-type]
+        sent = [(1, [1149640], None), (2, [], "timeout")]
+
+        def query(ids: list[int], *options: object) -> None:
+            on_result = options[-1]
+            assert callable(on_result)
+            for result in sent:
+                on_result(*result)
+
+        client.app_dependencies.side_effect = query
+        results = Mock()
+        SteamworksAppDependenciesQuery([1, 2], results, str(tmp_path), 4).run()
+        assert [call.args[0] for call in results.send.call_args_list] == sent
+        assert client.app_dependencies.call_args.args[:2] == ([1, 2], 4)
         assert Path.cwd() == tmp_path
-        assert wrapper._worker_client is client
+        client.shutdown.assert_called_once_with()
+
+    @pytest.mark.parametrize("error", [BrokenPipeError(), SteamError("stopped")])
+    def test_disconnects_when_stopped_early(
+        self, client: Mock, error: Exception
+    ) -> None:
+        client.app_dependencies.side_effect = error
+        SteamworksAppDependenciesQuery([1], Mock(), ".").run()
+        client.shutdown.assert_called_once_with()
+
+    @pytest.mark.skipif(sys.platform == "win32", reason="duplicates a file descriptor")
+    def test_yields_results_until_the_process_ends(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Results sent before the process stops are kept, however it stops."""
+
+        class FakeProcess:
+            def __init__(self, pfids: list[int], results: Connection, *_: object):
+                self.pfids = pfids
+                # The process gets its own handle, which closes when it ends
+                self.results = Connection(os.dup(results.fileno()))
+                self.joined = False
+                processes.append(self)
+
+            def start(self) -> None:
+                for pfid in self.pfids[:2]:
+                    self.results.send((pfid, [], None))
+                self.results.close()
+
+            def join(self) -> None:
+                self.joined = True
+
+        processes: list[FakeProcess] = []
+        monkeypatch.setattr(wrapper, "SteamworksAppDependenciesQuery", FakeProcess)
+        results = list(wrapper.query_app_dependencies([1, 2, 3], "."))
+        assert results == [(1, [], None), (2, [], None)]
+        assert processes[0].joined
+
+    @pytest.mark.skipif(sys.platform != "linux", reason="isolates Steam through HOME")
+    def test_real_process_ends_without_steam(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # Steam is located through HOME, so this cannot reach a running client
+        monkeypatch.setenv("HOME", str(tmp_path))
+        assert list(wrapper.query_app_dependencies([1], str(tmp_path))) == []

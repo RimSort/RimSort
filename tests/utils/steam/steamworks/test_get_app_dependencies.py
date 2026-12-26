@@ -6,14 +6,13 @@ without running the full DB Builder pipeline.
 
 Usage:
     python tests/utils/steam/steamworks/test_get_app_dependencies.py <pfid1> [pfid2] ...
-    python tests/utils/steam/steamworks/test_get_app_dependencies.py --db <path> [--limit N] [--workers N]
+    python tests/utils/steam/steamworks/test_get_app_dependencies.py --db <path> [--limit N] [--in-flight N]
 """
 
 import json
-import os
 import sys
 import time
-from multiprocessing import Lock, Pool
+from collections import Counter
 from pathlib import Path
 
 # Ensure project root is on sys.path for imports
@@ -23,15 +22,11 @@ _project_root = _script_dir.parents[3]
 if str(_project_root) not in sys.path:
     sys.path.insert(0, str(_project_root))
 
-from app.utils.generic import chunks
 from app.utils.steam.availability import check_steam_available
 from app.utils.steam.steamworks.wrapper import (
-    SteamworksAppDependenciesQuery,
-    _pool_init_worker,
+    APP_DEPENDENCIES_IN_FLIGHT,
+    query_app_dependencies,
 )
-
-# Seconds between checks for each result
-POLL_INTERVAL = 0.1
 
 
 def _parse_pfids(raw: list[str]) -> list[int]:
@@ -72,9 +67,9 @@ def main() -> None:
     args = sys.argv[1:]
     db_path: str | None = None
     limit = 0
-    workers = 1
+    in_flight = APP_DEPENDENCIES_IN_FLIGHT
 
-    # Parse --db, --limit, and --workers flags, collect remaining as positional pfids
+    # Parse --db, --limit, and --in-flight flags, collect remaining as positional pfids
     remaining: list[str] = []
     i = 0
     while i < len(args):
@@ -84,8 +79,8 @@ def main() -> None:
         elif args[i] == "--limit" and i + 1 < len(args):
             limit = int(args[i + 1])
             i += 2
-        elif args[i] == "--workers" and i + 1 < len(args):
-            workers = int(args[i + 1])
+        elif args[i] == "--in-flight" and i + 1 < len(args):
+            in_flight = int(args[i + 1])
             i += 2
         else:
             remaining.append(args[i])
@@ -111,16 +106,13 @@ def main() -> None:
     if not pfids:
         print("Usage: python test_get_app_dependencies.py <pfid1> [pfid2] ...")
         print(
-            "       python test_get_app_dependencies.py --db <path> [--limit N] [--workers N]"
+            "       python test_get_app_dependencies.py --db <path> [--limit N] [--in-flight N]"
         )
         print("Example: python test_get_app_dependencies.py 2892354813 2966480207")
         print(
             "         python test_get_app_dependencies.py --db steamDB.json --limit 100"
         )
         sys.exit(1)
-
-    print(f"PublishedFileIDs to query: {pfids}")
-    print()
 
     # Check Steam availability
     print("Checking Steam availability...")
@@ -136,48 +128,18 @@ def main() -> None:
 
     start = time.monotonic()
 
-    if workers > 1:
-        # --- Parallel Pool path (mirrors webapi/wrapper.py) ---
-        print(f"Using {workers} worker(s) with multiprocessing Pool")
-        CHUNK_SIZE = max(
-            1, total // (workers * 2)
-        )  # 2 chunks per worker for load balancing
-        pfid_chunks = list(chunks(pfids, limit=CHUNK_SIZE))
-        queries = [
-            SteamworksAppDependenciesQuery(
-                pfid_or_pfids=[int(pfid) for pfid in chunk],
-                interval=POLL_INTERVAL,
-            )
-            for chunk in pfid_chunks
-        ]
-        print(f"Split into {len(queries)} chunks (size={CHUNK_SIZE})")
-
-        pfids_appid_deps: dict[int, list[int]] = {}
-        init_lock = Lock()
-        with Pool(
-            processes=workers,
-            initializer=_pool_init_worker,
-            initargs=(str(_project_root), init_lock),
-        ) as pool:
-            for i, chunk_result in enumerate(
-                pool.imap_unordered(SteamworksAppDependenciesQuery.run, queries)
-            ):
-                if chunk_result is not None:
-                    pfids_appid_deps.update(chunk_result)
-                print(
-                    f"  Chunk {i + 1}/{len(queries)} completed ({len(chunk_result or [])} results)"
-                )
-
-        results = pfids_appid_deps
-    else:
-        # --- Sequential single-process path ---
-        print(f"Querying {total} pfid(s)...")
-        os.chdir(_project_root)  # for steam_appid.txt
-        result = SteamworksAppDependenciesQuery(pfids, interval=POLL_INTERVAL).run()
-        if result is None:
-            print("[FAIL] Steamworks initialization failed. Aborting.")
-            sys.exit(1)
-        results = result
+    print(f"Querying with up to {in_flight} request(s) in flight...")
+    results: dict[int, list[int]] = {}
+    errors: dict[int, str] = {}
+    received = 0
+    for pfid, app_ids, error in query_app_dependencies(
+        pfids, str(_project_root), in_flight
+    ):
+        received += 1
+        if error is not None:
+            errors[pfid] = error
+        elif app_ids:
+            results[pfid] = app_ids
 
     elapsed = time.monotonic() - start
 
@@ -186,9 +148,12 @@ def main() -> None:
     deps_found = len(results.keys())
     print(f"Total time: {elapsed:.1f}s")
     print(f"Throughput: {total / elapsed:.2f} pfids/sec")
+    print(f"Received: {received}/{total}, of which {len(errors)} failed")
+    for message, count in Counter(errors.values()).items():
+        print(f"  {count} x {message}")
     print(f"Non-empty deps stored: {deps_found}/{total}")
     print(
-        f"Estimated full DB (55k) with {workers} worker(s): "
+        f"Estimated full DB (55k) with {in_flight} in flight: "
         f"{(55000 * elapsed / total) / 60:.1f} min"
     )
     if total > 20:
