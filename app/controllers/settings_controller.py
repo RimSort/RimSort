@@ -88,9 +88,12 @@ class SettingsController(QObject):
 
         self._http_download_service = HttpDownloadService()
 
+        self._sorting_tab_controller = SortingTabController(
+            self.settings, self.settings_dialog
+        )
         # Initialize per-tab controllers (registry pattern)
         self._tab_controllers: dict[str, BaseTabController] = {
-            "sorting": SortingTabController(self.settings, self.settings_dialog),
+            "sorting": self._sorting_tab_controller,
             "databases": DatabasesTabController(
                 self.settings,
                 self.settings_dialog,
@@ -329,6 +332,7 @@ class SettingsController(QObject):
             disable_blinking != self.settings.disable_save_button_blinking
             and self._settings_inputs_at_open
             == self.settings_dialog.other_settings_values()
+            and not self._sorting_tab_controller.has_pending_clear()
         ):
             # Apply the reminder without reloading the mod list or revalidating paths.
             self._save_dialog_settings(disable_blinking, blinking_only=True)
@@ -387,6 +391,7 @@ class SettingsController(QObject):
 
         # If all validations pass, save settings and close dialog
         self._warn_unresolved_game_content(game_folder_text)
+        self._sorting_tab_controller.apply_pending_clear()
         self._save_dialog_settings(disable_blinking)
         self.theme_controller.set_font(
             self.settings.font_family,
