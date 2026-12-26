@@ -48,7 +48,7 @@ RimSort — менеджер и сортировщик модов для [RimWor
 ## Дополнительно
 
 - Git-интеграция для модов и баз данных
-- Интеграция со [SteamworksPy](https://github.com/philippj/SteamworksPy)
+- Интеграция со [steamworks-rs](https://github.com/Noxime/steamworks-rs)
 - Публикация логов на [0x0.st](http://0x0.st/)
 - Списки модов через [Rentry.co](https://rentry.co/)
 - [todds](https://github.com/todds-encoder/todds) — оптимизация текстур DDS

@@ -742,18 +742,15 @@ class DynamicQuery(QObject):
                 logger.warning(f"Failed to save database before Steamworks: {e}")
 
         # Check Steam availability
-        if not check_steam_available(
-            str(AppInfo().libs_folder),
-            status_callback=self._emit_message,
-        ):
+        if not check_steam_available(status_callback=self._emit_message):
             self._emit_message(
                 "\nSteam is not available. Skipping AppID dependency retrieval."
             )
             return
 
         # Run the Steamworks query using multiprocessing Pool.
-        # Each worker has its own SteamworksInterface (separate IPC pipe),
-        # but SteamInit() in _pool_init_worker is serialized via init_lock
+        # Each worker has its own connection to Steam (separate IPC pipe),
+        # but connecting in _pool_init_worker is serialized via init_lock
         # so the Steam client is not overwhelmed by concurrent pipe registration.
         # Leave 2 cores free for the system/Steam client; add a 30s cooldown
         # every 6000 pfids to prevent the Steam client IPC pipe from
@@ -775,7 +772,6 @@ class DynamicQuery(QObject):
             SteamworksAppDependenciesQuery(
                 pfid_or_pfids=[int(pfid) for pfid in chunk],
                 interval=interval,
-                _libs=str(AppInfo().libs_folder),
             )
             for chunk in pfid_chunks
         ]
@@ -783,7 +779,6 @@ class DynamicQuery(QObject):
         pfids_appid_deps: dict[int, list[int]] = {}
         total_chunks = len(queries)
         self._emit_message(f"Progress: 0/{total_chunks}")
-        libs_path = str(AppInfo().libs_folder)
         project_root = str(AppInfo().application_folder)
         init_lock = Lock()
         COOLDOWN_INTERVAL = 6000  # pfids — give Steam client a 30s breather
@@ -791,7 +786,7 @@ class DynamicQuery(QObject):
         with Pool(
             processes=num_processes,
             initializer=_pool_init_worker,
-            initargs=(project_root, libs_path, init_lock),
+            initargs=(project_root, init_lock),
         ) as pool:
             for i, result in enumerate(
                 pool.imap_unordered(SteamworksAppDependenciesQuery.run, queries)

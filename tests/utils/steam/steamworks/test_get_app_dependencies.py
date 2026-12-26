@@ -10,11 +10,11 @@ Usage:
 """
 
 import json
+import os
 import sys
 import time
 from multiprocessing import Lock, Pool
 from pathlib import Path
-from typing import Any
 
 # Ensure project root is on sys.path for imports
 # Supports running as `python path/to/this_script.py` from any cwd
@@ -26,16 +26,12 @@ if str(_project_root) not in sys.path:
 from app.utils.generic import chunks
 from app.utils.steam.availability import check_steam_available
 from app.utils.steam.steamworks.wrapper import (
-    OPERATION_INTERVAL,
     SteamworksAppDependenciesQuery,
-    SteamworksInterface,
     _pool_init_worker,
 )
 
-# AppInfo resolves paths from __main__.__file__, which when running this
-# standalone script points to tests/… instead of the project root.
-# Compute the correct libs path relative to the known project root.
-LIBS_PATH = str(_project_root / "libs")
+# Seconds between checks for each result
+POLL_INTERVAL = 0.1
 
 
 def _parse_pfids(raw: list[str]) -> list[int]:
@@ -52,8 +48,8 @@ def _parse_pfids(raw: list[str]) -> list[int]:
 
 def print_result(pfid: int, deps: list[int]) -> None:
     """Print a single query result in a readable format."""
-    resolved = [str(a) for a in deps if a in RIMWORLD_DLC_METADATA]
-    unresolved = [str(a) for a in deps if a not in RIMWORLD_DLC_METADATA]
+    resolved = [str(a) for a in deps if str(a) in RIMWORLD_DLC_METADATA]
+    unresolved = [str(a) for a in deps if str(a) not in RIMWORLD_DLC_METADATA]
     print(f"  [{pfid}] AppID dependencies ({len(deps)} total):")
     if resolved:
         print(f"         RimWorld DLCs: {', '.join(resolved)}")
@@ -126,9 +122,9 @@ def main() -> None:
     print(f"PublishedFileIDs to query: {pfids}")
     print()
 
-    # 1. Check Steam availability
-    print(f"Checking Steam availability (libs: {LIBS_PATH})...")
-    if not check_steam_available(LIBS_PATH, status_callback=lambda m: print(f"  {m}")):
+    # Check Steam availability
+    print("Checking Steam availability...")
+    if not check_steam_available(status_callback=lambda m: print(f"  {m}")):
         print("[FAIL] Steam is not available. Aborting.")
         sys.exit(1)
     print("OK Steam available")
@@ -150,8 +146,7 @@ def main() -> None:
         queries = [
             SteamworksAppDependenciesQuery(
                 pfid_or_pfids=[int(pfid) for pfid in chunk],
-                interval=OPERATION_INTERVAL,
-                _libs=LIBS_PATH,
+                interval=POLL_INTERVAL,
             )
             for chunk in pfid_chunks
         ]
@@ -162,84 +157,31 @@ def main() -> None:
         with Pool(
             processes=workers,
             initializer=_pool_init_worker,
-            initargs=(str(_project_root), LIBS_PATH, init_lock),
+            initargs=(str(_project_root), init_lock),
         ) as pool:
-            for i, result in enumerate(
+            for i, chunk_result in enumerate(
                 pool.imap_unordered(SteamworksAppDependenciesQuery.run, queries)
             ):
-                if result is not None:
-                    pfids_appid_deps.update(result)
+                if chunk_result is not None:
+                    pfids_appid_deps.update(chunk_result)
                 print(
-                    f"  Chunk {i + 1}/{len(queries)} completed ({len(result or [])} results)"
+                    f"  Chunk {i + 1}/{len(queries)} completed ({len(chunk_result or [])} results)"
                 )
 
         results = pfids_appid_deps
-        # Pool workers already handle cleanup; nothing to join
-        completed = True
-
     else:
         # --- Sequential single-process path ---
-        print(f"Initializing Steamworks interface for {total} pfid(s)...")
-        si = SteamworksInterface(callbacks=True, callbacks_total=total, _libs=LIBS_PATH)
-        if si.steam_not_running:
+        print(f"Querying {total} pfid(s)...")
+        os.chdir(_project_root)  # for steam_appid.txt
+        result = SteamworksAppDependenciesQuery(pfids, interval=POLL_INTERVAL).run()
+        if result is None:
             print("[FAIL] Steamworks initialization failed. Aborting.")
             sys.exit(1)
-        print("OK Steamworks interface ready")
-        print()
-
-        # Register callback & track fired pfids
-        fired_pfids: set[int] = set()
-
-        def _tracking_callback(*args: Any, **kwargs: Any) -> None:
-            if args and hasattr(args[0], "publishedFileId"):
-                fired_pfids.add(int(args[0].publishedFileId))
-            si._cb_app_dependencies_result_callback(*args, **kwargs)
-
-        si.steamworks.Workshop.SetGetAppDependenciesResultCallback(_tracking_callback)
-
-        # 4. Query each pfid sequentially — wait for each callback before proceeding.
-        verbose = total <= 20
-        print(f"Querying {total} pfid(s) (waiting for each callback)...")
-        LOG_INTERVAL = max(1, total // 20) if not verbose else 1
-        for idx, pfid in enumerate(pfids, 1):
-            if verbose or idx % LOG_INTERVAL == 0 or idx == total:
-                print(
-                    f"  [{idx}/{total}] GetAppDependencies({pfid})", end="", flush=True
-                )
-            si.steamworks.Workshop.GetAppDependencies(pfid)
-            # Pump callbacks until this pfid's result arrives (up to 10s)
-            waited = 0
-            while waited < 100:  # 100 * 0.1s = 10s per query
-                si.steamworks.run_callbacks()
-                if pfid in fired_pfids or pfid in si.get_app_deps_query_result:
-                    break
-                time.sleep(0.1)
-                waited += 1
-            else:
-                if verbose:
-                    print(" [timeout]")
-            if verbose:
-                print()
-
-        # 5. Wait for all callbacks
-        print()
-        print("Waiting for Steamworks callbacks...")
-        completed = si._wait_for_callbacks(timeout=60)
-        if si.steamworks_thread.is_alive() and si.end_callbacks:
-            si.steamworks_thread.join(timeout=5)
-
-        results = si.get_app_deps_query_result
-
-        # Cleanup
-        print()
-        print("Cleaning up...")
-        if si.steamworks_thread.is_alive():
-            si.steamworks_thread.join(timeout=2)
-        si.steamworks.unload()
+        results = result
 
     elapsed = time.monotonic() - start
 
-    # 6. Print results
+    # Print results
     print()
     deps_found = len(results.keys())
     print(f"Total time: {elapsed:.1f}s")
@@ -251,11 +193,13 @@ def main() -> None:
     )
     if total > 20:
         all_dlc_deps = sum(
-            1 for d in results.values() if any(a in RIMWORLD_DLC_METADATA for a in d)
+            1
+            for d in results.values()
+            if any(str(a) in RIMWORLD_DLC_METADATA for a in d)
         )
         print(f"  Mods with known DLC deps: {all_dlc_deps}")
         print(
-            f"  Mods with unknown AppID deps: {sum(1 for d in results.values() if any(a not in RIMWORLD_DLC_METADATA for a in d))}"
+            f"  Mods with unknown AppID deps: {sum(1 for d in results.values() if any(str(a) not in RIMWORLD_DLC_METADATA for a in d))}"
         )
         print()
         if results:
@@ -268,10 +212,6 @@ def main() -> None:
         for pfid in pfids:
             deps = results.get(pfid, [])
             print_result(pfid, deps)
-
-    if not completed:
-        print()
-        print("[TIMEOUT] Some chunks timed out.")
 
     print("Done.")
 

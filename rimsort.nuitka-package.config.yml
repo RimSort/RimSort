@@ -21,48 +21,6 @@
           - "todds"
         executable: "yes"
       dest_path: "todds"
-    - from_filenames:
-        relative_path: "../libs"
-        prefixes:
-          - "steam*"
-          - "Steam*"
-        suffixes:
-          - "dll"
-      dest_path: "."
-      when: "win32"
-    - from_filenames:
-        relative_path: "../libs"
-        prefixes:
-          - "libsteam*"
-          - "Steam*"
-        suffixes:
-          - "so"
-      dest_path: "."
-      when: "linux"
-    - from_filenames:
-        relative_path: "../libs"
-        prefixes:
-          - "*arm64"
-        suffixes:
-          - "dylib"
-      dest_path: "."
-      when: "macos and arch_arm64"
-    - from_filenames:
-        relative_path: "../libs"
-        prefixes:
-          - "*x86_64"
-        suffixes:
-          - "dylib"
-      dest_path: "."
-      when: "macos and arch_amd64"
-    - from_filenames:
-        relative_path: "../libs"
-        prefixes:
-          - "libsteam*"
-        suffixes:
-          - "dylib"
-      dest_path: "."
-      when: "macos"
 
   options:
     checks:

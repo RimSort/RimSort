@@ -58,9 +58,6 @@ Python linters (ruff, mypy) are installed automatically by `uv sync` — no manu
 RimSort uses submodules that are hosted in other repositories that need to be cloned.
 
 - [steamfiles](https://github.com/RimSort/steamfiles): used to parse Steam client acf/appinfo/manifest information
-- [SteamworksPy](https://github.com/philippj/SteamworksPy): used for interactions with the local Steam client
-  - SteamworksPy is a python module built to interface directly with the [Steamworks API](https://partner.steamgames.com/doc/api)
-  - This allows certain interactions with the local Steam client to be initiated through the Steamworks API via Python (such as subscribing/unsubscribing to/from Steam mods via RimSort)
 
 To clone with submodules run:
 
@@ -101,10 +98,11 @@ uv sync --group build    # also install build dependencies (nuitka, etc.)
 
 ### Rust code
 
-The repository root is a [Cargo workspace](https://doc.rust-lang.org/cargo/reference/workspaces.html) with two crates under `crates/`:
+The repository root is a [Cargo workspace](https://doc.rust-lang.org/cargo/reference/workspaces.html) with three crates under `crates/`:
 
 - `rimsort-core` — the logic, in plain Rust with no Python dependency
-- `rimsort-native` — thin [PyO3](https://pyo3.rs/) bindings that expose `rimsort-core` to Python as the private `rimsort_native._native` module
+- `rimsort-steam` — communication with the local Steam client (such as subscribing to mods), using [steamworks-rs](https://github.com/Noxime/steamworks-rs)
+- `rimsort-native` — thin [PyO3](https://pyo3.rs/) bindings that expose the other two to Python as the private `rimsort_native._native` module
 
 `crates/` is also a uv workspace member, so `uv sync` (and `just dev-setup`) builds the extension with [maturin](https://www.maturin.rs/) like any other dependency. After changing Rust code, run `uv sync` again to rebuild it. The Python side of the package lives in `crates/python/rimsort_native/`: every function exported to Python must be declared in its `_native.pyi` stub so type checkers can see it (a test runs stubtest against the built module), and re-exported from the public submodule for its area, such as `rimsort_native.fs`. App code imports those submodules, never `_native`.
 
@@ -112,7 +110,12 @@ The repository root is a [Cargo workspace](https://doc.rust-lang.org/cargo/refer
 just rust-fmt       # check formatting (just rust-fmt-fix to apply it)
 just rust-clippy    # lint
 just rust-test      # unit tests
+just rust-miri      # check the unsafe code for undefined behaviour
 ```
+
+`just rust-miri` runs the `rimsort-steam` tests in [Miri](https://github.com/rust-lang/miri), which needs a nightly toolchain and installs it. Run it when you change that crate; CI always does.
+
+The extension needs Valve's Steamworks library at run time. The copies for each platform are in `crates/python/rimsort_native/`, so there is nothing to install.
 
 ## Automated build process
 
@@ -127,9 +130,7 @@ Ensure that build requirements are installed by running `uv sync --group build`.
 
 ### Setting up additional dependencies
 
- RimSort uses Python, and depends on several Python modules. You can install/view most of the above dependencies via `pyproject.tom`. These would have been set up in the prior environment setup step. However, the **SteamworksPy** dependency is a special case that has requires special handling.
-
-See their respective sections for information on how to set them up. Alternatively, use `distribute.py` to do so automatically. By default, the script will build RimSort, but it can be configured to enable or disable various steps including building. See `uv run python distribute.py --help` for more info.
+ RimSort uses Python, and depends on several Python modules. You can install/view most of the above dependencies via `pyproject.tom`. These would have been set up in the prior environment setup step. The exception is todds, described below. Alternatively, use `distribute.py` to set it up automatically. By default, the script will build RimSort, but it can be configured to enable or disable various steps including building. See `uv run python distribute.py --help` for more info.
 
 - Mac users should also keep in mind that Apple has its own Runtime Protection called [Gatekeeper](https://support.apple.com/guide/security/gatekeeper-and-runtime-protection-sec5599b66df/web)
   - This can cause issues when trying to run RimSort (or execute dependent libs)!
@@ -138,36 +139,6 @@ See their respective sections for information on how to set them up. Alternative
     - `xattr -d com.apple.quarantine /path/to/libsteam_api.dylib`
   - Replace `/path/to/` with the actual path where the file/folder is, example:
     - `xattr -d com.apple.quarantine /Users/John/Downloads/RimSort.app`
-
-### Using SteamworksPy binaries
-
-For RimSort to actually USE the SteamworksPy module, you need the compiled library for your platform, as well as the binaries from the steamworks SDK in the RimSort project root - in conjunction with the Python module included in the submodule at: `submodules/SteamworksPy/library`.
-
-  - Repo maintainers will provide pre-built binaries for the `SteamworksPy` library, as well as the redistributables from the steamworks-sdk in-repo as well as in each platform's respective release.
-  - On Linux, you will want to copy `SteamworksPy_*.so` (where \* is your CPU) to `SteamworksPy.so`
-  - On macOS, you will want to copy `SteamworksPy_*.dylib` (where \* is your CPU) to `SteamworksPy.dylib`
-
-### Building SteamworksPy from source
-
-{: .note}
-> At the time of writing, the SteamworksPy module can only be built using Python 11, differing from RimSort itself. You may need to use a different Python environment from the one you use to handle RimSort.
-
-- You can set up this module using the following commands:
-
-  - `cd SteamworksPy`
-  - `pip install -r requirements.txt`
-
-This is an _**OPTIONAL**_ step. You do not _**NEED**_ to do this - there are already pre-built binaries available for usage in-repo as well as in each platform's respective release. Please do not attempt to commit/PR an update for these binaries without maintainer consent - these will not be approved otherwise.
-
-Reference: [SteamworksPy](https://philippj.github.io/SteamworksPy/)
-
-- On Linux, you need `g++`. It worked right out of the box for me on Ubuntu.
-- On macOS, you need Xcode command line tools. Then, you can compile directly with the script (without a full Xcode install):
-- On Windows, you need to get Visual Studio & Build Tools for Visual Studio:
-  - [MSVC](https://visualstudio.microsoft.com/downloads/#build-tools-for-visual-studio-2022)
-    - When you run the downloaded executable, it updates and runs the Visual Studio Installer. To install only the tools you need for C++ development, select the "Desktop development with C++" workload. Alternatively, just install VS Community 2022 with the standard load set.
-
-Execute: `python -c "from distribute import build_steamworkspy; build_steamworkspy()"`
 
 ### Texture optimization (todds)
 
@@ -222,23 +193,21 @@ The `dev/` directory is in `.gitignore` and will not be committed.
 ### Packaging RimSort
 
 Packaging a distributable RimSort binary is fully automated by `distribute.py`, which
-initializes submodules, (optionally) builds the SteamworksPy library, fetches the latest
+initializes submodules, fetches the latest
 `todds` release, and compiles the application with Nuitka. From the project root run:
 
 ```shell
 uv run python distribute.py
 ```
 
-For additional options (skipping steps, supplying a custom Steamworks SDK source,
-enabling dev mode, etc.), see:
+For additional options (skipping steps, enabling dev mode, etc.), see:
 
 ```shell
 uv run python distribute.py --help
 ```
 
 If you need to drive Nuitka directly (for example, for local iteration), note that
-`freeze_application()` in `distribute.py` first adds the `SteamworksPy` submodule to
-`PYTHONPATH` and then compiles the `app/` package. Prefer the `distribute.py` script
+`freeze_application()` in `distribute.py` compiles the `app/` package. Prefer the `distribute.py` script
 for real builds rather than invoking Nuitka by hand.
 
 ### Native AppImage upgrade and recovery tests

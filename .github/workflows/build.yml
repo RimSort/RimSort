@@ -75,22 +75,12 @@ jobs:
           fetch-depth: 0
           submodules: recursive
 
-      - name: Add submodules to pythonpath
-        id: pythonpath
-        run: |
-          if [ "${{ matrix.platform }}" == "Windows" ]; then
-            echo "PYTHONPATH=$PYTHONPATH;${{ github.workspace }}\submodules\SteamworksPy" >> "$GITHUB_OUTPUT"
-          else
-            echo "PYTHONPATH=$PYTHONPATH:${{ github.workspace }}/submodules/SteamworksPy" >> "$GITHUB_OUTPUT"
-          fi
-        shell: bash
-
       - name: Get semantic version
         id: sem_version
         uses: PaulHatch/semantic-version@v6.0.7
         with:
           version_format: "${{ inputs.version_format }}"
-          change_path: "app crates libs submodules themes"
+          change_path: "app crates submodules themes"
 
       - name: Make (overwrite) version.xml
         id: version_xml
@@ -176,8 +166,6 @@ jobs:
             sqlalchemy.dialects.mysql,
             sqlalchemy.dialects.oracle,
             sqlalchemy.dialects.postgresql
-        env:
-          PYTHONPATH: ${{ steps.pythonpath.outputs.PYTHONPATH }}
 
       - name: Optimize macOS bundle
         if: runner.os == 'macOS'
