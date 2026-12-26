@@ -14,8 +14,6 @@
 
 mod app_dependencies;
 mod client;
-mod clock;
-pub mod subscriptions;
 
 pub use app_dependencies::QueryError;
 pub use client::{InitError, SteamClient};

@@ -116,7 +116,7 @@ just rust-miri      # check the unsafe code for undefined behaviour
 
 `just rust-miri` runs the `rimsort-steam` tests in [Miri](https://github.com/rust-lang/miri), which needs a nightly toolchain and installs it. Run it when you change that crate; CI always does.
 
-The extension needs Valve's Steamworks library at run time. The copies for each platform are in `crates/python/rimsort_native/`, so there is nothing to install.
+The extension needs Valve's Steamworks library at run time. The copies for each platform are in `crates/rimsort-steam/redistributable_bin/`, and the build puts the right one beside the extension, so there is nothing to install.
 
 ## Automated build process
 

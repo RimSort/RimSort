@@ -269,6 +269,7 @@ name = "rimsort-steam"
 version = "0.0.0"
 dependencies = [
  "proptest",
+ "rimsort-core",
  "steamworks",
 ]
 

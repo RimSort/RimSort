@@ -155,6 +155,7 @@ miri_toolchain := "nightly-2026-12-26"
 rust-miri:
     rustup toolchain install {{miri_toolchain}} --profile minimal --component miri,rust-src
     just _rust-miri-target x86_64-unknown-linux-gnu
+    just _rust-miri-target aarch64-unknown-linux-gnu
     just _rust-miri-target x86_64-pc-windows-msvc
     just _rust-miri-target aarch64-apple-darwin
 

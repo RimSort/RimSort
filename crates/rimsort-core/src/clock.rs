@@ -3,7 +3,7 @@
 use std::time::{Duration, Instant};
 
 /// A monotonic clock that can also wait.
-pub(crate) trait Clock {
+pub trait Clock {
     /// Time elapsed since some fixed point.
     fn now(&self) -> Duration;
     /// Block for `duration`.
@@ -11,10 +11,12 @@ pub(crate) trait Clock {
 }
 
 /// The real clock.
-pub(crate) struct SystemClock(Instant);
+pub struct SystemClock(Instant);
 
 impl SystemClock {
-    pub(crate) fn new() -> Self {
+    /// A clock that starts now.
+    #[allow(clippy::new_without_default)]
+    pub fn new() -> Self {
         Self(Instant::now())
     }
 }
@@ -29,13 +31,11 @@ impl Clock for SystemClock {
     }
 }
 
-/// A clock that only moves when something sleeps on it.
-#[cfg(test)]
+/// A clock that only moves when something sleeps on it, for tests.
 #[derive(Default)]
-pub(crate) struct FakeClock(std::cell::Cell<Duration>);
+pub struct ManualClock(std::cell::Cell<Duration>);
 
-#[cfg(test)]
-impl Clock for FakeClock {
+impl Clock for ManualClock {
     fn now(&self) -> Duration {
         self.0.get()
     }

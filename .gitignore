@@ -70,5 +70,6 @@ ltex.dictionary*
 # extension maturin builds into the editable rimsort_native package
 /crates/python/rimsort_native/*.pyd
 /crates/python/rimsort_native/*.so
-# ...but not the Steamworks library it links against
-!/crates/python/rimsort_native/libsteam_api.so
+# Steamworks library its build script copies from crates/rimsort-steam
+/crates/python/rimsort_native/*.dll
+/crates/python/rimsort_native/*.dylib

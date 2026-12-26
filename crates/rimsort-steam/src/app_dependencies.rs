@@ -17,7 +17,7 @@ use std::time::Duration;
 
 use steamworks::{Client, sys};
 
-use crate::clock::Clock;
+use rimsort_core::clock::Clock;
 
 const COMPLETED_ID: c_int = sys::SteamAPICallCompleted_t_k_iCallback as c_int;
 const COMPLETED_SIZE: usize = size_of::<sys::SteamAPICallCompleted_t>();
@@ -297,7 +297,7 @@ mod tests {
     use proptest::prelude::*;
 
     use super::*;
-    use crate::clock::FakeClock;
+    use rimsort_core::clock::ManualClock;
 
     const CALL: sys::SteamAPICall_t = 42;
     const TIMEOUT: Duration = Duration::from_secs(10);
@@ -359,7 +359,7 @@ mod tests {
         }
 
         fn query(&mut self) -> Result<Vec<u32>, QueryError> {
-            let result = query(self, &FakeClock::default(), 1, TIMEOUT, POLL_INTERVAL);
+            let result = query(self, &ManualClock::default(), 1, TIMEOUT, POLL_INTERVAL);
             assert_eq!(self.taken, self.freed, "every callback must be freed");
             assert!(self.current.get().is_none());
             result
@@ -516,7 +516,7 @@ mod tests {
     #[test]
     fn gives_up_at_the_timeout() {
         let mut steam = FakeSteam::new(vec![], Answer::apps(&[1]));
-        let clock = FakeClock::default();
+        let clock = ManualClock::default();
         let result = query(&mut steam, &clock, 1, TIMEOUT, POLL_INTERVAL);
         assert_eq!(result, Err(QueryError::TimedOut));
         assert_eq!(clock.now(), TIMEOUT);

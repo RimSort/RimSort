@@ -80,7 +80,7 @@ pub enum Event<'a> {
 }
 
 /// The Steam Workshop calls that [`run`] needs.
-pub(crate) trait Workshop {
+pub trait Workshop {
     /// Ask to subscribe to an item. The result arrives through `poll`.
     fn subscribe(&self, id: u64);
     /// Ask to unsubscribe from an item. The result arrives through `poll`.
@@ -99,7 +99,7 @@ pub(crate) trait Workshop {
 /// A resubscribe finishes each stage for all items before starting the next:
 /// mixing them lets Steam subscribe before it has unsubscribed, which leaves
 /// items subscribed but not downloaded.
-pub(crate) fn run(
+pub fn run(
     workshop: &impl Workshop,
     clock: &impl Clock,
     action: Action,
@@ -217,12 +217,12 @@ mod tests {
     use std::cell::RefCell;
 
     use super::*;
-    use crate::clock::FakeClock;
+    use crate::clock::ManualClock;
 
     /// Records calls and when they were made, and answers each request on the
     /// next poll unless told otherwise.
     struct FakeWorkshop<'a> {
-        clock: &'a FakeClock,
+        clock: &'a ManualClock,
         calls: RefCell<Vec<(Operation, u64, Duration)>>,
         answers: RefCell<Vec<Outcome>>,
         silent: Vec<u64>,
@@ -230,7 +230,7 @@ mod tests {
     }
 
     impl<'a> FakeWorkshop<'a> {
-        fn new(clock: &'a FakeClock) -> Self {
+        fn new(clock: &'a ManualClock) -> Self {
             Self {
                 clock,
                 calls: RefCell::default(),
@@ -282,7 +282,7 @@ mod tests {
 
     #[test]
     fn resubscribe_finishes_each_stage_before_the_next() {
-        let clock = FakeClock::default();
+        let clock = ManualClock::default();
         let workshop = FakeWorkshop::new(&clock);
         let outcomes = run(&workshop, &clock, Action::Resubscribe, &[1, 2], |_| {});
         assert_eq!(
@@ -306,7 +306,7 @@ mod tests {
 
     #[test]
     fn returns_as_soon_as_everything_is_answered() {
-        let clock = FakeClock::default();
+        let clock = ManualClock::default();
         let workshop = FakeWorkshop::new(&clock);
         run(&workshop, &clock, Action::Subscribe, &[1, 2, 3], |_| {});
         assert_eq!(clock.now(), REQUEST_INTERVAL * 2);
@@ -314,7 +314,7 @@ mod tests {
 
     #[test]
     fn unanswered_requests_time_out() {
-        let clock = FakeClock::default();
+        let clock = ManualClock::default();
         let mut workshop = FakeWorkshop::new(&clock);
         workshop.silent = vec![2];
         let outcomes = run(&workshop, &clock, Action::Unsubscribe, &[1, 2], |_| {});
@@ -328,7 +328,7 @@ mod tests {
 
     #[test]
     fn failures_are_reported_per_item() {
-        let clock = FakeClock::default();
+        let clock = ManualClock::default();
         let mut workshop = FakeWorkshop::new(&clock);
         workshop.failing = vec![2];
         let outcomes = run(&workshop, &clock, Action::Resubscribe, &[1, 2], |_| {});
@@ -349,7 +349,7 @@ mod tests {
 
     #[test]
     fn events_cover_every_request_and_outcome() {
-        let clock = FakeClock::default();
+        let clock = ManualClock::default();
         let workshop = FakeWorkshop::new(&clock);
         let mut requested = Vec::new();
         let mut finished = Vec::new();
@@ -369,7 +369,7 @@ mod tests {
 
     #[test]
     fn repeated_ids_are_handled_once() {
-        let clock = FakeClock::default();
+        let clock = ManualClock::default();
         let workshop = FakeWorkshop::new(&clock);
         run(&workshop, &clock, Action::Subscribe, &[1, 2, 1], |_| {});
         assert_eq!(workshop.order(), [(Subscribe, 1), (Subscribe, 2)]);
@@ -377,7 +377,7 @@ mod tests {
 
     #[test]
     fn results_of_earlier_runs_are_ignored() {
-        let clock = FakeClock::default();
+        let clock = ManualClock::default();
         let workshop = FakeWorkshop::new(&clock);
         workshop.answers.borrow_mut().push(Outcome {
             operation: Subscribe,
@@ -390,7 +390,7 @@ mod tests {
 
     #[test]
     fn nothing_to_do_returns_at_once() {
-        let clock = FakeClock::default();
+        let clock = ManualClock::default();
         let workshop = FakeWorkshop::new(&clock);
         for action in [Action::Subscribe, Action::Unsubscribe, Action::Resubscribe] {
             assert!(run(&workshop, &clock, action, &[], |_| {}).is_empty());

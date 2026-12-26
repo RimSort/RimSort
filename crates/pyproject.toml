@@ -22,6 +22,12 @@ python-source = "python"
 module-name = "rimsort_native._native"
 features = ["pyo3/extension-module"]
 locked = true
+# Copied there by rimsort-native's build script. Listed because maturin skips
+# files that git ignores.
+include = [
+  { path = "python/rimsort_native/libsteam_api.*", format = "wheel" },
+  { path = "python/rimsort_native/steam_api64.dll", format = "wheel" },
+]
 
 [tool.uv]
 # uv reuses a built extension until one of these changes: list every Rust build
@@ -33,4 +39,5 @@ cache-keys = [
   { file = "../Cargo.lock" },
   { file = "**/Cargo.toml" },
   { file = "**/*.rs" },
+  { file = "rimsort-steam/redistributable_bin/*/*" },
 ]
