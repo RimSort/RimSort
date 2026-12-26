@@ -297,7 +297,7 @@ If you are running the Windows version of RimWorld through Proton instead of the
 | Config folder | `~/.local/share/Steam/steamapps/compatdata/294100/pfx/drive_c/users/steamuser/AppData/LocalLow/Ludeon Studios/RimWorld by Ludeon Studios/Config/` |
 | Saves | `~/.local/share/Steam/steamapps/compatdata/294100/pfx/drive_c/users/steamuser/AppData/LocalLow/Ludeon Studios/RimWorld by Ludeon Studios/Saves/` |
 
-The game install and workshop mod paths remain the same as native Steam. If using Flatpak Steam with Proton, prefix the compatdata path with `~/.var/app/com.valvesoftware.Steam/` as above.
+The game install and workshop mod paths remain the same as native Steam. If using Flatpak Steam with Proton, prefix the compatdata path with `~/.var/app/com.valvesoftware.Steam/` as above. If RimWorld is in a Steam library on another drive, `compatdata` is under that library's `steamapps/` directory instead.
 
 {: .note }
 > When running via Proton, the RimWorld executable is `RimWorldWin64.exe` (or `RimWorldWin.exe`) rather than `RimWorldLinux`. RimSort detects both automatically, but keep this in mind if you are setting paths manually.
