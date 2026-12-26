@@ -1,6 +1,6 @@
 [package]
 name = "rimsort-native"
-description = "Python bindings (the rimsort_native module) for rimsort-core"
+description = "Python bindings (the rimsort_native module) for the other RimSort crates"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -14,6 +14,7 @@ crate-type = ["cdylib"]
 [dependencies]
 pyo3.workspace = true
 rimsort-core.workspace = true
+rimsort-steam.workspace = true
 
 [lints]
 workspace = true
