@@ -1,4 +1,5 @@
 import gc
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -103,7 +104,7 @@ def process_batch_repository(
             if repo is None:
                 return False, f"Invalid git repository for {operation_name}"
 
-            result = operation_func(repo, **kwargs)
+            result = operation_func(repo, config=config, **kwargs)
             if result.is_successful():
                 return True, None
             else:
@@ -140,7 +141,7 @@ def process_batch_repository(
                     try:
                         with git_utils.git_repository(repo_path, config) as repo:
                             if repo is not None:
-                                result = operation_func(repo, **kwargs)
+                                result = operation_func(repo, config=config, **kwargs)
                                 if result.is_successful():
                                     return True, None
                                 else:
@@ -176,9 +177,11 @@ class BaseBatchWorker(QRunnable):
     ):
         super().__init__()
         self.repos_paths = repos_paths
-        # Create config with reasonable timeouts for batch operations
-        self.config = config or GitOperationConfig.create_with_timeout(
-            fetch_timeout=30, connection_timeout=10
+        # Report failures through the finished signal. Only the GUI thread can show dialogs.
+        self.config = (
+            replace(config, notify_errors=False)
+            if config is not None
+            else GitOperationConfig.create_silent()
         )
         self.signals = BaseBatchSignals()
 
