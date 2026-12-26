@@ -30,8 +30,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           # No submodules needed: Nix evaluates the flake from its own copy
-          # of the tree, which excludes submodule contents anyway; the
-          # package fetches SteamworksPy via fetchFromGitHub.
+          # of the tree, which excludes submodule contents anyway.
           persist-credentials: false
 
       # Lockfile policy, not a build check: the nixpkgs input must be

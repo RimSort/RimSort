@@ -2587,10 +2587,8 @@ class MainContent(QObject):
     def _dispatch_steamworks_api_call(self, instruction: list[Any]) -> bool:
         """Dispatch a preflighted instruction without constructing GUI dialogs."""
         logger.info(f"Received Steamworks API instruction: {instruction}")
-        # use prebuilt libs path
-        libs_path = str(AppInfo().libs_folder)
         if not self.steamworks_in_use:
-            if not check_steam_available(_libs=libs_path):
+            if not check_steam_available():
                 logger.error("Steam is not available, skipping Steamworks API call")
                 return False
             subscription_actions = ["resubscribe", "subscribe", "unsubscribe"]
@@ -2604,7 +2602,6 @@ class MainContent(QObject):
                     steamworks_api_process = SteamworksGameLaunch(
                         game_install_path=instruction[1][0],
                         run_args=instruction[1][1],
-                        _libs=libs_path,
                     )
                     # Start the Steamworks API Process
                     steamworks_api_process.start()
@@ -2631,7 +2628,6 @@ class MainContent(QObject):
                     handler = SteamworksSubscriptionHandler(
                         action=instruction[0],
                         pfid_or_pfids=instruction[1],
-                        _libs=libs_path,
                     )
                     handler.start()
                     handler.join()

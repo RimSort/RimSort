@@ -14,7 +14,7 @@ useDefault = true
 # hundreds of MB of the same). These are all gitignored and never committed.
 #
 # The binary-extension rules also cover the *tracked* vendored Steamworks
-# binaries under libs/ and packaging artifacts: gitleaks bytescans them and
+# binaries in crates/python/rimsort_native/ and packaging artifacts: gitleaks bytescans them and
 # reports high-entropy false positives, which is exactly what super-linter's
 # run used to skip. Deliberate trade-off: a real secret hidden inside a
 # tracked .so/.dll is out of scope for this hook.

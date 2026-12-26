@@ -2,10 +2,10 @@
 
 ## Project Overview
 
-RimSort is a free and open-source multi-platform mod manager and sorter for RimWorld. It reads RimWorld `About.xml` metadata, sorts mod lists using graph/topological algorithms plus community/user rules databases, and integrates with the Steam Workshop (via SteamworksPy and SteamCMD), Git mods, and optional static metadata databases (`SteamDB`, `Community Rules`).
+RimSort is a free and open-source multi-platform mod manager and sorter for RimWorld. It reads RimWorld `About.xml` metadata, sorts mod lists using graph/topological algorithms plus community/user rules databases, and integrates with the Steam Workshop (via steamworks-rs and SteamCMD), Git mods, and optional static metadata databases (`SteamDB`, `Community Rules`).
 
 - **Stack:** Python `==3.14.*` (pinned in `pyproject.toml`), PySide6 6.11 / Qt6 GUI, Rust (pinned in `rust-toolchain.toml`) for performance-sensitive internals via PyO3/maturin, Nuitka 4.x packaging, [uv](https://docs.astral.sh/uv/) for deps, [just](https://just.systems/) task runner. Targets Windows, macOS, and Linux — no platform-locked code without a guard.
-- **Architecture:** pragmatic MVC under `app/` (`views` = PySide6 widgets, `controllers` = glue/logic, `models` = data classes, `services` = reusable operations, `utils` = helpers, `sort` = ordering algorithms, `windows` = top-level dialogs, `cli` = `build-db` etc.). Tests in `tests/` mirror the `app/` layout. The repo root is also a Cargo workspace over `crates/`: `rimsort-core` (plain Rust logic) and `rimsort-native` (PyO3 bindings, built as `rimsort_native._native` and imported through the `rimsort_native.<area>` submodules).
+- **Architecture:** pragmatic MVC under `app/` (`views` = PySide6 widgets, `controllers` = glue/logic, `models` = data classes, `services` = reusable operations, `utils` = helpers, `sort` = ordering algorithms, `windows` = top-level dialogs, `cli` = `build-db` etc.). Tests in `tests/` mirror the `app/` layout. The repo root is also a Cargo workspace over `crates/`: `rimsort-core` (plain Rust logic), `rimsort-steam` (Steam client access) and `rimsort-native` (PyO3 bindings, built as `rimsort_native._native` and imported through the `rimsort_native.<area>` submodules).
 
 ## Setup
 
@@ -64,6 +64,7 @@ RimSort is a free and open-source multi-platform mod manager and sorter for RimW
 | `just rust-fmt` / `just rust-fmt-fix` | Rust format check / auto-fix (`cargo fmt`) |
 | `just rust-clippy` | Rust lint (`cargo clippy -D warnings`) |
 | `just rust-test` | Rust unit tests (`cargo test`); part of `just ci` |
+| `just rust-miri` | Run the `rimsort-steam` tests in Miri for each platform's memory layout. Installs a nightly toolchain; run it after changing that crate |
 | `just deferred-imports` | Guard against new function-local `from app…` imports (see Traps) |
 | `just eventbus-subscribers` | Guard against `EventBus` subscribers that aren't Qt objects or explicitly retained (see Traps) |
 | `just ci` | Full CI pipeline locally: all quality checks + tests with coverage |
@@ -78,7 +79,7 @@ RimSort is a free and open-source multi-platform mod manager and sorter for RimW
 - `sys.platform == "win32"`-only code must be platform-guarded; the codebase targets Windows, macOS, and Linux.
 - All user-facing strings must go through Qt translations (see i18n below). Log and exception messages stay in English.
 - Prefer type-explicit, readable logic over clever one-liners.
-- Rust: `rustfmt` defaults, clippy-clean with `-D warnings`, no `unsafe` in `rimsort-core` (`#![forbid(unsafe_code)]`). Logic lives in `rimsort-core`; `rimsort-native` only converts arguments, releases the GIL (`py.detach`), and calls into the core. Every Python-visible function must be declared, with a docstring, in `crates/python/rimsort_native/_native.pyi` (checked by stubtest in `tests/native/test_stubs.py`) and re-exported from the `crates/python/rimsort_native/<area>.py` submodule matching its `rimsort-core` module; app code never imports `_native`. Fallible core functions return `Result` and the bindings raise a Python exception (`io::Error` becomes `OSError`); Rust code does not log, so return what Python should log. Port by replacing the Python implementation, not by keeping both. `crates/README.md` lists the steps for exposing a function.
+- Rust: `rustfmt` defaults, clippy-clean with `-D warnings`, no `unsafe` in `rimsort-core` (`#![forbid(unsafe_code)]`). Unsafe code is only allowed in the `app_dependencies` module of `rimsort-steam`, where every unsafe operation has its own `// SAFETY:` comment and the tests must pass under Miri (`just rust-miri`). Logic lives in `rimsort-core`, or in `rimsort-steam` if it talks to the Steam client; `rimsort-native` only converts arguments, releases the GIL (`py.detach`), and calls into the core. Every Python-visible function must be declared, with a docstring, in `crates/python/rimsort_native/_native.pyi` (checked by stubtest in `tests/native/test_stubs.py`) and re-exported from the `crates/python/rimsort_native/<area>.py` submodule matching its Rust module; app code never imports `_native`. Fallible core functions return `Result` and the bindings raise a Python exception (`io::Error` becomes `OSError`); Rust code does not log, so return what Python should log. Port by replacing the Python implementation, not by keeping both. `crates/README.md` lists the steps for exposing a function.
 
 ## Internationalization (i18n)
 
@@ -102,8 +103,8 @@ RimSort is a free and open-source multi-platform mod manager and sorter for RimW
 | `docs/` | Jekyll documentation site source (`development-guide/`, `user-guide/`). Doc pages use Jekyll frontmatter (`title`, `layout: default`, `parent`, `permalink`) |
 | `packaging/` | Release packaging (AppImage, MSI, macOS bundle optimize) |
 | `todds/` | Texture-optimization binary location (runtime only) |
-| `libs/`, `submodules/` | Vendor/extras (see Boundaries) |
-| `crates/` | Rust crates (`rimsort-core`, `rimsort-native`; workspace in the root `Cargo.toml`) and the `rimsort_native` uv workspace member (`pyproject.toml`; Python package and `_native.pyi` stub in `python/rimsort_native/`) |
+| `submodules/` | Vendor/extras (see Boundaries) |
+| `crates/` | Rust crates (`rimsort-core`, `rimsort-steam`, `rimsort-native`; workspace in the root `Cargo.toml`) and the `rimsort_native` uv workspace member (`pyproject.toml`; Python package and `_native.pyi` stub in `python/rimsort_native/`) |
 | `app/utils/github/` | GitHub provider, models, installer, updater |
 | `app/utils/steam/` | Steam integration (`steam/workshop/`, `steam/steamcmd/`) |
 | `distribute.py` | Release build driver |
@@ -114,12 +115,12 @@ RimSort is a free and open-source multi-platform mod manager and sorter for RimW
 - Feature-specific PRs only — one PR = one change. Every PR must reference a corresponding issue (or sub-task).
 - Conventional Commits, lowercase prefix: `feat:`, `fix:`, `docs:`, `chore:`, `i18n:`, `build(deps):`, `build(deps-dev):`. Do not include a scope unless it's meaningful (e.g. `build(deps)` for bump PRs).
 - Do not submit dependency-bump PRs — dependabot and maintainers handle them.
-- Semantic versioning is automated from keywords in commit messages: `(major)` for breaking, `(minor)` for features; the rest are implicit patches. Version only monitors `app/`, `crates/`, `libs/`, `submodules/`, `themes/`.
+- Semantic versioning is automated from keywords in commit messages: `(major)` for breaking, `(minor)` for features; the rest are implicit patches. Version only monitors `app/`, `crates/`, `submodules/`, `themes/`.
 - Tests + all quality checks must pass and the PR should be ready before requesting review; use a draft otherwise.
 
 ## Boundaries
 
-- 🚫 **Never** — edit `submodules/` (vendored: SteamworksPy, steamfiles) or the prebuilt Steamworks binaries in `libs/`; submit dep-bump PRs; commit secrets/API keys (name env variables only), `.venv`, `dev/`, `build/`, `dist/`, `version.xml` (generated, gitignored).
+- 🚫 **Never** — edit `submodules/` (vendored: steamfiles) or the prebuilt Steamworks binaries in `crates/python/rimsort_native/`; submit dep-bump PRs; commit secrets/API keys (name env variables only), `.venv`, `dev/`, `build/`, `dist/`, `version.xml` (generated, gitignored).
 - ⚠️ **Ask first** — changing public/`__init__.py` API signatures, adding a runtime dependency (Python package or Cargo crate), editing `distribute.py` or Nuitka config, running a release/build/publish workflow, bumping dependencies, or doing large refactors beyond the task.
 - ✅ **Always** — use `uv run ...` for everything, add/update tests for changed logic, run the Definition of Done checks below before declaring done.
 - Avoid importing Qt-heavy modules at module scope where it creates cycles/startup cost — see `check_deferred_imports.py` (Traps).

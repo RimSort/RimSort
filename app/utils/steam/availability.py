@@ -7,17 +7,9 @@ from pathlib import Path
 from time import sleep
 
 from loguru import logger
+from rimsort_native.steam import SteamClient
 
 from app.utils.generic import show_no_steam_warning, show_snap_steam_warning
-
-# If we're running from a Python interpreter, Ensure SteamworksPy module is in Python path, sys.path ($PYTHONPATH)
-# Ensure that this is available by running via: git submodule update --init --recursive
-# You can automatically ensure this is done by utilizing distribute.py
-try:
-    if "__compiled__" not in globals():
-        sys.path.append(str(Path.cwd() / "submodules" / "SteamworksPy"))
-except Exception:  # noqa: S110
-    pass
 
 SLEEP_TIME = 15
 MAX_ATTEMPTS = 10
@@ -116,14 +108,12 @@ def _setup_snap_steam_env(env: MutableMapping[str, str]) -> None:
 
 
 def _launch_steam(
-    _libs: str,
     status_callback: Callable[[str], None] | None = None,
 ) -> bool:
     """
     Launch Steam if it's not running and wait for it to start.
 
     Args:
-        _libs: Path to the Steamworks library directory
         status_callback: Optional callback to emit progress messages to UI
 
     Returns:
@@ -142,8 +132,6 @@ def _launch_steam(
             if status_callback:
                 status_callback(msg)
             env = os.environ.copy()
-            env["LD_LIBRARY_PATH"] = _libs + os.pathsep + env.get("LD_LIBRARY_PATH", "")
-
             _setup_snap_steam_env(env)
 
             terminal_candidates = [
@@ -207,12 +195,8 @@ def _launch_steam(
                 sleep(SLEEP_TIME)
                 return True
             try:
-                # Try to create a temporary Steamworks instance to test if Steam is ready
-                from steamworks import STEAMWORKS  # type: ignore
-
-                test_steamworks = STEAMWORKS()
-                test_steamworks.initialize()
-                test_steamworks.unload()
+                # Try a temporary connection to test if Steam is ready
+                SteamClient().shutdown()
                 msg = "Steam launched and API initialized successfully"
                 logger.info(msg)
                 if status_callback:
@@ -249,7 +233,6 @@ def _launch_steam(
 
 
 def check_steam_available(
-    _libs: str,
     status_callback: Callable[[str], None] | None = None,
 ) -> bool:
     """
@@ -259,7 +242,6 @@ def check_steam_available(
     Also checks for snap Steam incompatibility.
 
     Args:
-        _libs: Path to the Steamworks library directory
         status_callback: Optional callback to emit progress messages to UI
 
     Returns:
@@ -283,7 +265,7 @@ def check_steam_available(
         logger.info(msg)
         if status_callback:
             status_callback(msg)
-        if not _launch_steam(_libs, status_callback=status_callback):
+        if not _launch_steam(status_callback=status_callback):
             logger.error("Failed to launch Steam")
             # Show no steam warning
             show_no_steam_warning()

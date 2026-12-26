@@ -53,15 +53,33 @@ jobs:
           rustup toolchain install "$msrv" --profile minimal
           cargo "+$msrv" check --workspace --all-targets --locked
 
+  # Checks the unsafe code in rimsort-steam for undefined behaviour. Miri
+  # interprets the tests, so one runner covers every platform's memory layout.
+  miri:
+    permissions:
+      contents: read
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Install just
+        uses: extractions/setup-just@v4
+
+      - name: Run Miri
+        run: just rust-miri
+
   rust:
-    needs: [run-rust-checks]
+    needs: [run-rust-checks, miri]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - run: |
-          if [ "$RESULT" != "success" ]; then
+          if [ "$RESULT" != "success" ] || [ "$MIRI_RESULT" != "success" ]; then
             echo "Rust checks failed on one or more platforms"
             exit 1
           fi
         env:
           RESULT: ${{ needs.run-rust-checks.result }}
+          MIRI_RESULT: ${{ needs.miri.result }}
