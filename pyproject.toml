@@ -64,7 +64,7 @@ dev = [
 ]
 
 build = [
-    "nuitka==4.3.1",
+    "nuitka==4.4.4",
 ]
 
 [tool.uv]
