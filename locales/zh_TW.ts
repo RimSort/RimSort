@@ -6496,6 +6496,10 @@ The following table displays Workshop mods available for update from Steam.</sou
 <context>
     <name>find_circular_dependencies</name>
     <message>
+        <source>Only one loop is shown for each group of mods that depend on each other. More loops may remain among the same mods after you break these.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Unable to Sort</source>
         <translation>無法排序</translation>
     </message>
