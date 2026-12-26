@@ -549,20 +549,17 @@ class MetadataController(QObject):
         """
         all_mods = self.mods_metadata
         active_mod_paths: list[str] = []
-        inactive_mod_paths: list[str] = []
-        duplicate_mods: dict[str, list[str]] = {}
-        duplicates_processed: list[str] = []
-        missing_mods: list[str] = []
-        populated_mods: list[str] = []
-        to_populate: list[str] = []
-
-        logger.debug("Started generating active and inactive mods")
-
-        for path, mod_data in all_mods.items():
-            if isinstance(mod_data, AboutXmlMod):
-                pid = str(mod_data.package_id)
-                duplicate_mods.setdefault(pid, []).append(path)
-        duplicate_mods = {k: v for k, v in duplicate_mods.items() if len(v) > 1}
+        duplicates_processed: set[str] = set()
+        populated_mods: set[str] = set()
+        to_populate: set[str] = set()
+        packageid_to_paths = self.packageid_to_paths
+        # Preserve the metadata order when the original and stripped IDs both match.
+        path_order = {path: index for index, path in enumerate(all_mods)}
+        duplicate_mods = {
+            pid: sorted(paths, key=path_order.__getitem__)
+            for pid, paths in packageid_to_paths.items()
+            if len(paths) > 1
+        }
 
         if isinstance(mod_list, str):
             logger.info(f"Retrieving active mods from RimWorld mod list: {mod_list}")
@@ -579,62 +576,52 @@ class MetadataController(QObject):
         for package_id in package_ids_to_import:
             package_id_normalized = package_id.lower()
             package_id_steam_suffix = "_steam"
-            package_id_normalized_stripped = package_id_normalized.replace(
-                package_id_steam_suffix, ""
-            )
             is_steam = package_id_steam_suffix in package_id_normalized
-            target_id = (
-                package_id_normalized_stripped if is_steam else package_id_normalized
-            )
-            to_populate.append(target_id)
+            target_id = package_id_normalized.replace(package_id_steam_suffix, "")
+            to_populate.add(target_id)
+
+            if target_id not in duplicate_mods:
+                matching_paths = packageid_to_paths.get(target_id, set())
+                if is_steam:
+                    matching_paths = matching_paths | packageid_to_paths.get(
+                        package_id_normalized, set()
+                    )
+                if matching_paths:
+                    active_mod_paths.extend(
+                        sorted(matching_paths, key=path_order.__getitem__)
+                    )
+                    populated_mods.add(target_id)
+                continue
+
+            if target_id in duplicates_processed:
+                continue
+
+            logger.info(f"Found duplicate mod present in active mods list: {target_id}")
             sources_order = (
                 SOURCE_PRIORITY_STEAM if is_steam else SOURCE_PRIORITY_DEFAULT
             )
-            for path, mod in all_mods.items():
-                if not isinstance(mod, AboutXmlMod):
-                    continue
-                metadata_package_id = str(mod.package_id)
-                if metadata_package_id in [
-                    package_id_normalized,
-                    package_id_normalized_stripped,
-                ]:
-                    if target_id not in duplicate_mods:
-                        populated_mods.append(target_id)
-                        active_mod_paths.append(path)
-                    else:
-                        if target_id in duplicates_processed:
-                            continue
-                        logger.info(
-                            f"Found duplicate mod present in active mods list: {target_id}"
-                        )
-                        for source_type in sources_order:
-                            logger.debug(
-                                f"Checking for duplicate with source: {source_type.value}"
-                            )
-                            matching_paths: list[str] = []
-                            for dup_path in duplicate_mods[target_id]:
-                                dup_mod = all_mods.get(dup_path)
-                                if (
-                                    isinstance(dup_mod, AboutXmlMod)
-                                    and dup_mod.mod_type == source_type
-                                ):
-                                    matching_paths.append(dup_path)
-                            source_paths_sorted = natsorted(matching_paths)
-                            if source_paths_sorted:
-                                calculated_dup = source_paths_sorted[0]
-                                logger.debug(
-                                    f"Using duplicate {source_type.value} mod for {target_id}: {calculated_dup}"
-                                )
-                                populated_mods.append(target_id)
-                                duplicates_processed.append(target_id)
-                                active_mod_paths.append(calculated_dup)
-                                break
+            for source_type in sources_order:
+                source_paths = natsorted(
+                    path
+                    for path in duplicate_mods[target_id]
+                    if all_mods[path].mod_type == source_type
+                )
+                if source_paths:
+                    selected_path = source_paths[0]
+                    logger.debug(
+                        f"Using duplicate {source_type.value} mod for {target_id}: {selected_path}"
+                    )
+                    populated_mods.add(target_id)
+                    duplicates_processed.add(target_id)
+                    active_mod_paths.append(selected_path)
+                    break
 
-        missing_mods = list(set(to_populate) - set(populated_mods))
+        missing_mods = list(to_populate - populated_mods)
         logger.debug(f"Generated active mods with {len(active_mod_paths)} mods")
 
         logger.info("Generating inactive mod list")
-        inactive_mod_paths = [path for path in all_mods if path not in active_mod_paths]
+        active_paths = set(active_mod_paths)
+        inactive_mod_paths = [path for path in all_mods if path not in active_paths]
         logger.info(f"# active mods: {len(active_mod_paths)}")
         logger.info(f"# inactive mods: {len(inactive_mod_paths)}")
         logger.info(f"# duplicate mods: {len(duplicate_mods)}")

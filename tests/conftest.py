@@ -1,7 +1,8 @@
 import subprocess
+from collections import defaultdict
 from collections.abc import Generator
 from typing import Any
-from unittest.mock import MagicMock, patch
+from unittest.mock import MagicMock, PropertyMock, patch
 
 import pytest
 from PySide6.QtCore import QCoreApplication
@@ -148,16 +149,26 @@ def fresh_event_bus() -> Generator[None]:
 def mock_metadata_controller(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
     """Patch MetadataController.instance() to return a lightweight mock."""
     from app.controllers.metadata_controller import MetadataController
+    from app.models.metadata.metadata_structure import AboutXmlMod
 
     controller = MagicMock(spec=MetadataController)
     controller.mods_metadata = {}
+
+    def package_index() -> dict[str, set[str]]:
+        paths: defaultdict[str, set[str]] = defaultdict(set)
+        for path, mod in controller.mods_metadata.items():
+            if isinstance(mod, AboutXmlMod):
+                paths[str(mod.package_id)].add(path)
+        return dict(paths)
+
+    # Test workflows replace or mutate mods_metadata directly between refreshes.
+    type(controller).packageid_to_paths = PropertyMock(side_effect=package_index)
     controller.game_version = "1.5"
     controller.is_waylith = False
     controller.is_soft_version_mismatch = MagicMock(return_value=False)
     controller.steam_db = None
     controller.community_rules = None
     controller.user_rules = None
-    controller.packageid_to_paths = {}
     controller.workshop_acf_data = {}
     controller.steamcmd_acf_data = {}
     controller.workshop_acf_path = None
