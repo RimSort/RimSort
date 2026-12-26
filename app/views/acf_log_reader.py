@@ -34,6 +34,7 @@ from PySide6.QtWidgets import (
 
 from app.controllers.metadata_controller import MetadataController
 from app.models.metadata.metadata_structure import AboutXmlMod
+from app.utils.color_vision import shown_color
 from app.utils.csv_export_utils import export_to_csv
 from app.utils.event_bus import EventBus
 from app.utils.generic import format_time_display
@@ -689,7 +690,7 @@ class ActiveModDelegate(QStyledItemDelegate):
             font = option.font
 
             # Dark green background for active mods
-            painter.fillRect(rect, QColor(0, 100, 0))
+            painter.fillRect(rect, shown_color(QColor(0, 100, 0)))
             font.setBold(True)
             painter.setFont(font)
             painter.setPen(QColor(255, 255, 255))

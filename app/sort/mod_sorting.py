@@ -1,5 +1,7 @@
 import os
+import threading
 import time
+from collections.abc import Callable
 from enum import Enum
 from typing import Any
 
@@ -11,6 +13,7 @@ from app.controllers.metadata_db_controller import AuxMetadataController
 from app.models.metadata.metadata_structure import AboutXmlMod, ListedMod
 from app.models.settings import Settings
 from app.utils.aux_db_utils import auxdb_get_mod_tags
+from app.utils.custom_list_widget_item_metadata import _category_color_for
 from app.utils.generic import scanpath
 
 # Simple in-memory cache for folder sizes: {mod_path: (mtime, size_bytes)}
@@ -94,13 +97,18 @@ def path_to_author(
 
 
 def path_to_folder_size(
-    path: str, cached_metadata: dict[str, ListedMod | None] | None = None
+    path: str,
+    cached_metadata: dict[str, ListedMod | None] | None = None,
+    *,
+    should_stop: Callable[[], bool] | None = None,
 ) -> int:
     """
     Calculate mod folder size for inactive mods list sorting.
 
     :param path: The path of the mod
     :param cached_metadata: Optional pre-cached metadata dict
+    :param should_stop: Asks whether the walk should end early; a walk
+        that ends this way raises WalkStopped and caches nothing
     :return: Total folder size in bytes, or 0 if folder not found
     """
     if cached_metadata is not None:
@@ -122,7 +130,10 @@ def path_to_folder_size(
     if cached and cached[0] == mtime:
         return cached[1]
 
-    total_size = get_dir_size(mod_path_str)
+    if should_stop is None:
+        total_size = get_dir_size(mod_path_str)
+    else:
+        total_size = get_dir_size(mod_path_str, should_stop=should_stop)
 
     _FOLDER_SIZE_CACHE[mod_path_str] = (mtime, total_size)
     return total_size
@@ -244,14 +255,27 @@ def _entry_is_link(entry: Any) -> bool:
     return os.path.isjunction(entry.path)
 
 
-def get_dir_size(path: str) -> int:
+class WalkStopped(Exception):
+    """Raised by a folder walk that was asked to stop partway."""
+
+
+def _walk_stopped(should_stop: Callable[[], bool] | None) -> None:
+    if should_stop is not None and should_stop():
+        raise WalkStopped
+
+
+def get_dir_size(path: str, should_stop: Callable[[], bool] | None = None) -> int:
     total = 0
     stack = [path]
     visited = {os.path.normcase(os.path.realpath(path))}
     while stack:
+        # Checked before each folder and inside it, so a stop lands within
+        # one entry however large the folder is
+        _walk_stopped(should_stop)
         current = stack.pop()
         try:
             for entry in scanpath(current):
+                _walk_stopped(should_stop)
                 if _entry_is_link(entry):
                     continue
                 if entry.is_file():
@@ -320,6 +344,18 @@ def _get_path_to_color_map(
                     path_to_color[path] = aux_entry.color_hex
     except Exception as e:
         logger.warning(f"Failed to fetch auxiliary metadata for batch: {e}")
+    # A mod without a hand-picked color sorts by its category's color, the
+    # same resolver the metadata constructor uses.
+    for path in paths:
+        if path in path_to_color:
+            continue
+        try:
+            color = _category_color_for(settings, path)
+        except Exception as e:
+            logger.warning(f"Category color mapping for sorting failed: {e}")
+            break
+        if color is not None:
+            path_to_color[path] = color.name().lower()
     return path_to_color
 
 
@@ -553,7 +589,7 @@ class FolderSizeRequestWorker(QObject):
     Runs in a non-GUI QThread so that computing a (potentially large) folder
     size can never block the GUI thread when a mod is clicked. Requests are
     queued and processed sequentially; results carry a request id so callers
-    can discard stale replies for previously displayed mods.
+    can discard replies for previously displayed mods.
 
     Signals:
         requested: Emitted by the caller to queue (uuid, request_id)
@@ -568,13 +604,23 @@ class FolderSizeRequestWorker(QObject):
     def __init__(self) -> None:
         """Route requested work into the thread this worker lives in."""
         super().__init__()
+        self._stop_requested = threading.Event()
         self.requested.connect(self._compute)
+
+    def stop(self) -> None:
+        """End the walk in progress at its next entry and drop the requests
+        still queued, so a close does not wait for a large folder."""
+        self._stop_requested.set()
 
     @Slot(str, int)
     def _compute(self, uuid: str, request_id: int) -> None:
         """Compute a single mod folder size off the GUI thread."""
+        if self._stop_requested.is_set():
+            return
         try:
-            size = path_to_folder_size(uuid)
+            size = path_to_folder_size(uuid, should_stop=self._stop_requested.is_set)
+        except WalkStopped:
+            return
         except Exception as e:
             logger.error(f"Error calculating folder size for UUID {uuid}: {e}")
             self.error.emit(uuid, request_id)

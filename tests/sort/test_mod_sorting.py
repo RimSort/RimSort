@@ -17,9 +17,11 @@ from app.models.metadata.metadata_structure import (
     ListedMod,
 )
 from app.sort.mod_sorting import (
+    _FOLDER_SIZE_CACHE,
     DEFAULT_REVERSE_FLAGS,
     FolderSizeRequestWorker,
     ModsPanelSortKey,
+    WalkStopped,
     _build_sort_key_map,
     get_cached_metadata_for_batch,
     get_dir_size,
@@ -341,6 +343,31 @@ class TestPathToFolderSize:
         assert result == 2048
         mock_size.assert_called_once_with(_DEFAULT_MOD_PATH)
 
+    def test_stop_request_is_passed_to_the_walk(self, tmp_path: Path) -> None:
+        (tmp_path / "file.txt").write_bytes(b"abc")
+        path = str(tmp_path)
+        cached: dict[str, ListedMod | None] = {path: _make_listed_mod(path)}
+
+        def should_stop() -> bool:
+            return False
+
+        with patch("app.sort.mod_sorting.get_dir_size", return_value=1024) as mock_size:
+            result = path_to_folder_size(path, cached, should_stop=should_stop)
+
+        assert result == 1024
+        mock_size.assert_called_once_with(path, should_stop=should_stop)
+
+    def test_stopped_walk_caches_nothing(self, tmp_path: Path) -> None:
+        (tmp_path / "file.txt").write_bytes(b"abc")
+        path = str(tmp_path)
+        cached: dict[str, ListedMod | None] = {path: _make_listed_mod(path)}
+        with (
+            patch("app.sort.mod_sorting.get_dir_size", side_effect=WalkStopped),
+            pytest.raises(WalkStopped),
+        ):
+            path_to_folder_size(path, cached, should_stop=lambda: True)
+        assert path not in _FOLDER_SIZE_CACHE
+
     def test_oserror_on_getmtime(self) -> None:
         _mod, cached = _make_folder_size_fixtures()
         with (
@@ -483,6 +510,103 @@ class TestGetDirSizeLinkHandling:
         assert get_dir_size(str(tmp_path)) == 50
 
 
+# ---------------------------------------------------------------------------
+# get_dir_size -- cooperative stop
+# ---------------------------------------------------------------------------
+
+
+class TestGetDirSizeStop:
+    def test_stop_before_the_walk_reads_anything(self, tmp_path: Path) -> None:
+        (tmp_path / "file.txt").write_bytes(b"abc")
+        with (
+            patch("app.sort.mod_sorting.scanpath") as scan,
+            pytest.raises(WalkStopped),
+        ):
+            get_dir_size(str(tmp_path), should_stop=lambda: True)
+        scan.assert_not_called()
+
+    def test_stop_inside_a_folder_ends_the_walk(self, tmp_path: Path) -> None:
+        for index in range(5):
+            (tmp_path / f"file{index}.txt").write_bytes(b"a")
+        checks = 0
+
+        def stop_on_the_third_check() -> bool:
+            nonlocal checks
+            checks += 1
+            return checks == 3
+
+        with pytest.raises(WalkStopped):
+            get_dir_size(str(tmp_path), should_stop=stop_on_the_third_check)
+        assert checks == 3
+
+    def test_walk_that_is_never_stopped_matches_the_plain_walk(
+        self, tmp_path: Path
+    ) -> None:
+        sizes = [1, 2, 3, 4, 5]
+        for index, size in enumerate(sizes):
+            folder = tmp_path / f"mod{index}" / "textures"
+            folder.mkdir(parents=True)
+            (folder / f"asset{index}.bin").write_bytes(b"x" * size)
+        (tmp_path / "about.txt").write_bytes(b"xx")
+        expected = sum(sizes) + 2
+
+        assert get_dir_size(str(tmp_path), should_stop=lambda: False) == expected
+        assert get_dir_size(str(tmp_path)) == expected
+
+
+class TestFolderSizeRequestWorkerStop:
+    def test_stopped_worker_reports_nothing(
+        self, tmp_path: Path, mock_metadata_controller: MagicMock
+    ) -> None:
+        mod = _make_listed_mod(str(tmp_path))
+        mock_metadata_controller.mods_metadata = {str(tmp_path): mod}
+        (tmp_path / "file.txt").write_bytes(b"abc")
+        worker = FolderSizeRequestWorker()
+        results, errors = QSignalSpy(worker.result), QSignalSpy(worker.error)
+
+        worker.stop()
+        worker.requested.emit(str(tmp_path), 7)
+
+        assert results.count() == 0
+        assert errors.count() == 0
+
+    def test_walk_cut_short_reports_nothing_and_caches_nothing(
+        self, tmp_path: Path, mock_metadata_controller: MagicMock
+    ) -> None:
+        mod = _make_listed_mod(str(tmp_path))
+        mock_metadata_controller.mods_metadata = {str(tmp_path): mod}
+        (tmp_path / "file.txt").write_bytes(b"abc")
+
+        def walk_that_stops(path: str, should_stop: Any = None) -> int:
+            raise WalkStopped
+
+        worker = FolderSizeRequestWorker()
+        results, errors = QSignalSpy(worker.result), QSignalSpy(worker.error)
+        with patch("app.sort.mod_sorting.get_dir_size", side_effect=walk_that_stops):
+            worker.requested.emit(str(tmp_path), 7)
+
+        assert results.count() == 0
+        assert errors.count() == 0
+        assert str(tmp_path) not in _FOLDER_SIZE_CACHE
+
+    def test_worker_hands_the_walk_its_own_stop_request(
+        self, tmp_path: Path, mock_metadata_controller: MagicMock
+    ) -> None:
+        mod = _make_listed_mod(str(tmp_path))
+        mock_metadata_controller.mods_metadata = {str(tmp_path): mod}
+        worker = FolderSizeRequestWorker()
+        results = QSignalSpy(worker.result)
+        with patch("app.sort.mod_sorting.get_dir_size", return_value=3) as walk:
+            worker.requested.emit(str(tmp_path), 7)
+
+        assert results.count() == 1
+        should_stop = walk.call_args.kwargs["should_stop"]
+        assert should_stop() is False
+
+        worker.stop()
+        assert should_stop() is True
+
+
 class TestFolderSizeRequestWorker:
     def test_result_emitted_for_valid_folder(
         self, tmp_path: Path, mock_metadata_controller: Any
@@ -524,7 +648,7 @@ class TestFolderSizeRequestWorker:
         mod = _make_listed_mod(str(tmp_path))
         mock_metadata_controller.mods_metadata = {str(tmp_path): mod}
 
-        def raise_error(_uuid: str) -> int:
+        def raise_error(_uuid: str, **_kwargs: Any) -> int:
             raise OSError("boom")
 
         monkeypatch.setattr("app.sort.mod_sorting.path_to_folder_size", raise_error)

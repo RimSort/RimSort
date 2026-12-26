@@ -6,6 +6,7 @@ from sqlalchemy.orm.session import Session
 from app.controllers.metadata_db_controller import AuxMetadataController
 from app.models.metadata.metadata_db import AuxMetadataEntry, TagsEntry
 from app.models.settings import Settings
+from app.utils.symbols import is_symbol
 
 
 def auxdb_get_aux_db_entry(
@@ -63,9 +64,35 @@ def auxdb_get_mod_color(
     if entry:
         color_text = entry.color_hex
         if color_text is not None:
-            mod_color = QColor(color_text)
+            # Only solid colors load: a value QColor cannot parse once
+            # painted black bars on every affected row at startup.
+            parsed = QColor(color_text)
+            if parsed.isValid() and color_text.startswith("#"):
+                mod_color = parsed
 
     return mod_color
+
+
+def auxdb_get_mod_symbol(
+    settings: Settings,
+    path: str,
+    aux_db_controller: AuxMetadataController | None = None,
+    session: Session | None = None,
+) -> str | None:
+    """
+    Get the mod's symbol from Aux Metadata DB.
+
+    :param settings: Settings, settings controller instance
+    :param path: str, the filesystem path of the mod
+    :param aux_db_controller: AuxMetadataController | None, optional aux metadata controller instance
+    :param session: Session | None, optional SQLAlchemy session to use for the query; if None, a new session will be created and closed within this function
+    :return: str | None, the symbol's identifier, or None when the mod carries none
+    """
+    entry = auxdb_get_aux_db_entry(settings, path, aux_db_controller, session)
+    if entry is None:
+        return None
+    # An identifier this build does not know reads as no symbol
+    return entry.symbol if is_symbol(entry.symbol or "") else None
 
 
 def auxdb_get_mod_user_notes(
@@ -141,11 +168,14 @@ def auxdb_update_mod_color(
     local_session = session or local_controller.Session()
     try:
         # jscpd:ignore-end
-        local_controller.update(
-            local_session,
-            path,
-            color_hex=color.name() if color else None,
-        )
+        # Only solid colors are stored: a gradient's name() is whole CSS,
+        # which painted black bars when the row was repolished
+        color_hex = color.name() if color and color.name().startswith("#") else None
+        # An update on a missing row is a silent no-op, so the entry is
+        # created when needed
+        entry = local_controller.get_or_create(local_session, path)
+        entry.color_hex = color_hex
+        local_session.commit()
     finally:
         if not session:
             local_session.close()
@@ -172,10 +202,27 @@ def auxdb_update_all_mod_colors(
 
     local_session = session or local_controller.Session()
     try:
+        # bulk_update_mappings touches existing rows only, so a mod without
+        # an entry would lose its color
+        paths = list(path_color_mapping.keys())
+        existing = {
+            p
+            for (p,) in local_session.query(AuxMetadataEntry.path)
+            .filter(AuxMetadataEntry.path.in_(paths))
+            .all()
+        }
+        for path in paths:
+            if path not in existing:
+                local_session.add(AuxMetadataEntry(path=path))
+        local_session.flush()
         updates = [
             {
                 "path": path,
-                "color_hex": color.name() if color else None,
+                # Only solid colors are stored: gradient CSS painted black
+                # bars when the row was repolished
+                "color_hex": (
+                    color.name() if color and color.name().startswith("#") else None
+                ),
             }
             for path, color in path_color_mapping.items()
         ]
@@ -184,6 +231,28 @@ def auxdb_update_all_mod_colors(
     finally:
         if not session:
             local_session.close()
+
+
+def auxdb_update_mod_symbols(
+    settings: Settings,
+    path_symbol_mapping: dict[str, str | None],
+    aux_db_controller: AuxMetadataController | None = None,
+) -> None:
+    """
+    Set or clear the symbols of mods in the Aux Metadata DB in one pass.
+
+    :param settings: Settings, settings controller instance
+    :param path_symbol_mapping: dict[str, str | None], each mod's new symbol, or None to clear it
+    :param aux_db_controller: AuxMetadataController | None, the aux metadata controller instance to use for the update
+    """
+    controller = _get_aux_controller(settings, aux_db_controller)
+    with controller.Session() as db_session:
+        # A mod without a row gets one: an update on a missing row
+        # would silently do nothing
+        for path, symbol in path_symbol_mapping.items():
+            entry = controller.get_or_create(db_session, path)
+            entry.symbol = symbol if is_symbol(symbol or "") else None
+        db_session.commit()
 
 
 def auxdb_get_mod_tags(

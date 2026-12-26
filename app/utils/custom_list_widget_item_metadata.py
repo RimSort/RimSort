@@ -1,3 +1,4 @@
+import os
 from typing import Any
 
 from loguru import logger
@@ -11,11 +12,96 @@ from app.models.settings import Settings
 from app.utils.aux_db_utils import (
     auxdb_get_aux_db_entry,
     auxdb_get_mod_color,
+    auxdb_get_mod_symbol,
     auxdb_get_mod_tags,
     auxdb_get_mod_user_notes,
     auxdb_get_mod_warning_toggled,
 )
+from app.utils.categories_utils import get_categories_path, load_categories
 from app.utils.mod_utils import resolve_workshop_updated_timestamp
+from app.utils.symbols import is_symbol
+
+# Category membership, cached by the categories file's path and modification
+# time: populating the lists builds thousands of metadata objects, so the
+# file is read once per change. Each member (a casefolded package id or
+# name) keeps the color and the symbol of the first category holding it that
+# carries each.
+_CATEGORY_COLOR_CACHE: dict[str, tuple[float, dict[str, dict[str, str]]]] = {}
+
+
+def _category_member_values(settings: Settings) -> dict[str, dict[str, str]]:
+    """Every category member's color and symbol, as text, read from the
+    categories file once per change of the file."""
+    # An empty setting means the default location, resolved as every other
+    # categories reader resolves it
+    categories_path = get_categories_path(
+        getattr(settings, "categories_file", "") or ""
+    )
+    if not categories_path.exists():
+        return {}
+    cache_key = str(categories_path)
+    try:
+        mtime = os.path.getmtime(categories_path)
+    except OSError:
+        return {}
+    cached = _CATEGORY_COLOR_CACHE.get(cache_key)
+    if cached is not None and cached[0] == mtime:
+        return cached[1]
+    values: dict[str, dict[str, str]] = {}
+    try:
+        categories = load_categories(getattr(settings, "categories_file", "") or "")
+    except Exception as e:
+        logger.warning(f"Could not load categories for coloring: {e}")
+        categories = {"categories": []}
+    for category in categories.get("categories", []):
+        color_text = str(category.get("color", "") or "")
+        symbol_text = str(category.get("symbol", "") or "")
+        for key in category.get("mods", []) or []:
+            member = values.setdefault(str(key).casefold(), {})
+            if color_text and QColor(color_text).isValid():
+                member.setdefault("color", color_text)
+            if is_symbol(symbol_text):
+                member.setdefault("symbol", symbol_text)
+    _CATEGORY_COLOR_CACHE[cache_key] = (mtime, values)
+    return values
+
+
+def _category_member_value(settings: Settings, path: str, field: str) -> str | None:
+    """One category value for the mod: the first its package id or
+    name finds, the same pair the Modern table matches on."""
+    values = _category_member_values(settings)
+    try:
+        metadata_controller = MetadataController.instance()
+        mod = metadata_controller.get_mod(path)
+    except Exception:
+        return None
+    if mod is None:
+        return None
+    keys = [
+        str(getattr(mod, "package_id", "") or "").casefold(),
+        str(getattr(mod, "name", "") or "").casefold(),
+    ]
+    for key in keys:
+        if not key:
+            continue
+        found = values.get(key, {}).get(field)
+        if found is not None:
+            return found
+    return None
+
+
+def _category_color_for(settings: Settings, path: str) -> QColor | None:
+    """The category's color for a mod that carries no hand-picked one, in
+    both profiles. Matches by package id and name, the same pair the
+    Modern table matches on."""
+    color_text = _category_member_value(settings, path, "color")
+    return QColor(color_text) if color_text is not None else None
+
+
+def _category_symbol_for(settings: Settings, path: str) -> str | None:
+    """The symbol of the category the mod belongs to, found the way its
+    color is, for a mod carrying no hand-picked symbol."""
+    return _category_member_value(settings, path, "symbol")
 
 
 class CustomListWidgetItemMetadata:
@@ -37,6 +123,7 @@ class CustomListWidgetItemMetadata:
         invalid: bool | None = None,
         mismatch: bool | None = None,
         mod_color: QColor | None = None,
+        mod_symbol: str | None = None,
         mod_tags: list[str] | None = None,
         alternative: str | None = None,
         list_type: str | None = None,
@@ -60,6 +147,7 @@ class CustomListWidgetItemMetadata:
         :param user_notes: str, representing the users own notes for this mod
         :param mismatch: a bool representing whether the widget's item has a version mismatch
         :param mod_color: QColor, the color of the mod's text/background in the modlist
+        :param mod_symbol: str, the symbol shown beside the mod, when it was already looked up
         :param alternative: a string representing whether the widget's item has an alternative mod
         :param aux_metadata_controller: AuxMetadataController, an instance of the controller used for fetching mod color
         :param aux_metadata_session: Session, an instance of the session used for fetching mod color
@@ -92,6 +180,24 @@ class CustomListWidgetItemMetadata:
             )
         else:
             self.mod_color = mod_color
+        # A hand-picked color wins; otherwise the mod takes the color of its
+        # category. The flag keeps later styling passes from painting a
+        # category color over a hand-picked one.
+        self.mod_color_hand_picked = self.mod_color is not None
+        if self.mod_color is None:
+            self.mod_color = _category_color_for(settings, path)
+        # A hand-picked symbol wins the same way; otherwise the symbol
+        # of the mod's category follows it
+        self.mod_symbol = (
+            auxdb_get_mod_symbol(
+                settings, path, aux_metadata_controller, aux_metadata_session
+            )
+            if mod_symbol is None
+            else mod_symbol
+        )
+        self.mod_symbol_hand_picked = bool(self.mod_symbol)
+        if not self.mod_symbol:
+            self.mod_symbol = _category_symbol_for(settings, path)
         self.alternative = (
             alternative
             if alternative is not None

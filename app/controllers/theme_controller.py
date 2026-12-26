@@ -5,10 +5,18 @@ from typing import TYPE_CHECKING
 
 from loguru import logger
 from PySide6.QtCore import QCoreApplication
+from PySide6.QtGui import QPalette
 from PySide6.QtWidgets import QApplication, QComboBox
 
 from app.models.settings import Settings
 from app.utils.app_info import AppInfo
+from app.utils.color_vision import (
+    NO_CORRECTION,
+    correct_palette,
+    current,
+    explicit_palette,
+    shown_stylesheet,
+)
 from app.views.dialogue import show_warning
 
 if TYPE_CHECKING:
@@ -34,6 +42,9 @@ class ThemeController:
         ]
         self.font_family = "Tahoma"
         self.font_size = 12
+        # The palette as it was before any correction was shown, held only
+        # while one is in force
+        self._base_palette: QPalette | None = None
 
     def _get_supported_themes(self) -> set[str]:
         """Retrieves a set of supported themes from the theme data and storage folders."""
@@ -98,7 +109,7 @@ class ThemeController:
                         }}
                         """
                         # return f.read()
-                        return font_style + raw_stylesheet
+                        return shown_stylesheet(font_style + raw_stylesheet)
                 except Exception as e:
                     logger.error(f"Error loading theme: {e}")
         else:
@@ -158,6 +169,7 @@ class ThemeController:
             logger.warning("Application instance is not a QApplication.")
             return
 
+        self._remember_palette()
         if enable_themes:
             stylesheet = self.load_theme(selected_theme_name)
             if stylesheet:
@@ -181,6 +193,40 @@ class ThemeController:
         else:
             # If themes are disabled, Set Fusion theme
             self.set_fusion_theme()
+        self._show_palette()
+
+    def _remember_palette(self) -> None:
+        """Keep the palette in force before the theme or the style changes.
+        It is held from the start of a correction to its end, since in
+        between the palette in force is the corrected one."""
+        if not isinstance(self.app_instance, QApplication):
+            return
+        if current() != NO_CORRECTION and self._base_palette is None:
+            self._base_palette = QPalette(self.app_instance.palette())
+
+    def _show_palette(self) -> None:
+        """Show the application palette with its colors corrected for the
+        deficiency in effect, which covers what a theme's stylesheet
+        leaves unstyled."""
+        if not isinstance(self.app_instance, QApplication):
+            return
+        deficiency = current()
+        if deficiency == NO_CORRECTION:
+            if self._base_palette is not None:
+                # A style can take the colors the system theme leaves out
+                # from the palette in force, which here is the corrected
+                # one, so the colors are applied once with all of them
+                # marked as set. The palette is applied as it was after
+                # that, so that it follows the system where it did before.
+                self.app_instance.setPalette(explicit_palette(self._base_palette))
+                self.app_instance.setPalette(self._base_palette)
+                self._base_palette = None
+            return
+        # No palette was kept before this correction, so the one in force
+        # is the base
+        if self._base_palette is None:
+            self._base_palette = QPalette(self.app_instance.palette())
+        self.app_instance.setPalette(correct_palette(self._base_palette, deficiency))
 
     def reset_to_default_theme(self) -> None:
         """Reset the application to the default theme."""

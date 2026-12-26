@@ -178,11 +178,59 @@ class Settings(QObject):
         self.theme_name: str = "RimPy"
         self.disable_save_button_blinking: bool = False
 
+        # Profile (mod-management UI format)
+        # "RimSort" = classic layout, "RimSort - Modern UI" = modern layout
+        self.profile_format: str = "RimSort"
+
+        # Active Columns: six slots, each naming a column shown in the
+        # Modern UI's center table. Slot 1 defaults to RimSort's bundled
+        # "Default" column; the rest default to "None".
+        self.active_columns: list[str] = [
+            "Default",
+            "Mod/Game Version",
+            "Author",
+            "Modified Time/Workshop Updated",
+            "Folder Size",
+            "Version",
+        ]
+
+        # Categories: path to the shareable categories file. Empty = the
+        # default beside RimSort's other databases (created with a "Core"
+        # category holding RimWorld on first use).
+        self.categories_file: str = ""
+
+        # Modern UI row style: striped (alternating) or plain background
+        self.modern_ui_striped_rows: bool = False
+
+        # Modern UI category divider style: "solid" (a flat block) or "neon"
+        # (a gradient band ending in a slash)
+        self.modern_ui_category_style: str = "solid"
+
+        # Modern UI category text alignment: "left", "center", or "right"
+        self.modern_ui_category_text_align: str = "center"
+
+        # Modern UI active-mod coloring: "default" (the color as the classic
+        # lists paint it) or "double_gradient" (a fade centered on the row)
+        self.modern_ui_active_mod_style: str = "double_gradient"
+
         self.font_family: str = QApplication.font().family()
         self.font_size: int = 12
 
         # Language
         self.language = "en_US"
+
+        # Accessibility
+        # Alert sounds: "windows_default" leaves the system's own sound,
+        # a RimSort set plays its tones at sound_volume (0 to 100)
+        self.sound_set: str = "windows_default"
+        self.sound_volume: int = 70
+        # Color vision: the deficiency the shown colors are corrected for,
+        # by identifier; "none" leaves them as they are
+        self.color_vision_deficiency: str = "none"
+        # Which of a mod's marks tell it apart: "colors", "symbols" or "both"
+        self.sorting_method: str = "both"
+        # A mod's color lives on its symbol alone, where it has one
+        self.colored_symbols: bool = False
 
         # Launch state
         # Dialogue positioning

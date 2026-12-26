@@ -9,7 +9,7 @@ from typing import Any
 
 from loguru import logger
 from PySide6.QtCore import QPoint, Qt, QTimer, QUrl, Signal
-from PySide6.QtGui import QAction, QCloseEvent, QPixmap
+from PySide6.QtGui import QAction, QCloseEvent, QColor, QPixmap
 from PySide6.QtWebChannel import QWebChannel
 from PySide6.QtWebEngineCore import (
     QWebEnginePage,
@@ -40,6 +40,7 @@ from app.controllers.metadata_controller import MetadataController
 from app.models.image_label import ImageLabel
 from app.models.settings import Settings
 from app.utils.app_info import AppInfo
+from app.utils.color_vision import shown_color
 from app.utils.event_bus import EventBus
 from app.utils.generic import extract_page_title_steam_browser
 from app.utils.steam.webapi.wrapper import (
@@ -154,6 +155,20 @@ def toolbar_add_to_list_visible(
     )
 
 
+# The colors of the badges RimSort adds to a Steam page
+_BADGE_COLORS = ("#4CAF50", "#FFA500", "#2196F3")
+
+
+def with_shown_badges(script: str) -> str:
+    """The page script with RimSort's badge colors corrected for the
+    deficiency in effect. The page around them is Steam's own."""
+    for stored in _BADGE_COLORS:
+        shown = shown_color(QColor(stored))
+        if shown != QColor(stored):
+            script = script.replace(stored, shown.name())
+    return script
+
+
 def build_web_channel_script(
     *,
     installed_mods: list[str],
@@ -175,7 +190,7 @@ def build_web_channel_script(
     script = raw_script
     for marker, value in replacements.items():
         script = script.replace(marker, value)
-    return script
+    return with_shown_badges(script)
 
 
 class SteamBrowser(QWidget):
@@ -1077,7 +1092,9 @@ class SteamBrowser(QWidget):
                 }
                 """
                 self.web_view.page().runJavaScript(
-                    add_collection_buttons_script, 0, lambda result: None
+                    with_shown_badges(add_collection_buttons_script),
+                    0,
+                    lambda result: None,
                 )
                 # add installed indicator if mod is installed
                 if is_installed:
@@ -1099,7 +1116,9 @@ class SteamBrowser(QWidget):
                     }
                     """
                     self.web_view.page().runJavaScript(
-                        add_installed_indicator_script, 0, lambda result: None
+                        with_shown_badges(add_installed_indicator_script),
+                        0,
+                        lambda result: None,
                     )
 
             self._update_toolbar_add_to_list_button(self.current_url)

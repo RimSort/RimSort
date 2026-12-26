@@ -1,12 +1,16 @@
 """Shared fixtures for settings tab controller tests."""
 
-from collections.abc import Generator
+from collections.abc import Generator, Iterator
 from unittest.mock import MagicMock, patch
 
 import pytest
+from pytestqt.qtbot import QtBot
 
+from app.controllers.settings_controller import SettingsController
 from app.controllers.settings_tabs.sorting_tab_controller import SortingTabController
+from app.controllers.theme_controller import ThemeController
 from app.models.settings import Settings
+from app.views.settings_dialog import SettingsDialog
 
 
 @pytest.fixture()
@@ -31,3 +35,22 @@ def sorting_tab(
     dialog = MagicMock()
     controller = SortingTabController(settings, dialog)
     return controller, settings, dialog
+
+
+@pytest.fixture()
+def profile_block(
+    qtbot: QtBot, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[tuple[SettingsController, SettingsDialog, Settings]]:
+    """The real settings dialog with its controller over a fresh model.
+
+    The test app has no themes folder, so applying a theme is stubbed out
+    before the controller is built (it applies the saved theme on
+    construction).
+    """
+    monkeypatch.setattr(ThemeController, "apply_selected_theme", MagicMock())
+    monkeypatch.setattr(ThemeController, "set_font", MagicMock())
+    settings = Settings()
+    dialog = SettingsDialog()
+    qtbot.addWidget(dialog)
+    controller = SettingsController(settings, dialog)
+    yield controller, dialog, settings

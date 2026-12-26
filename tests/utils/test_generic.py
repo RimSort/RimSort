@@ -1,8 +1,11 @@
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
 
+import app.utils.generic
 from app.utils.generic import (
     apply_launch_prefix,
     check_valid_http_git_url,
@@ -165,12 +168,27 @@ class TestPlatformSpecificOpen:
 
 
 class TestRestartApplication:
+    def _assert_helper_invocation(
+        self, mock_popen: MagicMock, executable: str, cmd: list[str]
+    ) -> None:
+        """The call restart_application makes: the helper starts through
+        the application's own entry point, and behind its flag come the
+        lock file and the replacement's command."""
+        mock_popen.assert_called_once()
+        args, kwargs = mock_popen.call_args
+        delayed = args[0]
+        assert kwargs["creationflags"] == 0
+        assert delayed[0] == executable
+        flag_index = delayed.index("--restart-helper")
+        assert "rimsort.lock" in delayed[flag_index + 1]
+        assert delayed[flag_index + 2 :] == cmd
+
     def test_non_frozen_reconstructs_module_invocation(self) -> None:
-        """Regression test: `python -m app` sets sys.argv[0] to the resolved
-        path of app/__main__.py, not "-m app". Re-launching with
-        [sys.executable] + sys.argv (the old behavior) ran that path as a
-        plain script, which put app/ instead of the project root on
-        sys.path and broke `from app...` imports on restart."""
+        """`python -m app` sets sys.argv[0] to the resolved path of
+        app/__main__.py, and running that path as a script puts app/
+        rather than the project root on sys.path, which breaks `from
+        app...` imports. The replacement is therefore started with -m
+        app."""
         with (
             patch("app.utils.generic.sys") as mock_sys,
             patch("app.utils.generic.subprocess.Popen") as mock_popen,
@@ -183,8 +201,10 @@ class TestRestartApplication:
 
             restart_application()
 
-            mock_popen.assert_called_once_with(
-                ["C:\\Python\\python.exe", "-m", "app", "--extra"]
+            self._assert_helper_invocation(
+                mock_popen,
+                "C:\\Python\\python.exe",
+                ["C:\\Python\\python.exe", "-m", "app", "--extra"],
             )
 
     def test_frozen_reuses_executable_directly(self) -> None:
@@ -200,7 +220,67 @@ class TestRestartApplication:
 
             restart_application()
 
-            mock_popen.assert_called_once_with(["C:\\RimSort\\RimSort.exe", "--extra"])
+            self._assert_helper_invocation(
+                mock_popen,
+                "C:\\RimSort\\RimSort.exe",
+                ["C:\\RimSort\\RimSort.exe", "--extra"],
+            )
+
+    @contextmanager
+    def _compiled_build(self, executable: str, *arguments: str) -> Iterator[MagicMock]:
+        """A Nuitka build, which leaves sys.frozen unset, running with the
+        given arguments; yields the record of what restart_application
+        starts."""
+        with (
+            patch("app.utils.generic.sys") as mock_sys,
+            patch("app.utils.generic.subprocess.Popen") as mock_popen,
+            patch("app.utils.generic.QApplication") as mock_qapp,
+            patch.dict(app.utils.generic.__dict__, {"__compiled__": object()}),
+        ):
+            mock_sys.frozen = False
+            mock_sys.executable = executable
+            mock_sys.argv = [executable, *arguments]
+            mock_qapp.instance.return_value = MagicMock()
+            yield mock_popen
+
+    def test_nuitka_build_without_sys_frozen_reuses_executable(self) -> None:
+        """macOS Nuitka bundles leave sys.frozen unset. Adding -m app
+        there makes the bundle reject its own invocation with exit
+        code 2, so the helper must detect __compiled__ instead."""
+        executable = "/Applications/RimSort.app/Contents/MacOS/RimSort"
+        with self._compiled_build(executable) as mock_popen:
+            restart_application()
+
+        self._assert_helper_invocation(mock_popen, executable, [executable])
+
+    def test_inside_an_appimage_the_helper_and_the_replacement_start_from_its_file(
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    ) -> None:
+        """An AppImage keeps the program on a mount that leaves with the
+        process that started it, so neither the helper nor the
+        replacement can start from inside it."""
+        appimage = tmp_path / "RimSort.AppImage"
+        appimage.touch()
+        appimage.chmod(0o755)
+        monkeypatch.setenv("APPIMAGE", str(appimage))
+        with self._compiled_build(
+            "/tmp/.mount_RimSortAbC123/usr/bin/RimSort"
+        ) as mock_popen:
+            restart_application()
+
+        self._assert_helper_invocation(mock_popen, str(appimage), [str(appimage)])
+
+    def test_an_appimage_that_cannot_be_run_leaves_the_executable(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """The file named by APPIMAGE is run only when this user can run
+        it; otherwise the executable starts, as in any other build."""
+        monkeypatch.setenv("APPIMAGE", "/home/user/RimSort.AppImage")
+        executable = "/tmp/.mount_RimSortAbC123/usr/bin/RimSort"
+        with self._compiled_build(executable, "--extra") as mock_popen:
+            restart_application()
+
+        self._assert_helper_invocation(mock_popen, executable, [executable, "--extra"])
 
 
 class TestApplyLaunchPrefix:

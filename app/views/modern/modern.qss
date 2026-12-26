@@ -1,0 +1,97 @@
+/* Modern UI profile stylesheet: every color is a token filled in from
+   the theme RimSort is showing (see modern_theme.py). The rules stay
+   under #ModernMainPanel, so the widgets RimSort's themes already style
+   keep the theme's own rules. */
+
+#ModernMainPanel {
+  background: $window;
+}
+#ModernMainPanel QFrame#ModernLeftPanel,
+#ModernMainPanel QFrame#ModernRightPanel,
+#ModernMainPanel QFrame#ModernCenterPanel {
+  background: $panel;
+  border: 1px solid $border;
+  border-radius: 8px;
+}
+/* Only the named Modern UI labels take these colors; classic row
+   widgets and info panel values keep their theme colors */
+#ModernMainPanel QLabel#ModernPanelHeader {
+  color: $text;
+  font-weight: 600;
+  background: transparent;
+}
+#ModernMainPanel QLabel#ModernCountChip {
+  color: $muted;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 9px;
+  padding: 1px 8px;
+}
+#ModernMainPanel QLabel#ModernPanelSublabel {
+  color: $muted;
+}
+/* The center tree has no rule in RimSort's themes, so it takes the
+   theme's list colors here. alternate-background-color only shows
+   while striped rows are switched on. */
+#ModernMainPanel QTreeWidget {
+  background: $surface;
+  alternate-background-color: $stripe;
+  color: $surface_text;
+  border: 1px solid $border;
+  border-radius: 6px;
+  outline: 0;
+}
+#ModernMainPanel QTreeWidget::item {
+  min-height: 24px;
+}
+/* A selected row takes the theme's unfocused and focused colors, the
+   same two the classic lists use */
+#ModernMainPanel QTreeWidget::item:selected:!active {
+  background: $selection;
+  color: $on_selection;
+}
+#ModernMainPanel QTreeWidget::item:selected:active {
+  background: $selection_active;
+  color: $on_selection_active;
+}
+#ModernMainPanel QTreeWidget::item:hover {
+  background: $hover;
+}
+#ModernMainPanel QSplitter::handle {
+  background: $window;
+}
+#ModernMainPanel QSplitter::handle:hover {
+  background: $selection;
+}
+/* The active list keeps its theme's colors; only its shape is
+   Modern UI */
+#ModernMainPanel QListWidget {
+  outline: 0;
+}
+#ModernMainPanel QListWidget::item {
+  border-radius: 4px;
+  margin: 1px 2px;
+}
+#ModernMainPanel QScrollArea {
+  background: transparent;
+  border: none;
+}
+#ModernMainPanel QScrollArea > QWidget > QWidget {
+  background: transparent;
+}
+/* Left panel section cards */
+#ModernLeftPanel QFrame#sectionCard {
+    background: $card;
+    border: 1px solid $border;
+    border-radius: 8px;
+}
+#ModernLeftPanel QToolButton {
+    background: transparent;
+    border: none;
+    color: $text;
+    font-weight: 600;
+    padding: 2px;
+}
+#ModernLeftPanel QToolButton:hover {
+    color: $muted;
+}

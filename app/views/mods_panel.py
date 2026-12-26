@@ -38,6 +38,7 @@ from PySide6.QtGui import (
     QImage,
     QKeyEvent,
     QKeySequence,
+    QPalette,
     QPixmap,
     QResizeEvent,
 )
@@ -78,6 +79,7 @@ from app.sort.mod_sorting import (
     ModsPanelSortKey,
     sort_paths,
 )
+from app.utils import mod_marks
 from app.utils.acf_utils import steamcmd_purge_mods
 from app.utils.app_info import AppInfo
 from app.utils.aux_db_utils import (
@@ -89,12 +91,17 @@ from app.utils.aux_db_utils import (
     auxdb_replace_mod_tags,
     auxdb_update_all_mod_colors,
     auxdb_update_mod_color,
+    auxdb_update_mod_symbols,
 )
+from app.utils.color_vision import shown_color, shown_icon, shown_stylesheet
 from app.utils.constants import (
     KNOWN_MOD_REPLACEMENTS,
 )
 from app.utils.custom_list_widget_item import CustomListWidgetItem
-from app.utils.custom_list_widget_item_metadata import CustomListWidgetItemMetadata
+from app.utils.custom_list_widget_item_metadata import (
+    CustomListWidgetItemMetadata,
+    _category_symbol_for,
+)
 from app.utils.custom_qlabels import AdvancedClickableQLabel, ClickableQLabel
 from app.utils.event_bus import EventBus
 from app.utils.generic import (
@@ -115,6 +122,7 @@ from app.utils.startup_impact import (
     format_impact,
     load_startup_impact_report,
 )
+from app.utils.symbols import symbol_icon, symbol_label
 from app.utils.xml import extract_xml_package_ids, fast_rimworld_xml_save_validation
 from app.views.deletion_menu import ModDeletionMenu
 from app.views.dialogue import (
@@ -123,6 +131,7 @@ from app.views.dialogue import (
 )
 from app.views.divider_widget import DividerItemInner
 from app.views.filter_panel import FilterButton
+from app.views.symbol_dialog import SymbolDialog
 
 
 class ModListItemInner(QWidget):
@@ -197,6 +206,10 @@ class ModListItemInner(QWidget):
         self.show_tags = show_tags
         # Cache the mod color
         self.mod_color: QColor | None = mod_color
+        # Cache which warning icon the row shows
+        self._soft_warning = soft_warning
+        # The symbol the row is showing, for the color it is drawn in
+        self._symbol: str | None = None
 
         # All data, including name, author, package id, dependencies,
         # whether the mod is a workshop mod or expansion, etc is encapsulated
@@ -226,21 +239,21 @@ class ModListItemInner(QWidget):
             if mod is not None and mod.c_sharp_mod:
                 self.csharp_icon = QLabel()
                 self.csharp_icon.setPixmap(
-                    ModListIcons.csharp_icon().pixmap(QSize(20, 20))
+                    _indicator_pixmap(ModListIcons.csharp_icon())
                 )
                 self.csharp_icon.setToolTip(
                     self.tr("Contains custom C# assemblies (custom code)")
                 )
             else:
                 self.xml_icon = QLabel()
-                self.xml_icon.setPixmap(ModListIcons.xml_icon().pixmap(QSize(20, 20)))
+                self.xml_icon.setPixmap(_indicator_pixmap(ModListIcons.xml_icon()))
                 self.xml_icon.setToolTip(
                     self.tr("Contains custom content (textures / XML)")
                 )
         self.git_icon = None
         if mod is not None and mod.mod_type == ModType.GIT:
             self.git_icon = QLabel()
-            self.git_icon.setPixmap(ModListIcons.git_icon().pixmap(QSize(20, 20)))
+            self.git_icon.setPixmap(_indicator_pixmap(ModListIcons.git_icon()))
             self.git_icon.setToolTip(
                 self.tr("Local mod that contains a git repository")
             )
@@ -248,7 +261,7 @@ class ModListItemInner(QWidget):
         if mod is not None and mod.mod_type == ModType.STEAM_CMD:
             self.steamcmd_icon = QLabel()
             self.steamcmd_icon.setPixmap(
-                ModListIcons.steamcmd_icon().pixmap(QSize(20, 20))
+                _indicator_pixmap(ModListIcons.steamcmd_icon())
             )
             self.steamcmd_icon.setToolTip(
                 self.tr("Local mod that can be used with SteamCMD")
@@ -257,28 +270,26 @@ class ModListItemInner(QWidget):
         self.warning_icon_label = ClickableQLabel()
         self.warning_icon_label.clicked.connect(self.__on_warning_icon_clicked)
         self.warning_icon_label.setPixmap(
-            self._warning_icon_for(soft_warning).pixmap(QSize(20, 20))
+            _indicator_pixmap(self._warning_icon_for(soft_warning))
         )
         # Default to hidden to avoid showing early
         self.warning_icon_label.setHidden(True)
         # New icon hidden by default
         self.new_icon_label = QLabel()
-        self.new_icon_label.setPixmap(ModListIcons.new_icon().pixmap(QSize(20, 20)))
+        self.new_icon_label.setPixmap(_indicator_pixmap(ModListIcons.new_icon()))
         self.new_icon_label.setToolTip(self.tr("Not in latest save"))
         # Default to hidden to avoid showing early
         self.new_icon_label.setHidden(True)
         # In-save icon (for inactive list items): hidden by default
         self.in_save_icon_label = QLabel()
-        self.in_save_icon_label.setPixmap(
-            ModListIcons.clear_icon().pixmap(QSize(20, 20))
-        )
+        self.in_save_icon_label.setPixmap(_indicator_pixmap(ModListIcons.clear_icon()))
         self.in_save_icon_label.setToolTip(self.tr("In latest save"))
         self.in_save_icon_label.setHidden(True)
         # Recently-updated icon (clickable), hidden by default; opt-in via settings
         self.updated_icon_label = ClickableQLabel()
         self.updated_icon_label.clicked.connect(self.__on_updated_icon_clicked)
         self.updated_icon_label.setPixmap(
-            ModListIcons.updated_icon().pixmap(QSize(20, 20))
+            _indicator_pixmap(ModListIcons.updated_icon())
         )
         self.updated_icon_label.setHidden(True)
         # Startup impact (load time) text label, hidden by default; opt-in via settings
@@ -288,7 +299,7 @@ class ModListItemInner(QWidget):
         # Error icon hidden by default
         self.error_icon_label = ClickableQLabel()
         self.error_icon_label.clicked.connect(self.__on_error_icon_clicked)
-        self.error_icon_label.setPixmap(ModListIcons.error_icon().pixmap(QSize(20, 20)))
+        self.error_icon_label.setPixmap(_indicator_pixmap(ModListIcons.error_icon()))
         # Default to hidden to avoid showing early
         self.error_icon_label.setHidden(True)
         # Translation status label
@@ -298,7 +309,7 @@ class ModListItemInner(QWidget):
         self.mod_source_icon = None
         if not self.git_icon and not self.steamcmd_icon:
             self.mod_source_icon = QLabel()
-            self.mod_source_icon.setPixmap(self.get_icon().pixmap(QSize(20, 20)))
+            self.mod_source_icon.setPixmap(_indicator_pixmap(self.get_icon()))
             # Set tooltip based on mod source
             if mod is not None:
                 mod_type = mod.mod_type
@@ -376,6 +387,11 @@ class ModListItemInner(QWidget):
                 self.startup_impact_label, Qt.AlignmentFlag.AlignRight
             )
         self.main_item_layout.addStretch()
+        # The mod's symbol, when it carries one, leads the row
+        self.symbol_label = QLabel()
+        self.symbol_label.setObjectName("listItemSymbol")
+        self.symbol_label.setHidden(True)
+        self.main_item_layout.insertWidget(0, self.symbol_label)
         self.setLayout(self.main_item_layout)
         self.update_tags_label()
 
@@ -403,6 +419,25 @@ class ModListItemInner(QWidget):
         if soft_warning:
             return ModListIcons.soft_warning_icon()
         return ModListIcons.warning_icon()
+
+    def refresh_indicator_icons(self) -> None:
+        """Repaint every status icon the row carries, so a changed color
+        vision setting reaches rows that already exist."""
+        icons = (
+            (self.csharp_icon, ModListIcons.csharp_icon()),
+            (self.xml_icon, ModListIcons.xml_icon()),
+            (self.git_icon, ModListIcons.git_icon()),
+            (self.steamcmd_icon, ModListIcons.steamcmd_icon()),
+            (self.mod_source_icon, self.get_icon()),
+            (self.warning_icon_label, self._warning_icon_for(self._soft_warning)),
+            (self.new_icon_label, ModListIcons.new_icon()),
+            (self.in_save_icon_label, ModListIcons.clear_icon()),
+            (self.updated_icon_label, ModListIcons.updated_icon()),
+            (self.error_icon_label, ModListIcons.error_icon()),
+        )
+        for label, icon in icons:
+            if label is not None:
+                label.setPixmap(_indicator_pixmap(icon))
 
     def __on_warning_icon_clicked(self) -> None:
         mod = self.metadata_controller.get_mod(self.path)
@@ -675,10 +710,7 @@ class ModListItemInner(QWidget):
             self.error_icon_label.setHidden(True)
             self.error_icon_label.setToolTip("")
         if warning_tooltip:
-            soft_warning = bool(item_data.__dict__.get("soft_warning", False))
-            self.warning_icon_label.setPixmap(
-                self._warning_icon_for(soft_warning).pixmap(QSize(20, 20))
-            )
+            self._soft_warning = bool(item_data.__dict__.get("soft_warning", False))
             self.warning_icon_label.setHidden(False)
             self.warning_icon_label.setToolTip(warning_tooltip)
         else:  # Hide the warning icon if no warning tool tip text
@@ -726,11 +758,17 @@ class ModListItemInner(QWidget):
         if self.settings.mod_list_startup_impact and startup_impact_s is not None:
             self.startup_impact_label.setText(format_impact(startup_impact_s))
             if startup_impact_s >= IMPACT_HIGH_THRESHOLD_S:
-                self.startup_impact_label.setStyleSheet("color: #d9534f;")
+                self.startup_impact_label.setStyleSheet(
+                    shown_stylesheet("color: #d9534f;")
+                )
             elif startup_impact_s >= IMPACT_WARN_THRESHOLD_S:
-                self.startup_impact_label.setStyleSheet("color: #f0ad4e;")
+                self.startup_impact_label.setStyleSheet(
+                    shown_stylesheet("color: #f0ad4e;")
+                )
             else:
-                self.startup_impact_label.setStyleSheet("color: #5cb85c;")
+                self.startup_impact_label.setStyleSheet(
+                    shown_stylesheet("color: #5cb85c;")
+                )
             self.startup_impact_label.setToolTip(
                 item_data.__dict__.get("startup_impact_tooltip", "")
             )
@@ -770,10 +808,41 @@ class ModListItemInner(QWidget):
             self.main_label.style().unpolish(self.main_label)
             self.main_label.style().polish(self.main_label)
 
+        self.show_symbol(getattr(item_data, "mod_symbol", None))
+        self.refresh_indicator_icons()
         new_icon_count = self.count_icons(self)
         if new_icon_count != self._last_icon_count:
             self._resize_text_after_icon_toggle(icon_count=new_icon_count)
             self._last_icon_count = new_icon_count
+
+    def show_mod_color(
+        self,
+        color: QColor | None,
+        has_symbol: bool = False,
+        stylesheet: str | None = None,
+    ) -> None:
+        """Record the mod's color and paint it on the row, unless the
+        settings keep a color off the row. `stylesheet` paints what the
+        plain text and background forms cannot, such as a gradient."""
+        self.mod_color = color
+        if color is None or not mod_marks.color_stays_on_the_row(
+            self.settings, has_symbol
+        ):
+            # A color was painted with a stylesheet, so it is cleared the
+            # same way
+            self.setStyleSheet("")
+            return
+        if stylesheet is None:
+            name = shown_color(color).name()
+            if self.settings.color_background_instead_of_text_toggle:
+                stylesheet = f"background: {name};"
+            else:
+                stylesheet = f"color: {name};"
+        else:
+            # A stylesheet built elsewhere, such as a gradient, carries
+            # stored colors too, so it is corrected as well
+            stylesheet = shown_stylesheet(stylesheet)
+        self.setStyleSheet(stylesheet)
 
     def handle_mod_color_change(
         self, item: CustomListWidgetItem | None = None, init: bool = False
@@ -786,43 +855,62 @@ class ModListItemInner(QWidget):
         :param init: bool, if running inside __init__ method, uses class attribute.
 
         """
-        new_mod_color_name: str | None = None
-        if self.settings.color_background_instead_of_text_toggle:
-            # Color background
-            if init:
-                if self.mod_color:
-                    new_mod_color_name = self.mod_color.name()
-                    self.setStyleSheet(f"background: {new_mod_color_name};")
-            elif item:
-                item_data = item.data(Qt.ItemDataRole.UserRole)
-                new_mod_color_name = item_data["mod_color"].name()
-                self.mod_color = item_data[
-                    "mod_color"
-                ]  # Update mod color in ModListItemInner
-                self.setStyleSheet(f"background: {new_mod_color_name};")
-        else:
-            # Color text
-            if init:
-                if self.mod_color:
-                    new_mod_color_name = self.mod_color.name()
-                    self.setStyleSheet(f"color: {new_mod_color_name};")
-            elif item:
-                item_data = item.data(Qt.ItemDataRole.UserRole)
-                new_mod_color_name = item_data["mod_color"].name()
-                self.mod_color = item_data[
-                    "mod_color"
-                ]  # Update mod color in ModListItemInner
-                self.setStyleSheet(f"color: {new_mod_color_name};")
+        if init:
+            self.show_mod_color(self.mod_color)
+        elif item is not None:
+            item_data = item.data(Qt.ItemDataRole.UserRole)
+            has_symbol = bool(getattr(item_data, "mod_symbol", None))
+            color = item_data["mod_color"]
+            if mod_marks.color_moves_to_the_symbol(self.settings, has_symbol):
+                # A gradient carries no color for a symbol; the plain
+                # color stored beside it is the one that moves
+                color = getattr(item_data, "mod_color_plain", None) or color
+            self.show_mod_color(color, has_symbol=has_symbol)
 
     def handle_mod_color_reset(self) -> None:
         """
         Reset mod color to default (Background or Text) for *ModListItemInner*.
         """
-        # Need to reset custom colors this way because the color is set using setStyleSheet
-        # After reseting, the behavior for unpolish() and polish() works as expected
-        self.setStyleSheet("")
-        # Update ModListItemInner color
-        self.mod_color = None
+        self.show_mod_color(None)
+
+    def show_symbol(self, symbol: str | None) -> None:
+        """Show the mod's symbol before its name, in the color of the
+        name or, with Colored Symbols, in the mod's own color. Hide it
+        when the mod carries none or the Sorting Method hides symbols."""
+        self._symbol = symbol or None
+        if not symbol or not mod_marks.symbols_are_shown(self.settings):
+            self.symbol_label.setHidden(True)
+            return
+        icon = symbol_icon(symbol, self._symbol_color(), 20)
+        if icon is None:
+            self.symbol_label.setHidden(True)
+            return
+        self.symbol_label.setPixmap(icon.pixmap(QSize(20, 20)))
+        self.symbol_label.setToolTip(symbol_label(symbol or ""))
+        self.symbol_label.setHidden(False)
+
+    def _symbol_color(self) -> QColor:
+        """The color the row's symbol is drawn in: the mod's own color
+        where it colors the name or has moved onto the symbol, else the
+        color of the name."""
+        color = self.mod_color
+        has_symbol = self._symbol is not None
+        # A gradient paints a background and no color of its own, so a
+        # symbol never takes its color from one
+        if (
+            color is not None
+            and color.alpha() > 0
+            and (
+                mod_marks.color_moves_to_the_symbol(self.settings, has_symbol)
+                or (
+                    mod_marks.color_stays_on_the_row(self.settings, has_symbol)
+                    and not self.settings.color_background_instead_of_text_toggle
+                )
+            )
+        ):
+            return shown_color(QColor(color))
+        self.main_label.ensurePolished()
+        return self.main_label.palette().color(QPalette.ColorRole.WindowText)
 
     def update_tags_label(self, tags: list[str] | None = None) -> None:
         if tags is None:
@@ -1194,6 +1282,21 @@ class ModListIcons:
                 else QIcon(str(cls._data_path / "AppIcon_b.png"))
             )
         return cls._clear_icon
+
+
+# Every status icon at the size a row shows it, corrected and scaled once
+_INDICATORS: dict[int, QPixmap] = {}
+
+
+def _indicator_pixmap(icon: QIcon) -> QPixmap:
+    """A status icon at the size a row shows it, its colors corrected for
+    the color vision deficiency in effect."""
+    shown = shown_icon(icon)
+    pixmap = _INDICATORS.get(shown.cacheKey())
+    if pixmap is None:
+        pixmap = shown.pixmap(QSize(20, 20))
+        _INDICATORS[shown.cacheKey()] = pixmap
+    return pixmap
 
 
 class ModListMimeData(QMimeData):
@@ -1859,6 +1962,10 @@ class ModListWidget(QListWidget):
             change_mod_color_action = None
             # Reset mod color
             reset_mod_color_action = None
+            # Change mod symbol
+            change_mod_symbol_action = None
+            # Reset mod symbol
+            reset_mod_symbol_action = None
             # Tags
             add_mod_tags_action = None
             replace_mod_tags_action = None
@@ -1899,6 +2006,11 @@ class ModListWidget(QListWidget):
                     change_mod_color_action.setText(self.tr("Change mod color"))
                     reset_mod_color_action = QAction()
                     reset_mod_color_action.setText(self.tr("Reset mod color"))
+                    # Change mod symbol action
+                    change_mod_symbol_action = QAction()
+                    change_mod_symbol_action.setText(self.tr("Change mod symbol"))
+                    reset_mod_symbol_action = QAction()
+                    reset_mod_symbol_action.setText(self.tr("Reset mod symbol"))
 
                     add_mod_tags_action = QAction()
                     add_mod_tags_action.setText(self.tr("Add new tags..."))
@@ -2075,6 +2187,11 @@ class ModListWidget(QListWidget):
                         reset_mod_color_action = QAction()
                         # jscpd:ignore-start
                         reset_mod_color_action.setText("Reset mod colors")
+                        # Change mod symbol action
+                        change_mod_symbol_action = QAction()
+                        change_mod_symbol_action.setText(self.tr("Change mod symbols"))
+                        reset_mod_symbol_action = QAction()
+                        reset_mod_symbol_action.setText(self.tr("Reset mod symbols"))
 
                         add_mod_tags_action = QAction()
                         add_mod_tags_action.setText(self.tr("Add new tags..."))
@@ -2187,6 +2304,10 @@ class ModListWidget(QListWidget):
                 context_menu.addAction(change_mod_color_action)
             if reset_mod_color_action:
                 context_menu.addAction(reset_mod_color_action)
+            if change_mod_symbol_action:
+                context_menu.addAction(change_mod_symbol_action)
+            if reset_mod_symbol_action:
+                context_menu.addAction(reset_mod_symbol_action)
 
             if add_mod_tags_action or replace_mod_tags_action or remove_mod_tags_action:
                 tags_menu = QMenu(title=self.tr("Tags"))
@@ -2661,6 +2782,26 @@ class ModListWidget(QListWidget):
                     new_color = color_dlg.getColor()
                     self.SaveUserCustomColors(color_dlg)
                     invalid_color = not new_color.isValid()
+                # The symbol picker opens once for the whole selection, and
+                # the choice applies to every selected mod
+                if action == change_mod_symbol_action:
+                    first_data = (
+                        selected_items[0].data(Qt.ItemDataRole.UserRole)
+                        if len(selected_items) == 1
+                        else None
+                    )
+                    new_symbol = SymbolDialog.get_symbol(
+                        parent=self,
+                        current=getattr(first_data, "mod_symbol", None) or "",
+                    )
+                    if new_symbol is not None:
+                        self.change_all_mod_symbols(
+                            list(all_selected_paths.values()), new_symbol
+                        )
+                    return True
+                if action == reset_mod_symbol_action:
+                    self.reset_all_mod_symbols(list(all_selected_paths.values()))
+                    return True
                 if action in self.deletion_sub_menu.actions():
                     # Deletion menu handles whatever action it was, exit now
                     return True
@@ -3037,6 +3178,9 @@ class ModListWidget(QListWidget):
             widget.toggle_warning_signal.connect(self.toggle_warning)
             widget.toggle_error_signal.connect(self.toggle_warning)
             item.setSizeHint(widget.sizeHint())
+            # Column 1: the widget's minimum size overflows its cell, and
+            # on column 0 that overflow covered the row checkbox. Placing
+            # it on the Name column keeps the checkbox fully visible.
             self.setItemWidget(item, widget)
 
             # Apply translation status if enabled
@@ -4141,6 +4285,9 @@ class ModListWidget(QListWidget):
         item = self.item(current_mod_index)
         item_data = item.data(Qt.ItemDataRole.UserRole)
         item_data["mod_color"] = new_color
+        # Manual picks outrank category colors; the flag keeps styling
+        # passes from overwriting the choice on the next refresh
+        item_data["mod_color_hand_picked"] = True
         item.setData(Qt.ItemDataRole.UserRole, item_data)
         auxdb_update_mod_color(self.settings, uuid, new_color)
 
@@ -4151,6 +4298,7 @@ class ModListWidget(QListWidget):
             item = self.item(current_mod_index)
             item_data = item.data(Qt.ItemDataRole.UserRole)
             item_data["mod_color"] = new_color
+            item_data["mod_color_hand_picked"] = True
             item.setData(Qt.ItemDataRole.UserRole, item_data)
             uuid_to_color[uuid] = new_color
         auxdb_update_all_mod_colors(self.settings, uuid_to_color)
@@ -4160,6 +4308,8 @@ class ModListWidget(QListWidget):
         item = self.item(current_mod_index)
         item_data = item.data(Qt.ItemDataRole.UserRole)
         item_data["mod_color"] = None
+        # A reset gives the category color back its rank
+        item_data["mod_color_hand_picked"] = False
         # jscpd:ignore-start
         item.setData(Qt.ItemDataRole.UserRole, item_data)
         auxdb_update_mod_color(self.settings, uuid, None)
@@ -4172,9 +4322,45 @@ class ModListWidget(QListWidget):
             item = self.item(current_mod_index)
             item_data = item.data(Qt.ItemDataRole.UserRole)
             item_data["mod_color"] = None
+            item_data["mod_color_hand_picked"] = False
             item.setData(Qt.ItemDataRole.UserRole, item_data)
             uuid_to_color[uuid] = None
         auxdb_update_all_mod_colors(self.settings, uuid_to_color)
+
+    def change_mod_symbol(self, uuid: str, symbol: str) -> None:
+        self.change_all_mod_symbols([uuid], symbol)
+
+    def change_all_mod_symbols(self, uuids: list[str], symbol: str) -> None:
+        """Give mods a symbol of their own; an empty one leaves them
+        with none."""
+        self._apply_mod_symbols(
+            {uuid: symbol or None for uuid in uuids}, hand_picked=bool(symbol)
+        )
+
+    def reset_mod_symbol(self, uuid: str) -> None:
+        self.reset_all_mod_symbols([uuid])
+
+    def reset_all_mod_symbols(self, uuids: list[str]) -> None:
+        """Drop the mods' own symbols, so that the symbols of their
+        categories, where they have one, return."""
+        self._apply_mod_symbols({uuid: None for uuid in uuids}, hand_picked=False)
+
+    def _apply_mod_symbols(
+        self, symbols: dict[str, str | None], hand_picked: bool
+    ) -> None:
+        """Store each mod's symbol on its row and in the auxiliary
+        database."""
+        for uuid, symbol in symbols.items():
+            item = self.item(self.paths.index(uuid))
+            item_data = item.data(Qt.ItemDataRole.UserRole)
+            # A hand-picked symbol outranks its category's; the flag keeps
+            # later styling passes from replacing it
+            item_data["mod_symbol"] = symbol
+            item_data["mod_symbol_hand_picked"] = hand_picked
+            if not hand_picked:
+                item_data["mod_symbol"] = _category_symbol_for(self.settings, uuid)
+            item.setData(Qt.ItemDataRole.UserRole, item_data)
+        auxdb_update_mod_symbols(self.settings, symbols)
 
     def get_common_selected_tags(self, uuids: list[str]) -> set[str]:
         common_tags: set[str] | None = None
@@ -4562,14 +4748,14 @@ class ModsPanel(QWidget):
         self.warnings_errors_layout = QHBoxLayout()
         self.warnings_errors_layout.setSpacing(2)
         self.warnings_icon: QLabel = QLabel()
-        self.warnings_icon.setPixmap(ModListIcons.warning_icon().pixmap(QSize(20, 20)))
+        self.warnings_icon.setPixmap(_indicator_pixmap(ModListIcons.warning_icon()))
         self.warnings_text: AdvancedClickableQLabel = AdvancedClickableQLabel(
             self.tr("0 warnings")
         )
         self.warnings_text.setObjectName("summaryValue")
         self.warnings_text.setToolTip(self.tr("Click to only show mods with warnings"))
         self.errors_icon: QLabel = QLabel()
-        self.errors_icon.setPixmap(ModListIcons.error_icon().pixmap(QSize(20, 20)))
+        self.errors_icon.setPixmap(_indicator_pixmap(ModListIcons.error_icon()))
         self.errors_text: AdvancedClickableQLabel = AdvancedClickableQLabel("0 errors")
         self.errors_text.setObjectName("summaryValue")
         self.errors_text.setToolTip(self.tr("Click to only show mods with errors"))
@@ -4592,9 +4778,9 @@ class ModsPanel(QWidget):
         self.news_layout = QHBoxLayout()
         self.new_icon: QLabel = QLabel()
         self.new_icon.setPixmap(
-            QIcon(
-                str(AppInfo().theme_data_folder / "default-icons" / "new.png")
-            ).pixmap(QSize(20, 20))
+            _indicator_pixmap(
+                QIcon(str(AppInfo().theme_data_folder / "default-icons" / "new.png"))
+            )
         )
         self.new_text: AdvancedClickableQLabel = AdvancedClickableQLabel(
             self.tr("0 new")
@@ -4609,7 +4795,7 @@ class ModsPanel(QWidget):
         # Recently-updated mods label (next to new mods)
         self.updated_layout = QHBoxLayout()
         self.updated_icon: QLabel = QLabel()
-        self.updated_icon.setPixmap(ModListIcons.updated_icon().pixmap(QSize(20, 20)))
+        self.updated_icon.setPixmap(_indicator_pixmap(ModListIcons.updated_icon()))
         self.updated_text: AdvancedClickableQLabel = AdvancedClickableQLabel(
             self.tr("0 updated")
         )

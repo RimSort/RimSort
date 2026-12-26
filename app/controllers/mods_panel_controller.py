@@ -209,21 +209,12 @@ class ModsPanelController(QObject):
         self.mods_panel.inactive_mods_list.reset_all_mod_colors(inactive_paths)
 
     def _on_change_mod_coloring_mode(self) -> None:
-        active_mods = self.mods_panel.active_mods_list.get_all_mod_list_items()
-        inactive_mods = self.mods_panel.inactive_mods_list.get_all_mod_list_items()
-        for mod in active_mods:
-            mod_data = mod.data(Qt.ItemDataRole.UserRole)
-            uuid = mod_data["path"]
-            mod_color = mod_data["mod_color"]
-            if mod_color:
-                self.mods_panel.active_mods_list.change_mod_color(uuid, mod_color)
-
-        for mod in inactive_mods:
-            mod_data = mod.data(Qt.ItemDataRole.UserRole)
-            uuid = mod_data["path"]
-            mod_color = mod_data["mod_color"]
-            if mod_color:
-                self.mods_panel.inactive_mods_list.change_mod_color(uuid, mod_color)
+        # A row repaints from the color it already holds, since only the
+        # painting moved, between text and background. Nothing is stored: a
+        # category color must not become a user choice in the auxiliary
+        # database.
+        self.mods_panel.active_mods_list.repolish_all_items()
+        self.mods_panel.inactive_mods_list.repolish_all_items()
 
     @Slot()
     def _change_visibility_of_mods_with_warnings_errors(self, type: str) -> None:
