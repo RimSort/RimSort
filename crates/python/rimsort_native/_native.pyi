@@ -51,6 +51,9 @@ class SteamClient:
     ) -> list[tuple[str, int, str | None]]:
         """Run ``action`` on the Workshop items ``ids`` and wait for the results.
 
+        Unsubscribing takes a few seconds longer than Steam needs to answer, as it
+        is repeated for items that Steam subscribes to again by itself.
+
         Resubscribing unsubscribes from, subscribes to and downloads the items,
         finishing each stage for all of them before the next. Waits up to 30
         seconds for results after the last request.

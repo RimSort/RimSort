@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use rimsort_core::clock::SystemClock;
 use rimsort_core::subscriptions::{Failure, Operation, Outcome, Workshop};
-use steamworks::{Client, PublishedFileId, SteamError};
+use steamworks::{Client, ItemState, PublishedFileId, SteamError};
 
 use crate::app_dependencies::{self, QueryError};
 
@@ -149,6 +149,11 @@ impl Workshop for SteamClient {
 
     fn download(&self, id: u64) -> bool {
         self.client.ugc().download_item(PublishedFileId(id), true)
+    }
+
+    fn is_subscribed(&self, id: u64) -> bool {
+        let state = self.client.ugc().item_state(PublishedFileId(id));
+        state.contains(ItemState::SUBSCRIBED)
     }
 
     fn poll(&self) -> Vec<Outcome> {

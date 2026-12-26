@@ -10,6 +10,11 @@ use crate::clock::Clock;
 const REQUEST_INTERVAL: Duration = Duration::from_millis(100);
 /// Pause between the stages of a resubscribe, for Steam to act on each one.
 const STAGE_WAIT: Duration = Duration::from_secs(1);
+/// Pause before unsubscribing. Steam fetches the list of subscribed items when a
+/// client connects, and subscribes again to any that it had when it was asked.
+const LIST_WAIT: Duration = Duration::from_secs(2);
+/// How often to unsubscribe from items that Steam subscribed to again.
+const UNSUBSCRIBE_ATTEMPTS: usize = 3;
 /// How long to wait for results once every request is sent.
 const RESULT_TIMEOUT: Duration = Duration::from_secs(30);
 
@@ -87,14 +92,16 @@ pub trait Workshop {
     fn unsubscribe(&self, id: u64);
     /// Download an item before others, returning whether Steam accepted.
     fn download(&self, id: u64) -> bool;
+    /// Return whether Steam considers an item subscribed to.
+    fn is_subscribed(&self, id: u64) -> bool;
     /// Return the results that arrived since the last call.
     fn poll(&self) -> Vec<Outcome>;
 }
 
 /// Run `action` on every item in `ids`, reporting progress to `on_event`.
 ///
-/// Returns one outcome per operation, in the order they ended. Repeated IDs
-/// are handled once.
+/// Returns one outcome per request, in the order they ended. Repeated IDs are
+/// handled once, but unsubscribing is repeated if Steam subscribes again.
 ///
 /// A resubscribe finishes each stage for all items before starting the next:
 /// mixing them lets Steam subscribe before it has unsubscribed, which leaves
@@ -116,15 +123,19 @@ pub fn run(
         outcomes: Vec::new(),
     };
     match action {
-        Action::Subscribe => run.request_all(Operation::Subscribe, &ids),
-        Action::Unsubscribe => run.request_all(Operation::Unsubscribe, &ids),
-        Action::Resubscribe if ids.is_empty() => {}
+        Action::Subscribe => {
+            run.request_all(Operation::Subscribe, &ids);
+            run.wait_for_results();
+        }
+        Action::Unsubscribe | Action::Resubscribe if ids.is_empty() => {}
+        Action::Unsubscribe => run.unsubscribe_all(ids),
         Action::Resubscribe => {
             run.request_all(Operation::Unsubscribe, &ids);
             run.wait(STAGE_WAIT);
             run.request_all(Operation::Subscribe, &ids);
             run.wait(STAGE_WAIT);
             run.request_all(Operation::Download, &ids);
+            run.wait_for_results();
         }
     }
     run.finish()
@@ -168,6 +179,27 @@ impl<W: Workshop, C: Clock, F: FnMut(Event<'_>)> Run<'_, W, C, F> {
         }
     }
 
+    fn unsubscribe_all(&mut self, mut ids: Vec<u64>) {
+        self.wait(LIST_WAIT);
+        for _ in 0..UNSUBSCRIBE_ATTEMPTS {
+            self.request_all(Operation::Unsubscribe, &ids);
+            self.wait_for_results();
+            self.wait(STAGE_WAIT);
+            // Repeating a request that failed or got no answer is no use.
+            ids.retain(|&id| {
+                self.workshop.is_subscribed(id)
+                    && self
+                        .outcomes
+                        .iter()
+                        .rfind(|o| o.id == id)
+                        .is_some_and(|o| o.result.is_ok())
+            });
+            if ids.is_empty() {
+                break;
+            }
+        }
+    }
+
     /// Wait for the whole of `duration`, collecting results meanwhile.
     fn wait(&mut self, duration: Duration) {
         let end = self.clock.now() + duration;
@@ -194,13 +226,17 @@ impl<W: Workshop, C: Clock, F: FnMut(Event<'_>)> Run<'_, W, C, F> {
     }
 
     /// Wait for the remaining results, up to the timeout.
-    fn finish(mut self) -> Vec<Outcome> {
+    fn wait_for_results(&mut self) {
         let end = self.clock.now() + RESULT_TIMEOUT;
         self.collect();
         while !self.pending.is_empty() && self.clock.now() < end {
             self.clock.sleep(REQUEST_INTERVAL);
             self.collect();
         }
+    }
+
+    /// Give up on the results that did not come.
+    fn finish(mut self) -> Vec<Outcome> {
         for (operation, id) in std::mem::take(&mut self.pending) {
             self.end(Outcome {
                 operation,
@@ -227,6 +263,8 @@ mod tests {
         answers: RefCell<Vec<Outcome>>,
         silent: Vec<u64>,
         failing: Vec<u64>,
+        /// How often to unsubscribe from each item before Steam sticks to it.
+        unsubscribes_needed: usize,
     }
 
     impl<'a> FakeWorkshop<'a> {
@@ -237,6 +275,7 @@ mod tests {
                 answers: RefCell::default(),
                 silent: Vec::new(),
                 failing: Vec::new(),
+                unsubscribes_needed: 1,
             }
         }
 
@@ -272,6 +311,11 @@ mod tests {
         fn download(&self, id: u64) -> bool {
             self.call(Operation::Download, id);
             !self.failing.contains(&id)
+        }
+        fn is_subscribed(&self, id: u64) -> bool {
+            let calls = self.order();
+            let unsubscribes = calls.iter().filter(|c| **c == (Unsubscribe, id));
+            unsubscribes.count() < self.unsubscribes_needed
         }
         fn poll(&self) -> Vec<Outcome> {
             self.answers.take()
@@ -313,11 +357,46 @@ mod tests {
     }
 
     #[test]
+    fn unsubscribing_lets_steam_fetch_its_list_first() {
+        let clock = ManualClock::default();
+        let workshop = FakeWorkshop::new(&clock);
+        run(&workshop, &clock, Action::Unsubscribe, &[1, 2], |_| {});
+        assert_eq!(workshop.order(), [(Unsubscribe, 1), (Unsubscribe, 2)]);
+        assert_eq!(workshop.calls.borrow()[0].2, LIST_WAIT);
+    }
+
+    #[test]
+    fn unsubscribing_is_repeated_if_steam_subscribes_again() {
+        let clock = ManualClock::default();
+        let mut workshop = FakeWorkshop::new(&clock);
+        workshop.unsubscribes_needed = 2;
+        run(&workshop, &clock, Action::Unsubscribe, &[1], |_| {});
+        assert_eq!(workshop.order(), [(Unsubscribe, 1); 2]);
+        workshop.unsubscribes_needed = usize::MAX;
+        workshop.calls.take();
+        run(&workshop, &clock, Action::Unsubscribe, &[1], |_| {});
+        assert_eq!(workshop.order(), [(Unsubscribe, 1); UNSUBSCRIBE_ATTEMPTS]);
+    }
+
+    #[test]
+    fn failed_unsubscribes_are_not_repeated() {
+        let clock = ManualClock::default();
+        let mut workshop = FakeWorkshop::new(&clock);
+        workshop.unsubscribes_needed = usize::MAX;
+        workshop.failing = vec![1];
+        workshop.silent = vec![2];
+        let outcomes = run(&workshop, &clock, Action::Unsubscribe, &[1, 2], |_| {});
+        assert_eq!(workshop.order(), [(Unsubscribe, 1), (Unsubscribe, 2)]);
+        assert_eq!(outcomes[1].result, Err(Failure::TimedOut));
+        assert!(clock.now() < RESULT_TIMEOUT * 2);
+    }
+
+    #[test]
     fn unanswered_requests_time_out() {
         let clock = ManualClock::default();
         let mut workshop = FakeWorkshop::new(&clock);
         workshop.silent = vec![2];
-        let outcomes = run(&workshop, &clock, Action::Unsubscribe, &[1, 2], |_| {});
+        let outcomes = run(&workshop, &clock, Action::Subscribe, &[1, 2], |_| {});
         assert_eq!(clock.now(), REQUEST_INTERVAL + RESULT_TIMEOUT);
         assert_eq!(outcomes[0].result, Ok(()));
         assert_eq!(
