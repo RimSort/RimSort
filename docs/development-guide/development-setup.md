@@ -31,6 +31,7 @@ Your OS needs to be one that PySide6 supports. As an example, we use the followi
 - Linux:
   - `ubuntu-22.04`
   - `ubuntu-24.04`
+  - `ubuntu-26.04`
 - macOS builds:
   - `macos-latest` (arm)
 - Windows:

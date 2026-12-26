@@ -30,6 +30,11 @@ jobs:
             artifact: Ubuntu-24.04_x86_64
             directory: RimSort
             platform: linux24
+          # v1.17.4 has no Ubuntu 26.04 archive, so upgrade from the 24.04 one.
+          - os: ubuntu-26.04
+            artifact: Ubuntu-26.04_x86_64
+            directory: RimSort
+            platform: linux24
     defaults:
       run:
         shell: pwsh

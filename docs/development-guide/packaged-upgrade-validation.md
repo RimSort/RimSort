@@ -8,7 +8,7 @@ permalink: development-guide/packaged-upgrade-validation
 # Packaged Upgrade Validation
 
 The post-build upgrade matrix exercises the actual packaged updater on Windows,
-macOS arm64 and Ubuntu 22.04/24.04. It complements the native AppImage tests and the
+macOS arm64 and Ubuntu 22.04/24.04/26.04. It complements the native AppImage tests and the
 [MSI installation tests](msi-validation).
 
 ## Automated contract
