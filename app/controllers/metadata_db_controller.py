@@ -1,15 +1,20 @@
 from collections.abc import Iterable
+from itertools import batched
 from pathlib import Path
 from typing import Any
 
 from loguru import logger
-from sqlalchemy import create_engine, text
+from sqlalchemy import create_engine, select, text
+from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import Session, selectinload, sessionmaker
 
 from app.models.metadata.metadata_db import AuxMetadataEntry, Base
 from app.models.metadata.metadata_structure import ModType
 from app.utils.steam.steamfiles.wrapper import acf_to_dict
+
+# Just under SQLite's default limit of 32,766 parameters per statement
+MAX_PATHS_PER_QUERY = 30_000
 
 
 class MetadataDbController:
@@ -153,6 +158,8 @@ class AuxMetadataController(MetadataDbController):
     def get(session: Session, item_path: Path | str) -> AuxMetadataEntry | None:
         """Get an aux metadata entry by the key path.
 
+        Entries already loaded in ``session`` are returned without a query.
+
         :param session: The database session.
         :type session: Session
         :param item_path: The key path.
@@ -163,11 +170,7 @@ class AuxMetadataController(MetadataDbController):
         if isinstance(item_path, Path):
             item_path = str(item_path)
 
-        return (
-            session.query(AuxMetadataEntry)
-            .filter(AuxMetadataEntry.path == item_path)
-            .first()
-        )
+        return session.get(AuxMetadataEntry, item_path)
 
     @staticmethod
     def get_or_create(session: Session, item_path: Path | str) -> AuxMetadataEntry:
@@ -209,6 +212,43 @@ class AuxMetadataController(MetadataDbController):
                 raise
 
         return entry
+
+    @staticmethod
+    def get_or_create_many(
+        session: Session, item_paths: Iterable[str]
+    ) -> list[AuxMetadataEntry]:
+        """Get or create the aux metadata entries for many key paths at once.
+
+        Tags are loaded too. While the returned entries are referenced, ``get``
+        on the same session finds them without a query. New entries are not
+        committed.
+
+        :param session: The database session.
+        :param item_paths: The key paths.
+        :return: The aux metadata entries, in no particular order.
+        """
+
+        def load(paths: set[str]) -> list[AuxMetadataEntry]:
+            entries: list[AuxMetadataEntry] = []
+            for batch in batched(paths, MAX_PATHS_PER_QUERY):
+                stmt = (
+                    select(AuxMetadataEntry)
+                    .where(AuxMetadataEntry.path.in_(batch))
+                    .options(selectinload(AuxMetadataEntry.tags))
+                )
+                entries += session.scalars(stmt)
+            return entries
+
+        paths = set(item_paths)
+        entries = load(paths)
+        missing = paths - {entry.path for entry in entries}
+        if missing:
+            session.execute(
+                insert(AuxMetadataEntry).on_conflict_do_nothing(),
+                [{"path": path} for path in missing],
+            )
+            entries += load(missing)
+        return entries
 
     @staticmethod
     def get_value_equals(

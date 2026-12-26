@@ -59,6 +59,7 @@ def _make_active_mod_list(
     widget.metadata_controller = metadata_controller
     widget.paths = paths
     widget.ignore_warning_list = []
+    widget._defer_visible_widgets = False
 
     for path in paths:
         item_data = object.__new__(CustomListWidgetItemMetadata)
