@@ -25,6 +25,7 @@ dependencies = [
     "pyside6==6.12.0",
     "rapidfuzz>=3.14.3",
     "requests==2.34.2",
+    "rimsort-native==0.0.0+workspace", # local version: never resolvable from PyPI
     "sqlalchemy>=2.1.1",
     "steam==1.4.4",
     "steamfiles",
@@ -34,6 +35,7 @@ dependencies = [
 ]
 
 [tool.uv.sources]
+rimsort-native = { workspace = true }
 steamfiles = { git = "https://github.com/RimSort/steamfiles" }
 nuitka = { git = "https://github.com/Nuitka/Nuitka", tag = "4.3.5" }
 
@@ -66,6 +68,10 @@ dev = [
 build = [
     "nuitka==4.3.1",
 ]
+
+[tool.uv.workspace]
+# The rimsort_native Rust extension (crates/): built by maturin during `uv sync`.
+members = ["crates"]
 
 [tool.uv]
 environments = [

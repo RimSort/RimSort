@@ -12,6 +12,12 @@ supported-markers = [
     "sys_platform == 'win32'",
 ]
 
+[manifest]
+members = [
+    "rimsort",
+    "rimsort-native",
+]
+
 [[package]]
 name = "aiohappyeyeballs"
 version = "2.7.1"
@@ -1339,6 +1345,7 @@ dependencies = [
     { name = "pyside6" },
     { name = "rapidfuzz" },
     { name = "requests" },
+    { name = "rimsort-native" },
     { name = "sqlalchemy" },
     { name = "steam" },
     { name = "steamfiles" },
@@ -1396,6 +1403,7 @@ requires-dist = [
     { name = "pyside6", specifier = "==6.12.0" },
     { name = "rapidfuzz", specifier = ">=3.14.3" },
     { name = "requests", specifier = "==2.34.2" },
+    { name = "rimsort-native", editable = "crates" },
     { name = "sqlalchemy", specifier = ">=2.1.1" },
     { name = "steam", specifier = "==1.4.4" },
     { name = "steamfiles", git = "https://github.com/RimSort/steamfiles" },
@@ -1429,6 +1437,11 @@ dev = [
     { name = "types-requests", specifier = ">=2.33.0.20260712" },
     { name = "types-toposort", specifier = ">=1.10.0.20250401" },
 ]
+
+[[package]]
+name = "rimsort-native"
+version = "0.0.0+workspace"
+source = { editable = "crates" }
 
 [[package]]
 name = "ruff"

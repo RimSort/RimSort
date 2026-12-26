@@ -64,6 +64,13 @@ jobs:
         with:
           enable-cache: false
 
+      # uv builds the rimsort_native extension (crates/) during sync;
+      # install the toolchain pinned in rust-toolchain.toml first.
+      - name: Install Rust toolchain
+        shell: bash
+        working-directory: ${{ env.MSI_TEST_ROOT }}/repo
+        run: rustup toolchain install
+
       - name: Validate MSI installation and upgrade
         id: validate
         working-directory: ${{ env.MSI_TEST_ROOT }}/repo

@@ -82,6 +82,13 @@ jobs:
         with:
           enable-cache: false
 
+      # uv builds the rimsort_native extension (crates/) during sync;
+      # install the toolchain pinned in rust-toolchain.toml first.
+      - name: Install Rust toolchain
+        shell: bash
+        working-directory: ${{ env.RIMSORT_UPGRADE_ROOT }}/repo
+        run: rustup toolchain install
+
       - name: Install Linux GUI test tools
         if: runner.os == 'Linux'
         shell: bash

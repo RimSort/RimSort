@@ -66,3 +66,9 @@ ltex.dictionary*
 # direnv (.envrc.local holds personal overrides)
 /.direnv/
 /.envrc.local
+
+# Rust
+/target/
+# extension maturin builds into the editable rimsort_native package
+/crates/python/rimsort_native/*.pyd
+/crates/python/rimsort_native/*.so

@@ -9,7 +9,8 @@
   "noProgress": true,
   "globs": [
     "docs/**/*.md",
-    "*.md"
+    "*.md",
+    "crates/**/*.md"
   ],
   "ignores": [
     "LICENSE.md"

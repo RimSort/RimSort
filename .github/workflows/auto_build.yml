@@ -11,6 +11,8 @@ on:
       - master
     paths:
       - "app/**"
+      - "crates/**"
+      - "Cargo.lock"
       - "distribute.py"
       - "requirements*.txt"
   merge_group:
@@ -74,6 +76,11 @@ jobs:
     permissions:
       contents: read
     uses: ./.github/workflows/pytest.yml
+
+  pre-rust:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/rust.yml
 
   pre-build:
     uses: ./.github/workflows/get_version_info.yml
@@ -206,6 +213,7 @@ jobs:
       - detect-changes
       - pre-pyright
       - pre-test
+      - pre-rust
       - pre-build
       - attested-build
       - non-attested-build
@@ -220,6 +228,7 @@ jobs:
           results=(
             "${{ needs.pre-pyright.result }}"
             "${{ needs.pre-test.result }}"
+            "${{ needs.pre-rust.result }}"
             "${{ needs.pre-build.result }}"
             "${{ needs.attested-build.result }}"
             "${{ needs.non-attested-build.result }}"

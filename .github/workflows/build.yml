@@ -90,7 +90,7 @@ jobs:
         uses: PaulHatch/semantic-version@v6.0.7
         with:
           version_format: "${{ inputs.version_format }}"
-          change_path: "app libs submodules themes"
+          change_path: "app crates libs submodules themes"
 
       - name: Make (overwrite) version.xml
         id: version_xml
@@ -119,6 +119,12 @@ jobs:
         with:
           enable-cache: true
           activate-environment: true
+
+      # uv builds the rimsort_native extension (crates/) during sync;
+      # install the toolchain pinned in rust-toolchain.toml first.
+      - name: Install Rust toolchain
+        shell: bash
+        run: rustup toolchain install
 
       - name: Install Dependencies
         shell: bash
