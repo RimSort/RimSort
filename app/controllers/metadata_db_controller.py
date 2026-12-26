@@ -1,4 +1,5 @@
 from collections.abc import Iterable
+from itertools import batched
 from pathlib import Path
 from typing import Any
 
@@ -11,6 +12,9 @@ from sqlalchemy.orm import Session, selectinload, sessionmaker
 from app.models.metadata.metadata_db import AuxMetadataEntry, Base
 from app.models.metadata.metadata_structure import ModType
 from app.utils.steam.steamfiles.wrapper import acf_to_dict
+
+# Just under SQLite's default limit of 32,766 parameters per statement
+MAX_PATHS_PER_QUERY = 30_000
 
 
 class MetadataDbController:
@@ -225,12 +229,15 @@ class AuxMetadataController(MetadataDbController):
         """
 
         def load(paths: set[str]) -> list[AuxMetadataEntry]:
-            stmt = (
-                select(AuxMetadataEntry)
-                .where(AuxMetadataEntry.path.in_(paths))
-                .options(selectinload(AuxMetadataEntry.tags))
-            )
-            return list(session.scalars(stmt))
+            entries: list[AuxMetadataEntry] = []
+            for batch in batched(paths, MAX_PATHS_PER_QUERY):
+                stmt = (
+                    select(AuxMetadataEntry)
+                    .where(AuxMetadataEntry.path.in_(batch))
+                    .options(selectinload(AuxMetadataEntry.tags))
+                )
+                entries += session.scalars(stmt)
+            return entries
 
         paths = set(item_paths)
         entries = load(paths)

@@ -1,9 +1,11 @@
+import sqlite3
 from collections.abc import Generator
 from pathlib import Path
 
 import pytest
 from sqlalchemy import event
 
+from app.controllers import metadata_db_controller
 from app.controllers.metadata_db_controller import AuxMetadataController
 from app.models.metadata.metadata_db import AuxMetadataEntry, TagsEntry
 
@@ -83,6 +85,38 @@ def test_get_or_create_many(temp_db: AuxMetadataController) -> None:
     assert len(entries) == 2
     with temp_db.Session() as session:
         assert session.query(AuxMetadataEntry).count() == 2
+
+
+def test_get_or_create_many_stays_under_the_parameter_limit(
+    temp_db: AuxMetadataController, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    limit = 20
+    monkeypatch.setattr(metadata_db_controller, "MAX_PATHS_PER_QUERY", limit)
+    paths = {f"/mods/{i}" for i in range(limit * 2 + 5)}
+
+    with temp_db.Session() as session:
+        connection = session.connection().connection.driver_connection
+        assert isinstance(connection, sqlite3.Connection)
+        default_limit = connection.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, limit)
+        try:
+            created = temp_db.get_or_create_many(session, paths)
+            session.commit()
+            session.expunge_all()
+            loaded = temp_db.get_or_create_many(session, paths)
+        finally:
+            connection.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, default_limit)
+
+    assert len(created) == len(loaded) == len(paths)
+    assert {entry.path for entry in loaded} == paths
+
+
+def test_path_batches_fit_the_sqlite_parameter_limit() -> None:
+    connection = sqlite3.connect(":memory:")
+    try:
+        limit = connection.getlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER)
+    finally:
+        connection.close()
+    assert metadata_db_controller.MAX_PATHS_PER_QUERY <= limit
 
 
 def test_get_value_equals(temp_db: AuxMetadataController) -> None:
