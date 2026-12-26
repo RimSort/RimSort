@@ -79,6 +79,7 @@ from app.utils.rentry.wrapper import RentryImport
 from app.utils.schema import ModsConfigStatus, read_rimworld_mod_list
 from app.utils.startup_impact import invalidate_startup_impact_cache
 from app.utils.steam.availability import check_steam_available
+from app.utils.steam.snap import get_game_launch_env, get_snap_steam_home
 from app.utils.steam.steambrowser.browser import SteamBrowser
 from app.utils.steam.steamcmd.wrapper import SteamcmdInterface
 from app.utils.steam.steamworks.wrapper import (
@@ -439,7 +440,9 @@ class MainContent(QObject):
 
         :return: True when at least one path was filled and settings were saved.
         """
-        autodetect = PathAutodetectService()
+        autodetect = PathAutodetectService(
+            use_snap_steam=not self.settings.disable_snap_steam
+        )
         operating_system = SystemInfo().operating_system
         if operating_system == SystemInfo.OperatingSystem.MACOS:
             game_folder, config_folder, workshop_folder = autodetect.get_darwin_paths()
@@ -2601,10 +2604,16 @@ class MainContent(QObject):
             ):  # Actions can be added as multiprocessing.Process; implemented in util.steam.steamworks.wrapper
                 if instruction[0] == "launch_game_process":  # SW API init + game launch
                     self.steamworks_in_use = True
+                    instance = self.settings.instances[self.settings.current_instance]
                     steamworks_api_process = SteamworksGameLaunch(
                         game_install_path=instruction[1][0],
                         run_args=instruction[1][1],
                         _libs=libs_path,
+                        env=(
+                            None
+                            if self.settings.disable_snap_steam
+                            else get_game_launch_env(instance.config_folder)
+                        ),
                     )
                     # Start the Steamworks API Process
                     steamworks_api_process.start()
@@ -2632,6 +2641,11 @@ class MainContent(QObject):
                         action=instruction[0],
                         pfid_or_pfids=instruction[1],
                         _libs=libs_path,
+                        steam_home=(
+                            None
+                            if self.settings.disable_snap_steam
+                            else get_snap_steam_home()
+                        ),
                     )
                     handler.start()
                     handler.join()
@@ -3394,7 +3408,15 @@ class MainContent(QObject):
             # Launch game executable directly
             # This method ignores Steam overlay but respects custom run arguments
             logger.info("Launching game process without Steamworks API...")
-            launch_game_process(game_install_path=game_install_path, run_args=run_args)
+            launch_game_process(
+                game_install_path=game_install_path,
+                run_args=run_args,
+                env=(
+                    get_game_launch_env(instance.config_folder)
+                    if steam_client_integration and not self.settings.disable_snap_steam
+                    else None
+                ),
+            )
 
     @Slot()
     def _use_this_instead_clicked(self) -> None:

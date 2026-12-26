@@ -123,6 +123,7 @@ class DBBuilderCore:
         get_appid_deps: Whether to query DLC dependencies
         update: Whether to update existing DB (merge) or overwrite
         progress_callback: Optional callback for progress messages
+        use_snap_steam: Whether the Steam snap may be used to query DLC dependencies
     """
 
     def __init__(
@@ -134,6 +135,7 @@ class DBBuilderCore:
         get_appid_deps: bool = False,
         update: bool = False,
         progress_callback: Callable[[str], None] | None = None,
+        use_snap_steam: bool = True,
     ) -> None:
         self.apikey = apikey
         self.appid = appid
@@ -142,6 +144,7 @@ class DBBuilderCore:
         self.output_database_path = output_database_path
         self.publishedfileids: list[str] = []
         self.update = update
+        self.use_snap_steam = use_snap_steam
         self.progress_callback = progress_callback or (lambda msg: None)
 
     def run(self) -> bool:
@@ -172,6 +175,7 @@ class DBBuilderCore:
                 get_appid_deps=self.get_appid_deps,
                 callback=self.progress_callback,
                 output_database_path=self.output_database_path,
+                use_snap_steam=self.use_snap_steam,
             )
             # Compile PublishedFileIds
             dynamic_query.pfids_by_appid()

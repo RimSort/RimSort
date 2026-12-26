@@ -35,7 +35,9 @@ def patch_launch(monkeypatch: pytest.MonkeyPatch) -> list[tuple[Path, str]]:
     monkeypatch.setattr(main_content_panel.sys, "platform", "linux")
     calls: list[tuple[Path, str]] = []
 
-    def fake_launch_game_process(game_install_path: str, run_args: str = "") -> None:
+    def fake_launch_game_process(
+        game_install_path: str, run_args: str = "", env: dict[str, str] | None = None
+    ) -> None:
         calls.append((Path(game_install_path), run_args))
 
     monkeypatch.setattr(
@@ -419,3 +421,63 @@ def test_append_mod_list_cancel(
 
     # Calling this should log cancellation and return early
     mc._do_append_list_file_xml()
+
+
+@pytest.mark.parametrize(
+    ("integration", "disable_snap", "expected_env"),
+    [
+        (True, False, {"HOME": "/snap-home"}),
+        (True, True, None),
+        (False, False, None),
+    ],
+)
+def test_direct_launch_uses_snap_steam_env(
+    main_content: tuple[MainContent, list[bool]],
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    integration: bool,
+    disable_snap: bool,
+    expected_env: dict[str, str] | None,
+) -> None:
+    mc, _calls = main_content
+    mc.active_mods_uuids_last_save = list(mc.mods_panel.active_mods_list.paths)
+    instance = mc.settings.instances[mc.settings.current_instance]
+    instance.game_folder = str(tmp_path)
+    instance.config_folder = "/config"
+    instance.steam_client_integration = integration
+    mc.settings.disable_snap_steam = disable_snap
+    launch = Mock()
+    launch_env = Mock(return_value={"HOME": "/snap-home"})
+    monkeypatch.setattr(main_content_panel, "launch_game_process", launch)
+    monkeypatch.setattr(main_content_panel, "get_game_launch_env", launch_env)
+
+    mc._do_run_game()
+
+    launch.assert_called_once_with(
+        game_install_path=tmp_path, run_args="--test", env=expected_env
+    )
+    if expected_env:
+        launch_env.assert_called_once_with("/config")
+
+
+@pytest.mark.parametrize("disable_snap", [True, False])
+def test_subscription_worker_respects_snap_preference(
+    main_content: tuple[MainContent, list[bool]],
+    monkeypatch: pytest.MonkeyPatch,
+    disable_snap: bool,
+) -> None:
+    mc, _calls = main_content
+    mc.settings.disable_snap_steam = disable_snap
+    mc.steamworks_in_use = False
+    steam_home = Path("/snap-home")
+    worker = Mock()
+    monkeypatch.setattr(main_content_panel, "SteamworksSubscriptionHandler", worker)
+    monkeypatch.setattr(
+        main_content_panel, "check_steam_available", Mock(return_value=True)
+    )
+    monkeypatch.setattr(main_content_panel, "get_snap_steam_home", lambda: steam_home)
+
+    assert mc._do_steamworks_api_call(["subscribe", [1]])
+
+    expected = None if disable_snap else steam_home
+    assert worker.call_args.kwargs["steam_home"] == expected

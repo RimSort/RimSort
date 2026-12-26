@@ -24,6 +24,7 @@ class SteamDatabaseBuilder(QThread):
         get_appid_deps: bool = False,
         update: bool = False,
         mods: dict[str, Any] | None = None,
+        use_snap_steam: bool = True,
     ):
         if mods is None:
             mods = {}
@@ -39,6 +40,7 @@ class SteamDatabaseBuilder(QThread):
         self.output_database_path = output_database_path
         self.publishedfileids: list[str] = []
         self.update = update
+        self.use_snap_steam = use_snap_steam
         self.core: DBBuilderCore | None
 
         # Note: DBBuilderCore only supports "no_local" mode currently
@@ -53,6 +55,7 @@ class SteamDatabaseBuilder(QThread):
                 get_appid_deps=get_appid_deps,
                 update=update,
                 progress_callback=self.db_builder_message_output_signal.emit,
+                use_snap_steam=use_snap_steam,
             )
         else:
             self.core = None
@@ -97,6 +100,7 @@ class SteamDatabaseBuilder(QThread):
                             life=self.database_expiry,
                             get_appid_deps=self.get_appid_deps,
                             output_database_path=self.output_database_path,
+                            use_snap_steam=self.use_snap_steam,
                         )
                         dynamic_query.dq_messaging_signal.connect(
                             self.db_builder_message_output_signal.emit

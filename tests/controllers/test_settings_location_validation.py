@@ -4,7 +4,7 @@ from typing import Any, cast
 from unittest.mock import MagicMock
 
 import pytest
-from PySide6.QtWidgets import QApplication, QLineEdit
+from PySide6.QtWidgets import QApplication, QCheckBox, QLineEdit
 
 from app.controllers.settings_controller import SettingsController
 from app.controllers.settings_tabs.locations_tab_controller import (
@@ -175,6 +175,8 @@ def test_settings_autodetect_derives_mods_from_retained_game(
     ):
         setattr(dialog, field, QLineEdit())
     dialog.game_location.setText(str(selected.launch_location))
+    dialog.disable_snap_steam_checkbox = QCheckBox()
+    dialog.disable_snap_steam_checkbox.setChecked(True)
     monkeypatch.setattr(controller, "settings_dialog", dialog, raising=False)
     system = MagicMock()
     system.OperatingSystem = SystemInfo.OperatingSystem
@@ -186,10 +188,12 @@ def test_settings_autodetect_derives_mods_from_retained_game(
         tmp_path / "config",
         tmp_path / "workshop",
     )
+    service = MagicMock(return_value=detector)
     monkeypatch.setattr(
-        "app.controllers.settings_controller.PathAutodetectService", lambda: detector
+        "app.controllers.settings_controller.PathAutodetectService", service
     )
     controller._on_locations_autodetect_button_clicked()
+    service.assert_called_once_with(use_snap_steam=False)
     assert dialog.game_location.text() == str(selected.launch_location)
     assert dialog.local_mods_folder_location.text() == (
         str(selected.mods_path) if resolved else ""

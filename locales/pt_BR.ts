@@ -5508,6 +5508,14 @@ Ex.: 'oels.vehiclemapframework', alternativa: 'oels.vehiclemapframework.dev'</tr
         <translation>Esta opção incluirá a pesquisa de notas do mod ao pesquisar pelo nome do mod.</translation>
     </message>
     <message>
+        <source>Disable Steam snap support</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ignore the snap version of Steam when detecting paths, connecting to Steam and launching the game. Enable this if RimSort uses the Steam snap when it should not.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Create backup before RimSort update</source>
         <translation>Criar backup antes de atualizar o RimSort</translation>
     </message>
@@ -5751,18 +5759,6 @@ Escolha uma das opções a seguir para continuar.</translation>
     <message>
         <source>If you are still facing issues even after Steam is installed and running, please report this issue to https://github.com/RimSort/RimSort/issues</source>
         <translation>Se você ainda estiver enfrentando problemas mesmo depois que o Steam estiver instalado e em execução, relate o problema para https://github.com/RimSort/RimSort/issues</translation>
-    </message>
-    <message>
-        <source>Snap Steam Detected</source>
-        <translation>Snap Steam detectado</translation>
-    </message>
-    <message>
-        <source>For full Steam support, please install native Steam from the official repository.</source>
-        <translation>Para suporte completo ao Steam, instale o Steam nativo do repositório oficial.</translation>
-    </message>
-    <message>
-        <source>Snap Steam is sandboxed and incompatible with Steamworks API</source>
-        <translation>Snap Steam está em sandbox e é incompatível com a API Steamworks</translation>
     </message>
 </context>
 <context>

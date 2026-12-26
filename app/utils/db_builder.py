@@ -131,6 +131,7 @@ class DatabaseBuilder(QObject):
             "output_database_path": output_path,
             "get_appid_deps": self.settings.build_steam_database_dlc_data,
             "update": self.settings.build_steam_database_update_toggle,
+            "use_snap_steam": not self.settings.disable_snap_steam,
         }
 
         if mode == self.MODE_ALL_MODS:
