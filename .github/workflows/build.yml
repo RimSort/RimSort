@@ -152,6 +152,8 @@ jobs:
         uses: Nuitka/Nuitka-Action@v1.5
         with:
           nuitka-version: 4.3.1
+          # The default key only has runner.os, so Ubuntu versions would share one cache
+          caching-key: ${{ matrix.platform }}
           script-name: app/
           python-flag: -m
           mode: ${{ runner.os == 'macos' && 'app' || 'standalone' }}
