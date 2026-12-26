@@ -1002,6 +1002,50 @@ def test_get_mods_from_list_no_duplicates_single_mod(
     assert missing == []
 
 
+def test_get_mods_from_list_keeps_literal_steam_alias_matches_in_order(
+    metadata_controller: MetadataController,
+) -> None:
+    metadata_controller.metadata_mediator._mods_metadata = {
+        "/mods/literal": _make_about_xml_mod(
+            "Literal", "example.mod_steam", ModType.LOCAL, "/mods/literal"
+        ),
+        "/mods/base": _make_about_xml_mod(
+            "Base", "example.mod", ModType.STEAM_WORKSHOP, "/mods/base"
+        ),
+    }
+
+    active, inactive, duplicates, missing = metadata_controller.get_mods_from_list(
+        ["example.mod_STEAM", "example.mod"]
+    )
+
+    assert active == ["/mods/literal", "/mods/base", "/mods/base"]
+    assert inactive == []
+    assert duplicates == {}
+    assert missing == []
+
+
+def test_get_mods_from_list_skips_already_processed_duplicate(
+    metadata_controller: MetadataController,
+) -> None:
+    metadata_controller.metadata_mediator._mods_metadata = {
+        "/mods/local/dup": _make_about_xml_mod(
+            "Dup Local", "example.dup", ModType.LOCAL, "/mods/local/dup"
+        ),
+        "/mods/workshop/dup": _make_about_xml_mod(
+            "Dup Workshop", "example.dup", ModType.STEAM_WORKSHOP, "/mods/workshop/dup"
+        ),
+    }
+
+    active, inactive, duplicates, missing = metadata_controller.get_mods_from_list(
+        ["example.dup", "example.dup_steam"]
+    )
+
+    assert active == ["/mods/local/dup"]
+    assert inactive == ["/mods/workshop/dup"]
+    assert duplicates == {"example.dup": ["/mods/local/dup", "/mods/workshop/dup"]}
+    assert missing == []
+
+
 def test_get_mods_from_list_empty_list(
     metadata_controller: MetadataController,
 ) -> None:
