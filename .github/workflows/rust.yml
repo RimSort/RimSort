@@ -45,6 +45,30 @@ jobs:
       - name: Test
         run: cargo test --workspace --locked
 
+      - name: Install cargo-llvm-cov
+        if: matrix.os == 'ubuntu-latest'
+        uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2.91.10
+        with:
+          tool: cargo-llvm-cov@0.9.4
+
+      # Covers the crates' own tests; pytest.yml covers the Python bindings.
+      # Codecov rejects an empty report, which is what crates without code give.
+      - name: Measure coverage
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          rustup component add llvm-tools
+          cargo llvm-cov --workspace --locked --lcov --output-path rust.lcov
+          [ -s rust.lcov ] || rm rust.lcov
+
+      - name: Upload coverage to Codecov
+        if: matrix.os == 'ubuntu-latest' && hashFiles('rust.lcov') != ''
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: rust.lcov
+          fail_ci_if_error: false
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
       # Nix builds with nixpkgs' rustc, not the pinned one; the workspace
       # `rust-version` is the floor it must meet, so build with exactly that.
       - name: Check minimum supported Rust version

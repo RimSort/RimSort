@@ -14,6 +14,7 @@ MANIFEST
 .coverage.*
 htmlcov/
 coverage.xml
+*.lcov
 nosetests.xml
 junit/
 

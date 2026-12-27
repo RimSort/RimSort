@@ -55,10 +55,28 @@ jobs:
           sudo apt-get install -y libxkbcommon-x11-0 libxcb-icccm4 libxcb-keysyms1 libxcb-shape0
         shell: bash
 
+      - name: Install cargo-llvm-cov
+        if: matrix.os == 'ubuntu-latest'
+        uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2.91.10
+        with:
+          tool: cargo-llvm-cov@0.9.4
+
+      # Rebuild the extension instrumented, so the tests also measure the Rust
+      # bindings. --no-cache keeps this build out of the uv cache that is shared
+      # with the jobs that package the app.
+      - name: Rebuild the Rust extension for coverage
+        if: matrix.os == 'ubuntu-latest'
+        shell: bash
+        run: |
+          rustup component add llvm-tools
+          eval "$(cargo llvm-cov show-env --sh)"
+          uv sync --locked --dev --no-cache --reinstall-package rimsort-native
+
       - name: Test with pytest
         run: |
           if [ "$RUNNER_OS" = "Linux" ]; then
             export QT_QPA_PLATFORM=offscreen
+            eval "$(cargo llvm-cov show-env --sh)"
           fi
           uv run pytest --doctest-modules --junitxml=junit/test-results.xml --cov=app --cov-report=xml --cov-report=html -s --no-qt-log
         shell: bash
@@ -66,11 +84,19 @@ jobs:
           QT_DEBUG_PLUGINS: "1"
           PYTHONIOENCODING: "utf-8"
 
+      # Without any Rust functions to call there is no profile, and no report.
+      - name: Export Rust coverage
+        if: matrix.os == 'ubuntu-latest' && hashFiles('target/*.profraw') != ''
+        shell: bash
+        run: |
+          eval "$(cargo llvm-cov show-env --sh)"
+          cargo llvm-cov report --release --lcov --output-path rust-bindings.lcov
+
       - name: Upload coverage to Codecov
         if: matrix.os == 'ubuntu-latest'
         uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
-          files: coverage.xml
+          files: coverage.xml,rust-bindings.lcov
           fail_ci_if_error: false
         env:
           CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
