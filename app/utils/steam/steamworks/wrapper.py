@@ -36,7 +36,7 @@ SUBSCRIPTION_ACTIONS: tuple[SubscriptionAction, ...] = (
 # Limits on the load that dependency queries put on the Steam client, which
 # stalls (``pipes.cpp`` errors) if it gets too many requests: how many can await
 # an answer, and how often to check for answers and send more
-APP_DEPENDENCIES_IN_FLIGHT = 16
+APP_DEPENDENCIES_IN_FLIGHT = 64
 APP_DEPENDENCIES_POLL_INTERVAL = timedelta(seconds=0.1)
 APP_DEPENDENCIES_TIMEOUT = timedelta(seconds=20)
 
