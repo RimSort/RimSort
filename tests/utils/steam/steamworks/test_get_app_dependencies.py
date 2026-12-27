@@ -23,6 +23,7 @@ _project_root = _script_dir.parents[3]
 if str(_project_root) not in sys.path:
     sys.path.insert(0, str(_project_root))
 
+from app.utils.constants import RIMWORLD_DLC_METADATA
 from app.utils.steam.availability import check_steam_available
 from app.utils.steam.steamworks.wrapper import (
     APP_DEPENDENCIES_IN_FLIGHT,
@@ -53,15 +54,6 @@ def print_result(pfid: int, deps: list[int]) -> None:
         print(f"         Other AppIDs:  {', '.join(unresolved)}")
     if not deps:
         print("         (none)")
-
-
-# Inline minimal DLC metadata for display — mirrors RIMWORLD_DLC_METADATA
-RIMWORLD_DLC_METADATA: dict[str, dict[str, str]] = {
-    "871780": {"name": "RimWorld - Royalty"},
-    "1149640": {"name": "RimWorld - Ideology"},
-    "1826140": {"name": "RimWorld - Biotech"},
-    "2384480": {"name": "RimWorld - Anomaly"},
-}
 
 
 def main() -> None:
