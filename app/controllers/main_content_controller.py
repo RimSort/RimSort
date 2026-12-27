@@ -441,7 +441,8 @@ class MainContentController(QObject):
                     "Errors occurred while checking for updates:<br>{errors}"
                 ).format(errors=msg),
             ).exec()
-            return
+            if not updates:
+                return
 
         if not updates:
             InformationBox(

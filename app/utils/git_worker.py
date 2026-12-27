@@ -7,7 +7,7 @@ from loguru import logger
 from PySide6.QtCore import QObject, QRunnable, QThread, Signal, Slot
 
 from app.utils import git_utils
-from app.utils.git_utils import GitOperationConfig
+from app.utils.git_utils import CollectingNotificationHandler, GitOperationConfig
 
 # Base classes and common utilities
 
@@ -91,6 +91,18 @@ def validate_repository(
     return None
 
 
+def collect_errors(
+    config: GitOperationConfig,
+) -> tuple[GitOperationConfig, CollectingNotificationHandler]:
+    """Copy a config so that the errors of one repository are collected.
+
+    :param config: Configuration shared by the whole batch.
+    :return: The copy and the handler that receives the errors.
+    """
+    errors = CollectingNotificationHandler()
+    return replace(config, notify_errors=True, notification_handler=errors), errors
+
+
 def process_batch_repository(
     repo_path: Path,
     config: GitOperationConfig,
@@ -99,16 +111,19 @@ def process_batch_repository(
     **kwargs: Any,
 ) -> tuple[bool, str | None]:
     """Process a single repository in a batch operation"""
+    config, errors = collect_errors(config)
     try:
         with git_utils.git_repository(repo_path, config) as repo:
             if repo is None:
-                return False, f"Invalid git repository for {operation_name}"
+                return False, errors.add_to(
+                    f"Invalid git repository for {operation_name}"
+                )
 
             result = operation_func(repo, config=config, **kwargs)
             if result.is_successful():
                 return True, None
             else:
-                return False, str(result)
+                return False, errors.add_to(str(result))
 
     except Exception as e:
         error_msg = str(e)
@@ -138,6 +153,7 @@ def process_batch_repository(
                         f"Successfully repaired corrupted repository: {repo_path}"
                     )
                     # Try the operation again after repair
+                    config, errors = collect_errors(config)
                     try:
                         with git_utils.git_repository(repo_path, config) as repo:
                             if repo is not None:
@@ -147,7 +163,9 @@ def process_batch_repository(
                                 else:
                                     return (
                                         False,
-                                        f"Operation failed after repair: {result}",
+                                        errors.add_to(
+                                            f"Operation failed after repair: {result}"
+                                        ),
                                     )
                     except Exception as retry_e:
                         logger.error(f"Failed {operation_name} after repair: {retry_e}")
@@ -439,15 +457,20 @@ def check_repository_updates(
     repo_path: Path, config: GitOperationConfig
 ) -> tuple[bool, list[str] | None, str | None]:
     """Check updates for a single repository"""
+    config, errors = collect_errors(config)
     try:
         with git_utils.git_repository(repo_path, config) as repo:
             if repo is None:
+                if errors.errors:
+                    return False, None, errors.add_to("Failed to open the repository")
                 return False, None, "Invalid git repository"
 
             walker = git_utils.git_check_updates(repo, config)
             if walker is not None:
                 commit_msgs = [commit.message for commit in walker]
                 return True, commit_msgs, None
+            elif errors.errors:
+                return False, None, errors.add_to("Failed to check for updates")
             else:
                 return True, [], None  # No updates found
 
