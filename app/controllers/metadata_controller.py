@@ -678,9 +678,10 @@ class MetadataController(QObject):
         if mod_path not in self.mods_metadata:
             return
         self.metadata_mediator.mods_metadata.pop(mod_path, None)
+        # Keep the package ID index consistent if the database delete fails.
+        self._invalidate_caches()
         with self.metadata_db_controller.Session() as session:
             self.metadata_db_controller.delete(session, Path(mod_path))
-        self._invalidate_caches()
         self.mod_deleted_signal.emit(mod_path)
 
     @Slot(str, str)
@@ -702,10 +703,10 @@ class MetadataController(QObject):
             self.metadata_db_controller.delete(session, *path)
 
         for p in path:
-            self.metadata_mediator.mods_metadata.pop(str(p), None)
-            self.mod_deleted_signal.emit(str(p))
-
-        self._invalidate_caches()
+            mod_path = str(p)
+            self.metadata_mediator.mods_metadata.pop(mod_path, None)
+            self._invalidate_caches()
+            self.mod_deleted_signal.emit(mod_path)
 
     def notify_files_deleted(self, mod_path: str) -> None:
         """Clean up metadata after a mod's files have been deleted externally.
