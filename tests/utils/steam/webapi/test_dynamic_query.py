@@ -1,6 +1,7 @@
 """Tests for DynamicQuery caching and re-processing of WebAPI responses."""
 
 from collections.abc import Sequence
+from datetime import timedelta
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -241,7 +242,7 @@ class TestGetAppDependencies:
     def _run(
         dq: DynamicQuery,
         pfids: list[str],
-        results: Sequence[tuple[int, list[int], str | None]],
+        results: Sequence[tuple[int, list[int], str | None] | timedelta],
     ) -> tuple[dict[str, Any], list[str]]:
         messages: list[str] = []
         dq.callback = messages.append
@@ -271,3 +272,13 @@ class TestGetAppDependencies:
         assert "1149640" in database["2"]["dependencies"]
         assert any("1 mods could not be queried" in m for m in messages)
         assert any("2 of 3 mods were queried" in m for m in messages)
+
+    def test_reports_pauses(self, dq: DynamicQuery) -> None:
+        results: list[tuple[int, list[int], str | None] | timedelta] = [
+            timedelta(seconds=5),
+            (1, [1149640], None),
+        ]
+        database, messages = self._run(dq, ["1"], results)
+        assert "1149640" in database["1"]["dependencies"]
+        assert any("Pausing for 5s" in m for m in messages)
+        assert not any("stopped early" in m for m in messages)

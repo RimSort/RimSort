@@ -10,7 +10,7 @@ use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
 use rimsort_core::clock::SystemClock;
 use rimsort_core::subscriptions::{self, Action, Event, Operation, Outcome};
-use rimsort_steam::QueryOptions;
+use rimsort_steam::{QueryEvent, QueryOptions};
 
 create_exception!(
     rimsort_native._native,
@@ -118,6 +118,7 @@ impl PySteamClient {
     }
 
     /// Look up the IDs of the apps that Workshop items require.
+    #[allow(clippy::too_many_arguments)]
     fn app_dependencies(
         &self,
         py: Python<'_>,
@@ -126,6 +127,7 @@ impl PySteamClient {
         timeout: Duration,
         poll_interval: Duration,
         on_result: Py<PyAny>,
+        on_pause: Py<PyAny>,
     ) -> PyResult<()> {
         let options = QueryOptions {
             max_in_flight,
@@ -134,12 +136,19 @@ impl PySteamClient {
         };
         self.with(py, |client| {
             let mut callback = Ok(());
-            let end = connected(client)?.app_dependencies(&ids, &options, |id, result| {
-                let (apps, error) = match result {
-                    Ok(apps) => (apps, None),
-                    Err(error) => (Vec::new(), Some(error.to_string())),
-                };
-                callback = Python::attach(|py| on_result.call1(py, (id, apps, error)).map(drop));
+            let end = connected(client)?.app_dependencies(&ids, &options, |event| {
+                callback = Python::attach(|py| match event {
+                    QueryEvent::Finished(id, Ok(apps)) => {
+                        on_result.call1(py, (id, apps, None::<String>)).map(drop)
+                    }
+                    QueryEvent::Finished(id, Err(error)) => {
+                        let apps = Vec::<u32>::new();
+                        on_result
+                            .call1(py, (id, apps, Some(error.to_string())))
+                            .map(drop)
+                    }
+                    QueryEvent::Paused(pause) => on_pause.call1(py, (pause,)).map(drop),
+                });
                 match callback {
                     Ok(()) => ControlFlow::Continue(()),
                     Err(_) => ControlFlow::Break(()),

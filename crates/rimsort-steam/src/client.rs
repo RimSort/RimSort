@@ -9,7 +9,7 @@ use rimsort_core::clock::SystemClock;
 use rimsort_core::subscriptions::{Failure, Operation, Outcome, Workshop};
 use steamworks::{Client, ItemState, PublishedFileId, SteamError};
 
-use crate::app_dependencies::{self, QueryError, QueryOptions};
+use crate::app_dependencies::{self, QueryError, QueryEvent, QueryOptions};
 
 /// Whether this process has a [`SteamClient`]. The Steamworks API is global to
 /// the process, so shutting one client down would break any other.
@@ -75,20 +75,20 @@ impl SteamClient {
 
     /// Look up the IDs of the apps (such as DLC) that Workshop items require.
     ///
-    /// Passes the result for each of `ids` to `on_result` as it arrives, in any
-    /// order, until that returns `Break`. Fails if Steam stops answering,
-    /// leaving items without a result.
+    /// Passes the result for each of `ids` to `on_event` as it arrives, in any
+    /// order, until that returns `Break`. Pauses if Steam refuses requests. Fails
+    /// if it keeps refusing or stops answering, leaving items without a result.
     pub fn app_dependencies(
         &self,
         ids: &[u64],
         options: &QueryOptions,
-        on_result: impl FnMut(u64, Result<Vec<u32>, QueryError>) -> ControlFlow<()>,
+        on_event: impl FnMut(QueryEvent) -> ControlFlow<()>,
     ) -> Result<(), QueryError> {
         // The query reads Steam's results itself, and would discard these.
         if self.unanswered.load(Ordering::Acquire) > 0 {
             return Err(QueryError::Busy);
         }
-        app_dependencies::query_steam(&self.client, &SystemClock::new(), ids, options, on_result)
+        app_dependencies::query_steam(&self.client, &SystemClock::new(), ids, options, on_event)
     }
 
     /// A handler that records the result of `operation` on `id`.

@@ -47,7 +47,7 @@ AppDependencies = tuple[int, list[int], str | None]
 class AppDependenciesSender(Protocol):
     """The sending end of a pipe, whose class differs between platforms."""
 
-    def send(self, obj: AppDependencies, /) -> None: ...
+    def send(self, obj: AppDependencies | timedelta, /) -> None: ...
 
 
 def _connect() -> SteamClient | None:
@@ -77,7 +77,8 @@ class SteamworksAppDependenciesQuery(Process):
     ) -> None:
         """
         :param pfids: The mods to query.
-        :param results: Where to send an ``AppDependencies`` for each mod.
+        :param results: Where to send an ``AppDependencies`` for each mod, and the
+            length of each pause.
         :param working_directory: Folder containing ``steam_appid.txt``.
         :param max_in_flight: How many requests can await an answer at once.
         """
@@ -100,6 +101,7 @@ class SteamworksAppDependenciesQuery(Process):
                 APP_DEPENDENCIES_TIMEOUT,
                 APP_DEPENDENCIES_POLL_INTERVAL,
                 lambda pfid, app_ids, error: self.results.send((pfid, app_ids, error)),
+                self.results.send,
             )
         except BrokenPipeError:
             logger.info("GetAppDependencies query cancelled")
@@ -113,12 +115,14 @@ def query_app_dependencies(
     pfids: Sequence[int],
     working_directory: str,
     max_in_flight: int = APP_DEPENDENCIES_IN_FLIGHT,
-) -> Generator[AppDependencies]:
+) -> Generator[AppDependencies | timedelta]:
     """
     Query mods' AppID dependencies in a separate process.
 
-    Yields results as they arrive, in any order. If Steam is not available or stops
-    answering, or the process dies, there are fewer results than mods.
+    Yields results as they arrive, in any order. If Steam refuses requests, such as
+    for exceeding a rate limit, yields how long the query pauses before it tries those
+    mods again. If Steam is not available, stops answering or keeps refusing, or the
+    process dies, there are fewer results than mods.
 
     :param pfids: The mods to query.
     :param working_directory: Folder containing ``steam_appid.txt``.

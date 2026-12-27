@@ -3,6 +3,7 @@
 import os
 import sys
 from collections.abc import Callable, Generator
+from datetime import timedelta
 from multiprocessing.connection import Connection
 from pathlib import Path
 from unittest.mock import Mock
@@ -129,15 +130,17 @@ class TestAppDependenciesQuery:
         sent = [(1, [1149640], None), (2, [], "timeout")]
 
         def query(ids: list[int], *options: object) -> None:
-            on_result = options[-1]
-            assert callable(on_result)
+            on_result, on_pause = options[-2:]
+            assert callable(on_result) and callable(on_pause)
             for result in sent:
                 on_result(*result)
+            on_pause(timedelta(seconds=5))
 
         client.app_dependencies.side_effect = query
         results = Mock()
         SteamworksAppDependenciesQuery([1, 2], results, str(tmp_path), 4).run()
-        assert [call.args[0] for call in results.send.call_args_list] == sent
+        received = [call.args[0] for call in results.send.call_args_list]
+        assert received == [*sent, timedelta(seconds=5)]
         assert client.app_dependencies.call_args.args[:2] == ([1, 2], 4)
         assert Path.cwd() == tmp_path
         client.shutdown.assert_called_once_with()

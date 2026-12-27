@@ -15,5 +15,5 @@
 mod app_dependencies;
 mod client;
 
-pub use app_dependencies::{QueryError, QueryOptions};
+pub use app_dependencies::{QueryError, QueryEvent, QueryOptions};
 pub use client::{InitError, SteamClient};

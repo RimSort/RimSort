@@ -3,6 +3,7 @@ from __future__ import annotations
 import sys
 import traceback
 from collections.abc import Callable
+from datetime import timedelta
 from logging import WARNING, getLogger
 from math import ceil
 from time import sleep, time
@@ -751,10 +752,17 @@ class DynamicQuery(QObject):
         pfids_appid_deps: dict[int, list[int]] = {}
         received = 0
         failed = 0
-        for queried_pfid, app_ids, error in query_app_dependencies(
+        for result in query_app_dependencies(
             [int(pfid) for pfid in pfids_needing_deps],
             str(AppInfo().application_folder),
         ):
+            if isinstance(result, timedelta):
+                self._emit_message(
+                    f"Steam is refusing requests, possibly due to a rate limit. "
+                    f"Pausing for {result.total_seconds():.0f}s..."
+                )
+                continue
+            queried_pfid, app_ids, error = result
             received += 1
             if error is not None:
                 failed += 1

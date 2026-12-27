@@ -13,6 +13,7 @@ import json
 import sys
 import time
 from collections import Counter
+from datetime import timedelta
 from pathlib import Path
 
 # Ensure project root is on sys.path for imports
@@ -132,9 +133,14 @@ def main() -> None:
     results: dict[int, list[int]] = {}
     errors: dict[int, str] = {}
     received = 0
-    for pfid, app_ids, error in query_app_dependencies(
-        pfids, str(_project_root), in_flight
-    ):
+    pauses = 0
+    for result in query_app_dependencies(pfids, str(_project_root), in_flight):
+        if isinstance(result, timedelta):
+            pauses += 1
+            at = time.monotonic() - start
+            print(f"  Refused after {received} results, {at:.1f}s: pausing {result}")
+            continue
+        pfid, app_ids, error = result
         received += 1
         if error is not None:
             errors[pfid] = error
@@ -149,6 +155,7 @@ def main() -> None:
     print(f"Total time: {elapsed:.1f}s")
     print(f"Throughput: {total / elapsed:.2f} pfids/sec")
     print(f"Received: {received}/{total}, of which {len(errors)} failed")
+    print(f"Pauses: {pauses}")
     for message, count in Counter(errors.values()).items():
         print(f"  {count} x {message}")
     print(f"Non-empty deps stored: {deps_found}/{total}")

@@ -8,6 +8,7 @@
 
 #![allow(unsafe_code)]
 
+use std::collections::VecDeque;
 use std::ffi::{c_int, c_void};
 use std::fmt;
 use std::marker::PhantomData;
@@ -29,6 +30,19 @@ const RESULT_OK: i32 = sys::EResult::k_EResultOK as i32;
 
 /// Fewest requests in a row to time out before Steam counts as unresponsive.
 const MIN_TIMEOUTS: usize = 3;
+
+/// Error codes that ask to try again later.
+const REFUSALS: [i32; 4] = [
+    sys::EResult::k_EResultBusy as i32,
+    sys::EResult::k_EResultServiceUnavailable as i32,
+    sys::EResult::k_EResultLimitExceeded as i32,
+    sys::EResult::k_EResultRateLimitExceeded as i32,
+];
+/// How long to send nothing after Steam refuses a request. Doubles with each pause
+/// until Steam accepts one again.
+const FIRST_PAUSE: Duration = Duration::from_secs(5);
+/// How many pauses in a row to make before giving up, about 5 minutes in total.
+const MAX_PAUSES: u32 = 6;
 
 /// How to pace a query for many items.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -60,6 +74,28 @@ pub enum QueryError {
     TimedOut,
     /// Steam stopped answering, so the remaining items have no result.
     Unresponsive,
+    /// Steam kept refusing requests, so the remaining items have no result.
+    Refused,
+}
+
+impl QueryError {
+    /// Whether the same request may succeed later.
+    fn is_refusal(self) -> bool {
+        match self {
+            Self::NotSent => true,
+            Self::Steam(code) => REFUSALS.contains(&code),
+            _ => false,
+        }
+    }
+}
+
+/// Progress of a query.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum QueryEvent {
+    /// The query for this item ended.
+    Finished(u64, Result<Vec<u32>, QueryError>),
+    /// Steam refused a request, so none are sent for this long.
+    Paused(Duration),
 }
 
 impl fmt::Display for QueryError {
@@ -72,6 +108,7 @@ impl fmt::Display for QueryError {
             Self::Steam(code) => write!(f, "Steam returned error code {code}"),
             Self::TimedOut => write!(f, "Steam did not answer in time"),
             Self::Unresponsive => write!(f, "Steam stopped answering"),
+            Self::Refused => write!(f, "Steam kept refusing requests"),
         }
     }
 }
@@ -234,10 +271,10 @@ pub(crate) fn query_steam(
     clock: &impl Clock,
     ids: &[u64],
     options: &QueryOptions,
-    on_result: impl FnMut(u64, Result<Vec<u32>, QueryError>) -> ControlFlow<()>,
+    on_event: impl FnMut(QueryEvent) -> ControlFlow<()>,
 ) -> Result<(), QueryError> {
     let mut steam = LiveSteam::new(client).ok_or(QueryError::NotSent)?;
-    query(&mut steam, clock, ids, options, on_result)
+    query(&mut steam, clock, ids, options, on_event)
 }
 
 /// A request that Steam has not answered.
@@ -247,25 +284,35 @@ struct Request {
     deadline: Duration,
 }
 
-/// Query every item in `ids`, passing each result to `on_result` as it arrives,
+/// Query every item in `ids`, passing each result to `on_event` as it arrives,
 /// in any order, until that returns `Break`.
 ///
-/// Fails if Steam stops answering, leaving items without a result.
+/// If Steam refuses a request, such as for exceeding a rate limit, the item goes
+/// to the back of the queue and nothing is sent for a while. After that, a single
+/// request at a time tests whether Steam accepts them again.
+///
+/// Fails if Steam stops answering or keeps refusing, leaving items without a result.
 fn query<S: RawSteam>(
     steam: &mut S,
     clock: &impl Clock,
     ids: &[u64],
     options: &QueryOptions,
-    mut on_result: impl FnMut(u64, Result<Vec<u32>, QueryError>) -> ControlFlow<()>,
+    mut on_event: impl FnMut(QueryEvent) -> ControlFlow<()>,
 ) -> Result<(), QueryError> {
     let limit = options.max_in_flight.get();
-    let mut waiting = ids.iter().copied();
+    let mut waiting: VecDeque<u64> = ids.iter().copied().collect();
     // Oldest first, and so also in order of their deadlines.
     let mut in_flight: Vec<Request> = Vec::new();
     let mut timeouts = 0;
+    // Pauses since Steam last accepted a request, and when the latest one ends.
+    let mut pauses = 0;
+    let mut resume = Duration::ZERO;
     loop {
-        while in_flight.len() < limit
-            && let Some(id) = waiting.next()
+        let mut refused = false;
+        let window = if pauses > 0 { 1 } else { limit };
+        while clock.now() >= resume
+            && in_flight.len() < window
+            && let Some(id) = waiting.pop_front()
         {
             let call = steam.request_app_dependencies(id);
             if call != sys::k_uAPICallInvalid {
@@ -274,11 +321,13 @@ fn query<S: RawSteam>(
                     id,
                     deadline: clock.now() + options.timeout,
                 });
-            } else if on_result(id, Err(QueryError::NotSent)).is_break() {
-                return Ok(());
+            } else {
+                waiting.push_back(id);
+                refused = true;
+                break;
             }
         }
-        if in_flight.is_empty() {
+        if in_flight.is_empty() && waiting.is_empty() {
             return Ok(());
         }
 
@@ -293,7 +342,13 @@ fn query<S: RawSteam>(
                 let request = in_flight.remove(index);
                 timeouts = 0;
                 let result = read_result(callback.steam, &completed);
-                if on_result(request.id, result).is_break() {
+                if result.as_ref().is_err_and(|error| error.is_refusal()) {
+                    waiting.push_back(request.id);
+                    refused = true;
+                    continue;
+                }
+                pauses = 0;
+                if on_event(QueryEvent::Finished(request.id, result)).is_break() {
                     return Ok(());
                 }
             }
@@ -303,16 +358,32 @@ fn query<S: RawSteam>(
         let expired = in_flight.partition_point(|request| request.deadline <= now);
         for request in in_flight.drain(..expired) {
             timeouts += 1;
-            if on_result(request.id, Err(QueryError::TimedOut)).is_break() {
+            let result = Err(QueryError::TimedOut);
+            if on_event(QueryEvent::Finished(request.id, result)).is_break() {
                 return Ok(());
             }
         }
-        if timeouts >= limit.max(MIN_TIMEOUTS) && waiting.len() > 0 {
+        if timeouts >= limit.max(MIN_TIMEOUTS) && !waiting.is_empty() {
             return Err(QueryError::Unresponsive);
         }
-        // Refill the window at once if requests expired, or wait for answers.
-        if let Some(oldest) = in_flight.first() {
-            clock.sleep(options.poll_interval.min(oldest.deadline - now));
+        // Requests sent before a pause may be refused during it.
+        if refused && now >= resume {
+            if pauses == MAX_PAUSES {
+                return Err(QueryError::Refused);
+            }
+            let pause = FIRST_PAUSE * 2u32.pow(pauses);
+            pauses += 1;
+            resume = now + pause;
+            if on_event(QueryEvent::Paused(pause)).is_break() {
+                return Ok(());
+            }
+        }
+        // Refill the window at once if requests expired, or wait for answers or
+        // the end of the pause.
+        let next = in_flight.first().map(|oldest| oldest.deadline);
+        let next = next.or((now < resume).then_some(resume));
+        if let Some(next) = next {
+            clock.sleep(options.poll_interval.min(next - now));
         }
     }
 }
@@ -420,6 +491,11 @@ mod tests {
         freed: Cell<usize>,
         answer: Answer,
         fetched: RefCell<Vec<sys::SteamAPICall_t>>,
+        /// Answer every request on the next frame, refusing these ones, counting
+        /// from 0, with this code.
+        refuse: Option<(std::ops::Range<u64>, i32)>,
+        /// The pauses made by the last `query_all`.
+        pauses: Vec<Duration>,
     }
 
     impl FakeSteam {
@@ -434,6 +510,8 @@ mod tests {
                 freed: Cell::new(0),
                 answer,
                 fetched: RefCell::default(),
+                refuse: None,
+                pauses: Vec::new(),
             }
         }
 
@@ -456,11 +534,16 @@ mod tests {
             Result<(), QueryError>,
         ) {
             let mut results = Vec::new();
+            let mut pauses = Vec::new();
             let clock = ManualClock::default();
-            let end = query(self, &clock, ids, &options(max_in_flight), |id, result| {
-                results.push((id, result));
+            let end = query(self, &clock, ids, &options(max_in_flight), |event| {
+                match event {
+                    QueryEvent::Finished(id, result) => results.push((id, result)),
+                    QueryEvent::Paused(pause) => pauses.push(pause),
+                }
                 ControlFlow::Continue(())
             });
+            self.pauses = pauses;
             self.assert_all_freed();
             (results, end)
         }
@@ -480,6 +563,10 @@ mod tests {
             let call = self.call.get();
             if call != sys::k_uAPICallInvalid {
                 self.call.set(call + 1);
+                if self.refuse.is_some() {
+                    let answer = completed(call, RESULT_ID, RESULT_SIZE);
+                    self.queue.borrow_mut().push_back(answer);
+                }
             }
             call
         }
@@ -536,7 +623,12 @@ mod tests {
             // because, like Steam's, it need not be a known `EResult`.
             let code = unsafe { std::ptr::addr_of_mut!((*result).m_eResult) }.cast::<i32>();
             // SAFETY: as above.
-            unsafe { code.write_unaligned(self.answer.code) };
+            unsafe {
+                code.write_unaligned(match &self.refuse {
+                    Some((calls, code)) if calls.contains(&(call - CALL)) => *code,
+                    _ => self.answer.code,
+                });
+            };
             // SAFETY: as above.
             let app_ids = unsafe { std::ptr::addr_of_mut!((*result).m_rgAppIDs) };
             // SAFETY: as above.
@@ -633,22 +725,79 @@ mod tests {
         let mut steam = FakeSteam::new(vec![], Answer::apps(&[1]));
         let clock = ManualClock::default();
         let mut results = Vec::new();
-        let end = query(&mut steam, &clock, &[1], &options(1), |id, result| {
-            results.push((id, result));
+        let end = query(&mut steam, &clock, &[1], &options(1), |event| {
+            results.push(event);
             ControlFlow::Continue(())
         });
         assert_eq!(end, Ok(()));
-        assert_eq!(results, [(1, Err(QueryError::TimedOut))]);
+        assert_eq!(
+            results,
+            [QueryEvent::Finished(1, Err(QueryError::TimedOut))]
+        );
         assert_eq!(clock.now(), TIMEOUT);
         assert!(steam.fetched.borrow().is_empty());
     }
 
     #[test]
-    fn a_rejected_request_is_not_waited_for() {
+    fn gives_up_if_requests_cannot_be_sent() {
         let mut steam = FakeSteam::new(vec![], Answer::apps(&[1]));
         steam.call.set(sys::k_uAPICallInvalid);
-        assert_eq!(steam.query(), Err(QueryError::NotSent));
+        let ids: Vec<u64> = (0..100).collect();
+        assert_eq!(
+            steam.query_all(&ids, 16),
+            (vec![], Err(QueryError::Refused))
+        );
+        assert_eq!(steam.requested.borrow().len(), MAX_PAUSES as usize + 1);
         assert_eq!(steam.taken.get(), 0);
+    }
+
+    /// Query 100 items, up to 4 at once, while Steam refuses `calls` with `code`.
+    #[allow(clippy::type_complexity)]
+    fn query_refused(
+        calls: std::ops::Range<u64>,
+        code: i32,
+    ) -> (
+        FakeSteam,
+        Vec<(u64, Result<Vec<u32>, QueryError>)>,
+        Result<(), QueryError>,
+    ) {
+        let mut steam = FakeSteam::new(vec![], Answer::apps(&[5]));
+        steam.refuse = Some((calls, code));
+        let ids: Vec<u64> = (0..100).collect();
+        let (results, end) = steam.query_all(&ids, 4);
+        (steam, results, end)
+    }
+
+    #[test]
+    fn refused_items_are_queried_again_after_a_pause() {
+        for code in REFUSALS {
+            // A full window, and then the first two single requests.
+            let (steam, mut results, end) = query_refused(8..14, code);
+            assert_eq!(end, Ok(()));
+            assert_eq!(steam.pauses, [1, 2, 4].map(|n| FIRST_PAUSE * n));
+            assert_eq!(steam.requested.borrow().len(), 106);
+            results.sort_by_key(|(id, _)| *id);
+            let expected: Vec<_> = (0..100).map(|id| (id, Ok(vec![5]))).collect();
+            assert_eq!(results, expected);
+        }
+    }
+
+    #[test]
+    fn gives_up_if_steam_keeps_refusing() {
+        let (steam, results, end) = query_refused(8..u64::MAX, REFUSALS[3]);
+        assert_eq!(end, Err(QueryError::Refused));
+        assert_eq!(results.len(), 8);
+        assert_eq!(steam.pauses.len(), MAX_PAUSES as usize);
+        // The refused window, and one request after each pause.
+        let requested = steam.requested.borrow().len();
+        assert_eq!(requested, 8 + 4 + MAX_PAUSES as usize);
+    }
+
+    #[test]
+    fn other_errors_do_not_pause() {
+        let (steam, results, end) = query_refused(0..u64::MAX, 2);
+        assert_eq!((results.len(), end), (100, Ok(())));
+        assert!(steam.pauses.is_empty());
     }
 
     /// The answer to the `n`th request, counting from 0.
@@ -718,7 +867,7 @@ mod tests {
         let mut steam = FakeSteam::new(frames, Answer::apps(&[5]));
         let mut count = 0;
         let clock = ManualClock::default();
-        let end = query(&mut steam, &clock, &[1, 2, 3], &options(2), |_, _| {
+        let end = query(&mut steam, &clock, &[1, 2, 3], &options(2), |_| {
             count += 1;
             ControlFlow::Break(())
         });
@@ -756,7 +905,7 @@ mod tests {
         #[test]
         fn any_callbacks_are_handled(
             frames in prop::collection::vec(prop::collection::vec(any_callback(), 0..6), 0..6),
-            code in prop_oneof![Just(RESULT_OK), any::<i32>()],
+            code in prop_oneof![Just(RESULT_OK), Just(REFUSALS[0]), any::<i32>()],
             count in any::<u32>(),
             items in 1..8u64,
             limit in 1..5usize,
@@ -778,9 +927,14 @@ mod tests {
                 answered += usize::from(result != Err(QueryError::TimedOut));
                 prop_assert!(by_id.insert(id, result).is_none());
             }
-            prop_assert_eq!(answered, fetched);
+            if REFUSALS.contains(&code) {
+                prop_assert!(answered <= fetched);
+            } else {
+                prop_assert_eq!(answered, fetched);
+            }
             match end {
                 Ok(()) => prop_assert_eq!(by_id.len(), ids.len()),
+                Err(QueryError::Refused) => prop_assert!(REFUSALS.contains(&code)),
                 Err(error) => prop_assert_eq!(error, QueryError::Unresponsive),
             }
         }
