@@ -175,9 +175,9 @@ class SteamworksSubscriptionHandler(Process):
     """
     Handles Steam Workshop mod subscription operations.
 
-    Resubscribing makes Steam download the mods again: it unsubscribes from all of
-    them, subscribes again and requests the downloads, with pauses in between (see
-    GitHub issue #1460). The sequence and its timing are in the ``rimsort-steam`` crate.
+    Resubscribing unsubscribes from a mod, subscribes again and downloads it before
+    going on to the next (see GitHub issue #1460). The sequence and its timing are in the
+    ``rimsort-core`` crate.
     """
 
     def __init__(
@@ -215,6 +215,8 @@ class SteamworksSubscriptionHandler(Process):
                 self.action,
                 [int(pfid) for pfid in self.pfid_or_pfids],
                 self._log_event,
+                lambda *_: None,
+                lambda: False,
             )
         except Exception:
             logger.exception(f"Error during subscription action {self.action}")

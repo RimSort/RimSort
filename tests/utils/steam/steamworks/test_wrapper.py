@@ -64,7 +64,7 @@ class TestSubscriptionHandler:
 
     def test_logs_failures_per_mod(self, client: Mock, logs: list[str]) -> None:
         def run(
-            action: str, ids: list[int], on_event: OnEvent
+            action: str, ids: list[int], on_event: OnEvent, *_: object, **__: object
         ) -> list[tuple[str, int, str | None]]:
             on_event("requested", "subscribe", 1, None)
             on_event("finished", "subscribe", 1, None)

@@ -48,23 +48,38 @@ class SteamClient:
         action: Literal["subscribe", "unsubscribe", "resubscribe"],
         ids: Sequence[int],
         on_event: Callable[[str, str, int, str | None], object],
+        on_progress: Callable[[int, int, int], object],
+        should_stop: Callable[[], bool],
+        *,
+        delete_from: str | PathLike[str] | None = None,
+        keep_extension: str | None = None,
     ) -> list[tuple[str, int, str | None]]:
         """Run ``action`` on the Workshop items ``ids`` and wait for the results.
 
         Unsubscribing takes a few seconds longer than Steam needs to answer, as it
         is repeated for items that Steam subscribes to again by itself.
 
-        Resubscribing unsubscribes from, subscribes to and downloads the items,
-        finishing each stage for all of them before the next. Waits up to 30
-        seconds for results after the last request.
+        Resubscribing unsubscribes from each item, subscribes to it again and
+        downloads it before going on to the next. Steam only downloads files that are
+        missing or outdated. To download all of them, pass the folder that has a
+        subfolder for each item as ``delete_from``. The files of an item are deleted
+        while it is unsubscribed from, except those with ``keep_extension``, such as
+        ``"dds"``. If that fails, the item is still downloaded. If Steam does not
+        answer, or a download does not progress for 15 minutes, or once
+        ``should_stop`` returns true, the remaining items are left as they are.
+        ``should_stop`` is called often, but only has an effect between items and
+        during downloads.
 
-        ``on_event`` is called with ``"requested"`` or ``"finished"``, the
-        operation (``"subscribe"``, ``"unsubscribe"`` or ``"download"``), the
-        item, and the error message if it failed. If it raises, the work is
-        still completed before the exception is passed on.
+        ``on_event`` is called with ``"requested"``, just before the request, or
+        ``"finished"``, the operation (``"subscribe"``, ``"unsubscribe"``, ``"delete"``
+        or ``"download"``), the item, and the error message if it failed.
+        ``on_progress`` is called as downloads get further, with the item, the bytes
+        downloaded and the total, which is 0 until Steam knows it. If any of them
+        raises, no more items are processed, and the exception is passed on at the
+        end.
 
         :return: The operation, item and error message, if any, of every
-            operation. A finished download only means that Steam queued it.
+            request. A download without an error means that the item is installed.
         :raises ValueError: If ``action`` is not valid.
         """
 

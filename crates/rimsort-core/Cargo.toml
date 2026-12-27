@@ -9,6 +9,7 @@ publish.workspace = true
 
 [dev-dependencies]
 proptest.workspace = true
+stateright.workspace = true
 tempfile.workspace = true
 
 [lints]

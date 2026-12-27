@@ -6,8 +6,10 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex, PoisonError};
 
 use rimsort_core::clock::SystemClock;
-use rimsort_core::subscriptions::{Failure, Operation, Outcome, Workshop};
-use steamworks::{Client, ItemState, PublishedFileId, SteamError};
+use rimsort_core::subscriptions::{DownloadState, Failure, Operation, Outcome, Workshop};
+use steamworks::{
+    CallbackHandle, Client, DownloadItemResult, ItemState, PublishedFileId, SteamError,
+};
 
 use crate::app_dependencies::{self, QueryError, QueryEvent, QueryOptions};
 
@@ -46,6 +48,8 @@ impl Drop for ConnectedGuard {
 
 /// A connection to the Steam client, shut down when dropped.
 pub struct SteamClient {
+    /// Keeps the results of downloads coming.
+    _download_results: CallbackHandle,
     client: Client,
     /// Results received but not yet returned by `poll`.
     finished: Arc<Mutex<Vec<Outcome>>>,
@@ -65,9 +69,28 @@ impl SteamClient {
         }
         let connected = ConnectedGuard;
         let client = Client::init().map_err(|error| InitError::Steam(describe(&error)))?;
+        let finished = Arc::<Mutex<Vec<Outcome>>>::default();
+        let app_id = client.utils().app_id();
+        let downloaded = Arc::clone(&finished);
+        let download_results = client.register_callback(move |result: DownloadItemResult| {
+            // Steam reports the downloads of every app.
+            if result.app_id == app_id {
+                downloaded
+                    .lock()
+                    .unwrap_or_else(PoisonError::into_inner)
+                    .push(Outcome {
+                        operation: Operation::Download,
+                        id: result.published_file_id.0,
+                        result: result
+                            .error
+                            .map_or(Ok(()), |error| Err(Failure::Steam(error.to_string()))),
+                    });
+            }
+        });
         Ok(Self {
+            _download_results: download_results,
             client,
-            finished: Arc::default(),
+            finished,
             unanswered: Arc::default(),
             _connected: connected,
         })
@@ -150,6 +173,20 @@ impl Workshop for SteamClient {
     fn is_subscribed(&self, id: u64) -> bool {
         let state = self.client.ugc().item_state(PublishedFileId(id));
         state.contains(ItemState::SUBSCRIBED)
+    }
+
+    fn download_state(&self, id: u64) -> DownloadState {
+        let ugc = self.client.ugc();
+        let state = ugc.item_state(PublishedFileId(id));
+        let unfinished =
+            ItemState::NEEDS_UPDATE | ItemState::DOWNLOADING | ItemState::DOWNLOAD_PENDING;
+        if state.contains(ItemState::INSTALLED) && !state.intersects(unfinished) {
+            return DownloadState::Installed;
+        }
+        let (downloaded, total) = ugc
+            .item_download_info(PublishedFileId(id))
+            .unwrap_or_default();
+        DownloadState::Unfinished { downloaded, total }
     }
 
     fn poll(&self) -> Vec<Outcome> {
