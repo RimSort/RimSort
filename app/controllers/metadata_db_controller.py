@@ -159,7 +159,21 @@ class AuxMetadataController(MetadataDbController):
         )
         # Core executemany binds None as SQL NULL so an old Workshop ID can be cleared.
         session.flush()
-        session.connection().execute(statement, rows)
+        try:
+            with session.begin_nested():
+                session.connection().execute(statement, rows)
+        except Exception:
+            logger.exception(
+                "Failed to batch sync aux metadata; retrying individual mod rows"
+            )
+            for row in rows:
+                try:
+                    with session.begin_nested():
+                        session.connection().execute(statement, [row])
+                except Exception:
+                    logger.exception(
+                        f"Failed to sync aux metadata for mod at {row['path']}"
+                    )
 
     @staticmethod
     def update(

@@ -141,6 +141,30 @@ def test_sync_mods_skips_unreadable_published_file_id_and_syncs_remaining(
         assert valid.published_file_id == "456"
 
 
+def test_sync_mods_falls_back_to_individual_rows_after_batch_failure(
+    temp_db: AuxMetadataController,
+) -> None:
+    """Keep valid rows when a path cannot be encoded by SQLite."""
+    broken_path = "broken-\udcff"
+    valid_path = "valid"
+
+    with temp_db.Session() as session:
+        temp_db.sync_mods(
+            session,
+            {
+                valid_path: ListedMod(_mod_type=ModType.STEAM_WORKSHOP),
+                broken_path: ListedMod(_mod_type=ModType.LOCAL),
+            },
+        )
+        session.commit()
+
+    with temp_db.Session() as session:
+        entries = session.query(AuxMetadataEntry).all()
+        assert len(entries) == 1
+        assert entries[0].path == valid_path
+        assert entries[0].type == str(ModType.STEAM_WORKSHOP)
+
+
 def test_get_value_equals(temp_db: AuxMetadataController) -> None:
     item_path1 = Path("/test/path1")
     item_path2 = Path("/test/path2")
