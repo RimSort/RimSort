@@ -1,0 +1,41 @@
+name: macOS runner canary
+on:
+  push:
+    branches: ['rimsort-macos-canary-*']
+    paths: ['.github/workflows/macos-runner-canary.yml']
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ${{ github.ref_name }}
+    timeout-minutes: 20
+    steps:
+      - name: Verify the guest environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$RUNNER_OS" == macOS && "$RUNNER_ARCH" == ARM64 ]]
+          [[ "$(uname -m)" == arm64 ]]
+          [[ "$RUNNER_TOOL_CACHE" == /Users/runner/hostedtoolcache ]]
+          test -w "$RUNNER_TOOL_CACHE"
+          xcrun --find clang
+          command -v timeout pwsh
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version-file: pyproject.toml
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+      - name: Run the RimSort smoke tests
+        shell: bash
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          set -euo pipefail
+          uv sync --locked --dev
+          uv run --frozen --no-sync pytest -q tests/utils/test_dict_utils.py
