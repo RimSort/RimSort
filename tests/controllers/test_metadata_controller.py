@@ -243,6 +243,40 @@ def test_packageid_to_paths_invalidated_on_refresh(
     assert result1 is not result2
 
 
+def test_refresh_invalidates_package_index_before_aux_db_update(
+    metadata_controller: MetadataController,
+) -> None:
+    mediator = metadata_controller.metadata_mediator
+    mediator._mods_metadata = {
+        "old": _make_about_xml_mod("Old Mod", "test.old", ModType.LOCAL),
+    }
+
+    def reload_metadata(**_kwargs: bool) -> None:
+        # A reader can rebuild the index after reset_paths clears it.
+        assert metadata_controller.packageid_to_paths == {"test.old": {"old"}}
+        mediator._mods_metadata = {
+            "new": _make_about_xml_mod("New Mod", "test.new", ModType.LOCAL),
+        }
+
+    with (
+        patch.object(mediator, "refresh_metadata", side_effect=reload_metadata),
+        patch.object(
+            metadata_controller.metadata_db_controller,
+            "update_from_acf",
+            side_effect=RuntimeError("aux DB update failed"),
+        ),
+        pytest.raises(RuntimeError, match="aux DB update failed"),
+    ):
+        metadata_controller.refresh_metadata()
+
+    assert metadata_controller.get_mods_from_list(["test.old", "test.new"]) == (
+        ["new"],
+        [],
+        {},
+        ["test.old"],
+    )
+
+
 def test_steamdb_packageid_to_name_invalidated_on_refresh(
     metadata_controller_with_steamdb: MetadataController,
 ) -> None:

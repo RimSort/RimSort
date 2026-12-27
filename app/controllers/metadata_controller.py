@@ -137,6 +137,8 @@ class MetadataController(QObject):
             prefer_versioned=prefer_versioned,
             case_insensitive_about_xml=case_insensitive,
         )
+        # Readers may have rebuilt the indexes while metadata was being loaded.
+        self._invalidate_caches()
 
         with self.metadata_db_controller.Session() as session:
             for path, mod_data in self.metadata_mediator.mods_metadata.items():
@@ -170,7 +172,6 @@ class MetadataController(QObject):
         else:
             self.workshop_acf_data = {}
 
-        self._invalidate_caches()
         self.metadata_refreshed.emit()
 
     @Slot()
