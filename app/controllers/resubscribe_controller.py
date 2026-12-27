@@ -11,12 +11,17 @@ from PySide6.QtWidgets import QWidget
 
 from app.controllers.metadata_controller import MetadataController
 from app.utils.mod_utils import find_mod_name_from_pfid
-from app.utils.steam.steamworks.resubscribe import ResubscribeStatus, resubscribe
+from app.utils.steam.steamworks.resubscribe import (
+    ResubscribeStatus,
+    find_unfinished,
+    forget_unfinished,
+    resubscribe,
+)
 from app.utils.steam.steamworks.wrapper import WorkshopCleanup
 from app.views import dialogue
 from app.views.resubscribe_dialog import ResubscribeDialog
 
-MAX_FAILURES_SHOWN = 10
+MAX_MODS_SHOWN = 10
 
 
 class ResubscribeController(QObject):
@@ -43,6 +48,8 @@ class ResubscribeController(QObject):
         self._stopped = Event()
         self._names: dict[int, str] = {}
         self._failures: dict[int, str] = {}
+        #: Unfinished mods that the user was asked about, to not do so on every refresh
+        self._offered: set[int] = set()
         self._dialog: ResubscribeDialog | None = None
         self._progressed.connect(self._on_progressed)
 
@@ -51,6 +58,7 @@ class ResubscribeController(QObject):
         self._active = True
         self._stopped.clear()
         self._failures = {}
+        self._offered.difference_update(int(pfid) for pfid in pfids)
         # Mods that fail are no longer in the metadata after a refresh
         self._names = {
             int(pfid): find_mod_name_from_pfid(pfid) or str(pfid) for pfid in pfids
@@ -108,12 +116,6 @@ class ResubscribeController(QObject):
         """Tell the user which mods Steam did not subscribe to or download, if any."""
         if not self._failures:
             return
-        lines = [escape(self._names[pfid]) for pfid in self._failures]
-        if len(lines) > MAX_FAILURES_SHOWN:
-            more = self.tr("...and {count} more").format(
-                count=len(lines) - MAX_FAILURES_SHOWN
-            )
-            lines = [*lines[:MAX_FAILURES_SHOWN], more]
         dialogue.show_warning(
             title=self.tr("Resubscribe incomplete"),
             text=self.tr(
@@ -124,12 +126,62 @@ class ResubscribeController(QObject):
                 "downloads in Steam, then refresh."
             )
             + "<br><br>"
-            + "<br>".join(lines),
+            + self._list_mods([self._names[pfid] for pfid in self._failures]),
             details="\n".join(
                 f"{self._names[pfid]} ({pfid}): {error}"
                 for pfid, error in self._failures.items()
             ),
         )
+
+    def offer_unfinished(self) -> list[int]:
+        """Ask whether to resubscribe again to mods that were left incomplete.
+
+        :return: The mods to resubscribe to.
+        """
+        pfids = [pfid for pfid in self._find_unfinished() if pfid not in self._offered]
+        if not pfids:
+            return []
+        self._offered.update(pfids)
+        again = self.tr("Resubscribe")
+        forget = self.tr("Don't ask again")
+        answer = dialogue.show_dialogue_conditional(
+            title=self.tr("Unfinished resubscribe"),
+            text=self.tr(
+                "Resubscribing to {count} mod(s) did not finish, so they may be "
+                "missing."
+            ).format(count=len(pfids)),
+            information=self.tr(
+                "Resubscribe to them again? If Steam is still downloading them, "
+                "cancel and refresh once it is done."
+            )
+            + "<br><br>"
+            + self._list_mods(
+                [find_mod_name_from_pfid(pfid) or str(pfid) for pfid in pfids]
+            ),
+            button_text_override=[again, forget],
+        )
+        if answer == forget:
+            forget_unfinished(pfids)
+        return pfids if answer == again else []
+
+    def forget_finished(self) -> None:
+        """Stop tracking the mods whose files have arrived.
+
+        Otherwise, unsubscribing from them later would look like a problem.
+        """
+        self._offered.intersection_update(self._find_unfinished())
+
+    def _find_unfinished(self) -> list[int]:
+        workshop_path = self.metadata_controller.metadata_mediator.workshop_mods_path
+        return [] if workshop_path is None else find_unfinished(workshop_path)
+
+    def _list_mods(self, names: Sequence[str]) -> str:
+        lines = [escape(name) for name in names[:MAX_MODS_SHOWN]]
+        if len(names) > MAX_MODS_SHOWN:
+            lines.append(
+                self.tr("...and {count} more").format(count=len(names) - MAX_MODS_SHOWN)
+            )
+        return "<br>".join(lines)
 
     @Slot(ResubscribeStatus)
     def _on_progressed(self, status: ResubscribeStatus) -> None:

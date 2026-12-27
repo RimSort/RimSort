@@ -2,8 +2,10 @@
 
 use std::collections::HashSet;
 use std::fs;
-use std::io;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
+use std::thread::sleep;
+use std::time::Duration;
 
 /// Whether a directory entry is a link that must not be traversed or counted.
 ///
@@ -75,6 +77,67 @@ pub fn dir_size(root: &Path) -> u64 {
     total
 }
 
+/// Return whether there are files under `root`, other than those with the extension
+/// `ignore`. Links do not count, and neither does what cannot be read.
+pub fn has_files(root: &Path, ignore: Option<&str>) -> bool {
+    let entries = fs::read_dir(root).into_iter().flatten().flatten();
+    entries.into_iter().any(|entry| {
+        let path = entry.path();
+        entry.file_type().is_ok_and(|kind| {
+            kind.is_dir() && has_files(&path, ignore)
+                || kind.is_file() && !has_extension(&path, ignore)
+        })
+    })
+}
+
+fn has_extension(path: &Path, extension: Option<&str>) -> bool {
+    extension.is_some() && path.extension().and_then(|e| e.to_str()) == extension
+}
+
+/// Replace the file at `path`, or create it, so that it always has either its old or
+/// its new content, even after a crash or power cut.
+///
+/// The new content is written to a temporary file next to it first.
+pub fn write_atomically(path: &Path, content: &[u8]) -> io::Result<()> {
+    let mut name = path.file_name().unwrap_or_default().to_owned();
+    // Another process may be writing the same file.
+    name.push(format!(".{}.tmp", std::process::id()));
+    let new = path.with_file_name(name);
+    let write = || {
+        let mut file = fs::File::create(&new)?;
+        file.write_all(content)?;
+        // Otherwise, a power cut could leave an empty file at `path`.
+        file.sync_all()?;
+        drop(file);
+        retry_while_locked(|| fs::rename(&new, path))
+    };
+    write().inspect_err(|_| {
+        let _ = fs::remove_file(&new);
+    })
+}
+
+/// Try again for up to 0.75 seconds while Windows refuses, as virus scanners and
+/// search indexers lock files for a moment.
+fn retry_while_locked(attempt: impl Fn() -> io::Result<()>) -> io::Result<()> {
+    for delay in [50, 100, 200, 400] {
+        match attempt() {
+            Err(error) if is_locked(&error) => sleep(Duration::from_millis(delay)),
+            result => return result,
+        }
+    }
+    attempt()
+}
+
+fn is_locked(error: &io::Error) -> bool {
+    const ERROR_ACCESS_DENIED: i32 = 5;
+    const ERROR_SHARING_VIOLATION: i32 = 32;
+    cfg!(windows)
+        && matches!(
+            error.raw_os_error(),
+            Some(ERROR_ACCESS_DENIED | ERROR_SHARING_VIOLATION)
+        )
+}
+
 /// Delete the files under `root` and the directories left empty, `root` included.
 ///
 /// Files with the extension `keep` stay. Links are deleted without touching what
@@ -116,7 +179,7 @@ fn clear(dir: &Path, keep: Option<&str>, result: &mut io::Result<()>) -> bool {
         let stays = if is_dir {
             !clear(&path, keep, result)
         } else {
-            keep.is_some() && path.extension().and_then(|e| e.to_str()) == keep
+            has_extension(&path, keep)
         };
         if stays {
             empty = false;
@@ -174,7 +237,7 @@ fn at(path: &Path, error: &io::Error) -> io::Error {
 
 #[cfg(test)]
 mod tests {
-    use super::{delete_files, dir_size};
+    use super::{delete_files, dir_size, has_files, write_atomically};
     use std::fs;
     use std::path::Path;
 
@@ -200,6 +263,59 @@ mod tests {
     fn empty_directory_is_zero() {
         let dir = tempfile::tempdir().unwrap();
         assert_eq!(dir_size(dir.path()), 0);
+    }
+
+    #[test]
+    fn writing_atomically_replaces_the_file() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("file.txt");
+        for content in ["old and longer", "new"] {
+            write_atomically(&path, content.as_bytes()).unwrap();
+            assert_eq!(fs::read_to_string(&path).unwrap(), content);
+        }
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn failing_to_write_atomically_leaves_nothing_behind() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("directory");
+        fs::create_dir(&path).unwrap();
+        fs::write(path.join("file.txt"), "").unwrap();
+        write_atomically(&path, b"new").unwrap_err();
+        assert!(path.join("file.txt").exists());
+        assert_eq!(fs::read_dir(dir.path()).unwrap().count(), 1);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn writing_atomically_waits_for_short_locks() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("file.txt");
+        fs::write(&path, "old").unwrap();
+        let mut exclusive = fs::OpenOptions::new();
+        let lock = exclusive.read(true).share_mode(0).open(&path).unwrap();
+        let unlock = std::thread::spawn(move || {
+            std::thread::sleep(std::time::Duration::from_millis(100));
+            drop(lock);
+        });
+        write_atomically(&path, b"new").unwrap();
+        unlock.join().unwrap();
+        assert_eq!(fs::read_to_string(&path).unwrap(), "new");
+    }
+
+    #[test]
+    fn has_files_ignores_the_extension_and_empty_directories() {
+        let dir = tempfile::tempdir().unwrap();
+        let deep = dir.path().join("a").join("b");
+        assert!(!has_files(&deep, None));
+        fs::create_dir_all(&deep).unwrap();
+        fs::write(deep.join("a.dds"), b"").unwrap();
+        assert!(has_files(dir.path(), None));
+        assert!(!has_files(dir.path(), Some("dds")));
+        fs::write(deep.join("a.png"), b"").unwrap();
+        assert!(has_files(dir.path(), Some("dds")));
     }
 
     #[test]

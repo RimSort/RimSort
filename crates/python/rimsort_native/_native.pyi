@@ -16,7 +16,9 @@ __all__ = [
     "SteamInitError",
     "dir_size",
     "find_cycles",
+    "forget_resubscribes",
     "topo_levels",
+    "unfinished_resubscribes",
 ]
 
 class CircularDependencyError(ValueError):
@@ -53,6 +55,7 @@ class SteamClient:
         *,
         delete_from: str | PathLike[str] | None = None,
         keep_extension: str | None = None,
+        journal: str | PathLike[str] | None = None,
     ) -> list[tuple[str, int, str | None]]:
         """Run ``action`` on the Workshop items ``ids`` and wait for the results.
 
@@ -69,6 +72,9 @@ class SteamClient:
         ``should_stop`` returns true, the remaining items are left as they are.
         ``should_stop`` is called often, but only has an effect between items and
         during downloads.
+
+        Resubscribing records each item in the file ``journal`` before touching it, for
+        :func:`unfinished_resubscribes`. If that fails, the item is left as it is.
 
         ``on_event`` is called with ``"requested"``, just before the request, or
         ``"finished"``, the operation (``"subscribe"``, ``"unsubscribe"``, ``"delete"``
@@ -138,4 +144,24 @@ def find_cycles(graph: dict[str, set[str]]) -> list[list[str]]:
     item in ascending order, without repeating it; the last item depends on the
     first. Breaking every cycle reported may still leave others in the same
     group. Releases the GIL.
+    """
+
+def unfinished_resubscribes(
+    journal: str | PathLike[str],
+    workshop_folder: str | PathLike[str],
+    keep_extension: str | None = None,
+) -> list[int]:
+    """Return the Workshop items to resubscribe to again, and forget the others.
+
+    Those are the items in ``journal`` that Steam did not confirm subscribing to
+    again, and those with no files in ``workshop_folder``, not counting files with
+    ``keep_extension``. Steam can believe that the latter are installed.
+
+    :raises OSError: If the journal cannot be read or written.
+    """
+
+def forget_resubscribes(journal: str | PathLike[str], ids: Sequence[int]) -> None:
+    """Forget that resubscribing to the Workshop items ``ids`` did not finish.
+
+    :raises OSError: If the journal cannot be read or written.
     """

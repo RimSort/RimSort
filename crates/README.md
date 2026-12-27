@@ -56,7 +56,7 @@ of a resubscribe and the `Workshop` trait, and `SteamClient` implements it.
 
 The steps are a state machine (`subscriptions/machine.rs`), which never waits or
 talks to Steam itself. That lets [stateright](https://www.stateright.rs) check them
-for every order of events, including answers that never come.
+for every order of events, including answers that never come and crashes at any point.
 
 **The Steamworks library.** The files in `rimsort-steam/redistributable_bin/` come
 from the same folder of **Steamworks SDK 1.64**, the version that

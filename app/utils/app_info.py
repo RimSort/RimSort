@@ -270,6 +270,15 @@ class AppInfo:
         return self._ignore_mods_file
 
     @property
+    def resubscribe_journal_file(self) -> Path:
+        """
+        Get the path to the file that records which mods are being resubscribed to.
+
+        Only exists if some may be unfinished.
+        """
+        return self._app_storage_folder / "resubscribe_journal.txt"
+
+    @property
     def user_log_folder(self) -> Path:
         """
         Get the path to the folder where application logs are stored for the user.

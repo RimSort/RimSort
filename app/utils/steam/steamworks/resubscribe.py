@@ -2,7 +2,12 @@
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
+from pathlib import Path
 
+from loguru import logger
+from rimsort_native.steam import forget_resubscribes, unfinished_resubscribes
+
+from app.utils.app_info import AppInfo
 from app.utils.steam.steamworks.wrapper import (
     SubscriptionEvent,
     WorkshopCleanup,
@@ -88,7 +93,39 @@ def resubscribe(
         status = status.after(event)
         on_status(status)
 
-    run_subscription_action("resubscribe", pfids, on_event, is_stopped, cleanup)
+    run_subscription_action(
+        "resubscribe",
+        pfids,
+        on_event,
+        is_stopped,
+        cleanup,
+        AppInfo().resubscribe_journal_file,
+    )
     for pfid in unfinished:
         failures.setdefault(pfid, "The connection to Steam ended early")
     return failures
+
+
+def find_unfinished(workshop_path: Path) -> list[int]:
+    """Return the mods that an earlier resubscribe left without files or subscription.
+
+    Steam can believe that mods without files are installed, and then does not
+    download them by itself. Resubscribing again repairs them.
+
+    :param workshop_path: The folder that has a subfolder for each mod.
+    """
+    try:
+        return unfinished_resubscribes(
+            AppInfo().resubscribe_journal_file, workshop_path, "dds"
+        )
+    except OSError:
+        logger.exception("Unable to check for unfinished resubscribes")
+        return []
+
+
+def forget_unfinished(pfids: Sequence[int]) -> None:
+    """Do not return mods from :func:`find_unfinished` any more."""
+    try:
+        forget_resubscribes(AppInfo().resubscribe_journal_file, pfids)
+    except OSError:
+        logger.exception("Unable to forget unfinished resubscribes")
