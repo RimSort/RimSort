@@ -1,8 +1,11 @@
+import sqlite3
 from collections.abc import Generator
 from datetime import datetime
 from pathlib import Path
 
 import pytest
+from sqlalchemy import event
+from sqlalchemy.exc import OperationalError
 
 from app.controllers.metadata_db_controller import AuxMetadataController
 from app.models.metadata.metadata_db import AuxMetadataEntry, TagsEntry
@@ -163,6 +166,44 @@ def test_sync_mods_falls_back_to_individual_rows_after_batch_failure(
         assert len(entries) == 1
         assert entries[0].path == valid_path
         assert entries[0].type == str(ModType.STEAM_WORKSHOP)
+
+
+@pytest.mark.parametrize(
+    "lock_during_fallback", [False, True], ids=["batch", "fallback"]
+)
+def test_sync_mods_stops_on_operational_error(
+    temp_db: AuxMetadataController, lock_during_fallback: bool
+) -> None:
+    locked = OperationalError(
+        None, None, sqlite3.OperationalError("database is locked")
+    )
+    invalid_path = UnicodeEncodeError("utf-8", "\udcff", 0, 1, "surrogates not allowed")
+    # During fallback, let the first row succeed before the database becomes locked.
+    failures = iter([invalid_path, None, locked] if lock_during_fallback else [locked])
+    mod = ListedMod(_mod_type=ModType.LOCAL)
+    attempts = 0
+
+    with temp_db.Session() as session:
+
+        @event.listens_for(session.connection(), "before_cursor_execute")
+        def fail_writes(
+            _connection: object, _cursor: object, statement: str, *_args: object
+        ) -> None:
+            nonlocal attempts
+            if statement.startswith("INSERT INTO auxiliary_metadata"):
+                attempts += 1
+                failure = next(failures, None)
+                if failure is not None:
+                    raise failure
+
+        with pytest.raises(OperationalError, match="database is locked"):
+            temp_db.sync_mods(session, {"first": mod, "second": mod, "third": mod})
+
+        assert attempts == (3 if lock_during_fallback else 1)
+        session.rollback()
+
+    with temp_db.Session() as session:
+        assert temp_db.get(session, "first") is None
 
 
 def test_get_value_equals(temp_db: AuxMetadataController) -> None:

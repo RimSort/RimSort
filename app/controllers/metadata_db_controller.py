@@ -5,7 +5,7 @@ from typing import Any
 from loguru import logger
 from sqlalchemy import create_engine, func, or_, text
 from sqlalchemy.dialects.sqlite import insert
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.models.metadata.metadata_db import AuxMetadataEntry, Base
@@ -157,11 +157,21 @@ class AuxMetadataController(MetadataDbController):
                 ),
             ),
         )
-        # Core executemany binds None as SQL NULL so an old Workshop ID can be cleared.
         session.flush()
+        connection = session.connection()
+        driver_connection = connection.connection.driver_connection
+        assert driver_connection is not None
+        # Start a SQLite transaction so the caller can roll back released savepoints.
+        if not driver_connection.in_transaction:
+            connection.exec_driver_sql("BEGIN")
+
+        # Core executemany binds None as SQL NULL so an old Workshop ID can be cleared.
         try:
             with session.begin_nested():
-                session.connection().execute(statement, rows)
+                connection.execute(statement, rows)
+        except OperationalError:
+            # A database lock would otherwise incur its timeout for every row.
+            raise
         except Exception:
             logger.exception(
                 "Failed to batch sync aux metadata; retrying individual mod rows"
@@ -169,7 +179,9 @@ class AuxMetadataController(MetadataDbController):
             for row in rows:
                 try:
                     with session.begin_nested():
-                        session.connection().execute(statement, [row])
+                        connection.execute(statement, [row])
+                except OperationalError:
+                    raise
                 except Exception:
                     logger.exception(
                         f"Failed to sync aux metadata for mod at {row['path']}"
