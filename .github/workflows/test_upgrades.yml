@@ -8,7 +8,9 @@ jobs:
   validate-upgrade:
     permissions:
       contents: read
-    runs-on: ${{ matrix.os }}
+    runs-on: >-
+      ${{ (matrix.os == 'macos-latest' && vars.RIMSORT_MACOS_SELF_HOSTED == 'true')
+      && 'rimsort-macos-arm64' || matrix.os }}
     timeout-minutes: 30
     strategy:
       fail-fast: false

@@ -36,7 +36,9 @@ jobs:
       attestations: write
       packages: write
 
-    runs-on: ${{ matrix.os }}
+    runs-on: >-
+      ${{ (matrix.os == 'macos-latest' && vars.RIMSORT_MACOS_SELF_HOSTED == 'true')
+      && 'rimsort-macos-arm64' || matrix.os }}
     strategy:
       fail-fast: false
       matrix:
