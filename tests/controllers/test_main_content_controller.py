@@ -28,7 +28,7 @@ def test_update_check_error_does_not_hide_updates_for_other_repositories(
     MainContentController._handle_check_updates_results(controller, results)
 
     information.assert_called_once()
-    assert "token expired" in information.call_args.kwargs["information"]
+    assert information.call_args.kwargs["details"] == "failing: token expired"
     if has_updates:
         controller._on_update_repos.assert_called_once_with([updated])
     else:

@@ -2433,10 +2433,6 @@ Manage mods installed from GitHub releases.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Errors occurred while checking for updates:&lt;br&gt;{errors}</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <source>Successful updates:&lt;br&gt;</source>
         <translation type="unfinished"></translation>
     </message>

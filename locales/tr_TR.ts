@@ -1816,10 +1816,6 @@ Manage mods installed from GitHub releases.</source>
         <translation>Bazı depolar hatalarla karşılaştı.</translation>
     </message>
     <message>
-        <source>Errors occurred while checking for updates:&lt;br&gt;{errors}</source>
-        <translation>Güncellemeler kontrol edilirken hatalar oluştu:&lt;br&gt;{errors}</translation>
-    </message>
-    <message>
         <source>No updates found</source>
         <translation>Güncelleme bulunamadı</translation>
     </message>

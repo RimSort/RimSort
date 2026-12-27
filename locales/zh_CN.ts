@@ -2443,10 +2443,6 @@ Manage mods installed from GitHub releases.</source>
         <translation>{count} 个 mod(s) 已自动更新。&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;刷新后才会显示更新的版本。现在刷新？</translation>
     </message>
     <message>
-        <source>Errors occurred while checking for updates:&lt;br&gt;{errors}</source>
-        <translation>检查更新时出错：&lt;br&gt;{errors}</translation>
-    </message>
-    <message>
         <source>Successful updates:&lt;br&gt;</source>
         <translation>成功更新：&lt;br&gt;</translation>
     </message>
