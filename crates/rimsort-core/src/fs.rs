@@ -2,6 +2,7 @@
 
 use std::collections::HashSet;
 use std::fs;
+use std::io;
 use std::path::{Path, PathBuf};
 
 /// Whether a directory entry is a link that must not be traversed or counted.
@@ -74,15 +75,112 @@ pub fn dir_size(root: &Path) -> u64 {
     total
 }
 
+/// Delete the files under `root` and the directories left empty, `root` included.
+///
+/// Files with the extension `keep` stay. Links are deleted without touching what
+/// they point to, and `root` must not be one. Goes on after a failure and returns
+/// the first one. A missing `root` is fine.
+pub fn delete_files(root: &Path, keep: Option<&str>) -> io::Result<()> {
+    match fs::symlink_metadata(root) {
+        Err(error) if error.kind() == io::ErrorKind::NotFound => return Ok(()),
+        Err(error) => return Err(at(root, &error)),
+        Ok(metadata) if !metadata.is_dir() => {
+            let error = io::Error::new(io::ErrorKind::NotADirectory, "not a directory");
+            return Err(at(root, &error));
+        }
+        Ok(_) => {}
+    }
+    let mut result = Ok(());
+    if clear(root, keep, &mut result) {
+        let removed = fs::remove_dir(root).map_err(|error| at(root, &error));
+        result = result.and(removed);
+    }
+    result
+}
+
+/// Delete the contents of `dir`, returning whether it is empty now. The first
+/// failure is stored in `result`.
+fn clear(dir: &Path, keep: Option<&str>, result: &mut io::Result<()>) -> bool {
+    let entries = match fs::read_dir(dir).and_then(Iterator::collect::<io::Result<Vec<_>>>) {
+        Ok(entries) => entries,
+        Err(error) => {
+            fail(result, dir, &error);
+            return false;
+        }
+    };
+    let mut empty = true;
+    for entry in entries {
+        let path = entry.path();
+        // Neither symlinks nor junctions count as directories here.
+        let is_dir = entry.file_type().is_ok_and(|kind| kind.is_dir());
+        let stays = if is_dir {
+            !clear(&path, keep, result)
+        } else {
+            keep.is_some() && path.extension().and_then(|e| e.to_str()) == keep
+        };
+        if stays {
+            empty = false;
+        } else if let Err(error) = remove(&path, dir) {
+            fail(result, &path, &error);
+            empty = false;
+        }
+    }
+    empty
+}
+
+/// Delete a file, link or empty directory in `parent`, even if it is read-only.
+fn remove(path: &Path, parent: &Path) -> io::Result<()> {
+    // Windows deletes links to directories like directories.
+    let attempt = || fs::remove_file(path).or_else(|error| fs::remove_dir(path).map_err(|_| error));
+    attempt().or_else(|error| {
+        allow_removal(path, parent)?;
+        attempt().map_err(|_| error)
+    })
+}
+
+/// Windows refuses to delete what is read-only itself.
+#[cfg(windows)]
+fn allow_removal(path: &Path, _parent: &Path) -> io::Result<()> {
+    let metadata = fs::symlink_metadata(path)?;
+    if metadata.file_type().is_symlink() {
+        // Would change what the link points to.
+        return Ok(());
+    }
+    let mut permissions = metadata.permissions();
+    #[allow(clippy::permissions_set_readonly_false)]
+    permissions.set_readonly(false);
+    fs::set_permissions(path, permissions)
+}
+
+/// Elsewhere, only the directory it is in matters.
+#[cfg(unix)]
+fn allow_removal(_path: &Path, parent: &Path) -> io::Result<()> {
+    use std::os::unix::fs::PermissionsExt;
+    let mut permissions = fs::metadata(parent)?.permissions();
+    permissions.set_mode(permissions.mode() | 0o700);
+    fs::set_permissions(parent, permissions)
+}
+
+fn fail(result: &mut io::Result<()>, path: &Path, error: &io::Error) {
+    if result.is_ok() {
+        *result = Err(at(path, error));
+    }
+}
+
+/// Add the path to an error, which does not have it.
+fn at(path: &Path, error: &io::Error) -> io::Error {
+    io::Error::new(error.kind(), format!("{}: {error}", path.display()))
+}
+
 #[cfg(test)]
 mod tests {
-    use super::dir_size;
+    use super::{delete_files, dir_size};
     use std::fs;
     use std::path::Path;
 
     /// A directory link: a junction on Windows (no privileges needed), a
     /// symlink elsewhere.
-    fn dir_link(target: &Path, link: &Path) {
+    pub(super) fn dir_link(target: &Path, link: &Path) {
         #[cfg(windows)]
         {
             let status = std::process::Command::new("cmd")
@@ -132,5 +230,234 @@ mod tests {
         dir_link(&outside, &module.join("link"));
         dir_link(&module, &module.join("loop"));
         assert_eq!(dir_size(&module), 3);
+    }
+
+    /// A mod folder with a texture and other files, some of them nested.
+    fn mod_folder(parent: &Path) -> std::path::PathBuf {
+        let root = parent.join("mod");
+        fs::create_dir_all(root.join("Textures")).unwrap();
+        fs::create_dir_all(root.join("About/Empty")).unwrap();
+        for file in ["Textures/a.dds", "Textures/a.png", "About/About.xml", "dds"] {
+            fs::write(root.join(file), b"x").unwrap();
+        }
+        root
+    }
+
+    #[test]
+    fn deletes_everything() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = mod_folder(dir.path());
+        delete_files(&root, None).unwrap();
+        assert!(!root.exists());
+        assert!(dir.path().exists());
+        delete_files(&root, None).expect("a missing directory is fine");
+    }
+
+    #[test]
+    fn keeps_files_with_an_extension() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = mod_folder(dir.path());
+        delete_files(&root, Some("dds")).unwrap();
+        assert!(root.join("Textures/a.dds").exists());
+        assert_eq!(dir_size(&root), 1);
+        assert_eq!(fs::read_dir(&root).unwrap().count(), 1);
+    }
+
+    #[test]
+    fn deletes_links_but_not_what_they_point_to() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = mod_folder(dir.path());
+        let outside = dir.path().join("outside");
+        fs::create_dir(&outside).unwrap();
+        fs::write(outside.join("own.txt"), b"own").unwrap();
+        dir_link(&outside, &root.join("link"));
+        delete_files(&root, None).unwrap();
+        assert!(!root.exists());
+
+        dir_link(&outside, &root);
+        delete_files(&root, None).unwrap_err();
+        assert!(outside.join("own.txt").exists());
+    }
+
+    #[test]
+    fn deletes_what_is_read_only() {
+        let dir = tempfile::tempdir().unwrap();
+        let root = mod_folder(dir.path());
+        for path in ["About/About.xml", "About"] {
+            let path = root.join(path);
+            let mut permissions = fs::metadata(&path).unwrap().permissions();
+            permissions.set_readonly(true);
+            fs::set_permissions(path, permissions).unwrap();
+        }
+        delete_files(&root, None).unwrap();
+        assert!(!root.exists());
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn goes_on_after_a_file_in_use() {
+        use std::os::windows::fs::OpenOptionsExt;
+        let dir = tempfile::tempdir().unwrap();
+        let root = mod_folder(dir.path());
+        let path = root.join("About/About.xml");
+        let mut options = fs::OpenOptions::new();
+        let in_use = options.read(true).share_mode(0).open(&path).unwrap();
+        let error = delete_files(&root, None).unwrap_err();
+        assert!(error.to_string().contains("About.xml"), "{error}");
+        drop(in_use);
+        assert_eq!(dir_size(&root), 1);
+    }
+}
+
+/// Property tests of deleting files, on random folders.
+#[cfg(test)]
+mod properties {
+    use std::collections::{BTreeMap, BTreeSet};
+
+    use proptest::prelude::*;
+
+    use super::tests::dir_link;
+    use super::*;
+
+    type Folder = BTreeMap<&'static str, Node>;
+
+    #[derive(Debug, Clone)]
+    enum Node {
+        File {
+            read_only: bool,
+        },
+        Folder {
+            read_only: bool,
+            content: Folder,
+        },
+        /// A link to a folder outside, or to the folder that everything is in.
+        Link {
+            outside: bool,
+        },
+    }
+
+    fn folder(node: impl Strategy<Value = Node>) -> impl Strategy<Value = Folder> {
+        let name = proptest::sample::select(vec![
+            "About",
+            "a.dds",
+            "b.DDS",
+            "c.png",
+            "dds",
+            ".dds",
+            "d.dds.txt",
+            "é 食.dds",
+        ]);
+        proptest::collection::btree_map(name, node, 0..5)
+    }
+
+    fn node() -> impl Strategy<Value = Node> {
+        let leaf = prop_oneof![
+            12 => proptest::bool::weighted(0.2).prop_map(|read_only| Node::File { read_only }),
+            1 => any::<bool>().prop_map(|outside| Node::Link { outside }),
+        ];
+        leaf.prop_recursive(3, 24, 5, |node| {
+            (proptest::bool::weighted(0.2), folder(node))
+                .prop_map(|(read_only, content)| Node::Folder { read_only, content })
+        })
+    }
+
+    fn create(path: &Path, content: &Folder, root: &Path, outside: &Path) {
+        fs::create_dir(path).unwrap();
+        for (name, node) in content {
+            let path = path.join(name);
+            let read_only = match node {
+                Node::File { read_only } => {
+                    fs::write(&path, b"x").unwrap();
+                    *read_only
+                }
+                Node::Folder { read_only, content } => {
+                    create(&path, content, root, outside);
+                    *read_only
+                }
+                Node::Link { outside: true } => {
+                    dir_link(outside, &path);
+                    false
+                }
+                Node::Link { outside: false } => {
+                    dir_link(root, &path);
+                    false
+                }
+            };
+            if read_only {
+                let mut permissions = fs::metadata(&path).unwrap().permissions();
+                permissions.set_readonly(true);
+                fs::set_permissions(&path, permissions).unwrap();
+            }
+        }
+    }
+
+    /// Add the paths of what should be left of `content`, returning whether any is.
+    fn expect(path: &Path, content: &Folder, keep: bool, left: &mut BTreeSet<PathBuf>) -> bool {
+        let before = left.len();
+        for (name, node) in content {
+            let path = path.join(name);
+            let stays = match node {
+                Node::Folder { content, .. } => expect(&path, content, keep, left),
+                // A name that is only ".dds" has no extension.
+                _ => keep && name.ends_with(".dds") && *name != ".dds",
+            };
+            if stays {
+                left.insert(path);
+            }
+        }
+        left.len() > before
+    }
+
+    /// Add the paths of everything in `path`, without following links.
+    fn list(path: &Path, found: &mut BTreeSet<PathBuf>) {
+        for entry in fs::read_dir(path).unwrap().map(Result::unwrap) {
+            found.insert(entry.path());
+            if entry.file_type().unwrap().is_dir() {
+                list(&entry.path(), found);
+            }
+        }
+    }
+
+    fn count_files(content: &Folder) -> u64 {
+        let count = |node: &Node| match node {
+            Node::File { .. } => 1,
+            Node::Folder { content, .. } => count_files(content),
+            Node::Link { .. } => 0,
+        };
+        content.values().map(count).sum()
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig {
+            failure_persistence: None,
+            ..ProptestConfig::with_cases(200)
+        })]
+
+        #[test]
+        fn exactly_the_right_files_are_deleted(content in folder(node()), keep in any::<bool>()) {
+            let dir = tempfile::tempdir().unwrap();
+            let root = dir.path().join("mod");
+            let outside = dir.path().join("outside");
+            let other_file = outside.join("other.txt");
+            fs::create_dir(&outside).unwrap();
+            fs::write(&other_file, b"x").unwrap();
+            create(&root, &content, &root, &outside);
+            prop_assert_eq!(dir_size(&root), count_files(&content));
+
+            let result = delete_files(&root, keep.then_some("dds"));
+
+            prop_assert!(result.is_ok(), "{:?}", result);
+            let mut expected = BTreeSet::from([outside.clone(), other_file.clone()]);
+            if expect(&root, &content, keep, &mut expected) {
+                expected.insert(root.clone());
+            }
+            let mut found = BTreeSet::new();
+            list(dir.path(), &mut found);
+            prop_assert_eq!(found, expected);
+
+            // Also lets the temporary directory be deleted.
+            delete_files(&root, None).unwrap();
+            prop_assert!(!root.exists() && other_file.exists());
+        }
     }
 }
