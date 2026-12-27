@@ -7,6 +7,7 @@ permissions: {}
 jobs:
   validate-upgrade:
     permissions:
+      actions: read
       contents: read
     runs-on: >-
       ${{ (matrix.os == 'macos-latest' && vars.RIMSORT_MACOS_SELF_HOSTED == 'true')
@@ -69,10 +70,21 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       - name: Download candidate payload
+        if: ${{ !(runner.os == 'macOS' && runner.environment == 'self-hosted') }}
         uses: actions/download-artifact@v8.0.2
         with:
           name: ${{ matrix.artifact }}
           path: ${{ env.RIMSORT_UPGRADE_ROOT }}/downloads
+
+      - name: Download candidate payload with resumption
+        if: runner.os == 'macOS' && runner.environment == 'self-hosted'
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: ${{ matrix.artifact }}
+        run: |
+          python3 "$RIMSORT_UPGRADE_ROOT/repo/.github/scripts/download_ci_artifact.py" \
+            --run-id "$GITHUB_RUN_ID" --name "$ARTIFACT_NAME" --output "$RIMSORT_UPGRADE_ROOT/downloads"
 
       - name: Set up Python
         uses: actions/setup-python@v7

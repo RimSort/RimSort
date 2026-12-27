@@ -321,6 +321,7 @@ jobs:
 
   post-build-test:
     permissions:
+      actions: read
       contents: read
     needs: build
     uses: ./.github/workflows/test_builds.yml
@@ -333,6 +334,7 @@ jobs:
 
   post-build-upgrade-test:
     permissions:
+      actions: read
       contents: read
     needs: build
     uses: ./.github/workflows/test_upgrades.yml
