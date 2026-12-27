@@ -214,6 +214,36 @@ class TestModDeletionMenu:
             )
             mock_info.assert_called_once()
 
+    def test_resubscribe_leaves_deleting_to_steam(
+        self, deletion_menu: ModDeletionMenu, tmp_path: Path
+    ) -> None:
+        """Only files that Steam does not track are deleted beforehand."""
+        workshop = tmp_path / "294100"
+        steam_copy, local_copy = workshop / "1", tmp_path / "Mods" / "2"
+        steam_copy.mkdir(parents=True)
+        local_copy.mkdir(parents=True)
+        deletion_menu.metadata_controller.metadata_mediator = MagicMock(
+            workshop_mods_path=workshop
+        )
+        mods = [
+            {"name": path.name, "path": str(path), "publishedfileid": path.name}
+            for path in (steam_copy, local_copy)
+        ]
+        with (
+            patch.object(deletion_menu, "get_selected_mod_metadata", lambda: mods),
+            patch.object(deletion_menu, "_confirm_deletion", return_value=True),
+            patch("app.views.deletion_menu.EventBus") as mock_eventbus,
+            patch("app.views.deletion_menu.show_information") as mock_info,
+        ):
+            deletion_menu.delete_mod_and_resubscribe()
+        # Only for the mod that was deleted, as the resubscribe reports its own results
+        mock_info.assert_called_once()
+        assert steam_copy.exists()
+        assert not local_copy.exists()
+        mock_eventbus().do_steamworks_api_call.emit.assert_called_once_with(
+            ["resubscribe", [2, 1], "all"]
+        )
+
     def test_handle_steam_action_invalid_id(
         self, deletion_menu: ModDeletionMenu
     ) -> None:

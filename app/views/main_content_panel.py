@@ -38,6 +38,7 @@ from app.controllers.metadata_controller import (
     MetadataController,
     read_mods_config_for_display,
 )
+from app.controllers.resubscribe_controller import ResubscribeController
 from app.controllers.sort_controller import Sorter
 from app.controllers.todds_controller import ToddsController
 from app.models.animations import LoadingAnimation
@@ -83,7 +84,7 @@ from app.utils.steam.steambrowser.browser import SteamBrowser
 from app.utils.steam.steamcmd.wrapper import SteamcmdInterface
 from app.utils.steam.steamworks.wrapper import (
     SteamworksGameLaunch,
-    SteamworksSubscriptionHandler,
+    run_subscription_action,
 )
 from app.utils.steam.webapi.wrapper import CollectionImport
 from app.utils.steam.workshop_urls import WORKSHOP_BROWSE_URL
@@ -185,6 +186,10 @@ class MainContent(QObject):
         )
         self.query_runner: RunnerPanel | None = None
         self.steamworks_in_use = False
+        self.resubscribe_controller = ResubscribeController(
+            self.metadata_controller,
+            window=lambda: self.main_layout_frame.window(),
+        )
         self.todds_runner: RunnerPanel | None = None
         self.todds_controller: ToddsController
 
@@ -2620,19 +2625,18 @@ class MainContent(QObject):
                     logger.info(
                         f"Creating Steamworks API process with instruction {instruction}"
                     )
-                    self.steamworks_in_use = True
                     # Process all mods in a single handler to ensure proper sequencing and avoid parallel processing issues
                     logger.debug(
                         f"Processing {instruction[0]} sequentially for {len(instruction[1])} mod(s)"
                     )
-                    handler = SteamworksSubscriptionHandler(
-                        action=instruction[0],
-                        pfid_or_pfids=instruction[1],
-                    )
-                    handler.start()
-                    handler.join()
-                    # Clean up after processing
-                    self.steamworks_in_use = False
+                    self.steamworks_in_use = True
+                    try:
+                        if instruction[0] == "resubscribe":
+                            self.resubscribe_controller.run(*instruction[1:])
+                        else:
+                            run_subscription_action(instruction[0], instruction[1])
+                    finally:
+                        self.steamworks_in_use = False
                     return True
                 else:
                     logger.warning(
@@ -2682,24 +2686,38 @@ class MainContent(QObject):
             # before it's cleared (see _open_steam_browser).
             self.steam_browser.close()
         # Process API call
-        dispatched = self.do_threaded_loading_animation(
-            gif_path=str(AppInfo().theme_data_folder / "default-icons" / "steam.gif"),
-            target=partial(self._dispatch_steamworks_api_call, instruction=instruction),
-            text=self.tr(
-                "Processing Steam subscription action(s) via Steamworks API..."
-            ),
-        )
-        # Steamworks subscribe/unsubscribe has no granular per-mod
-        # success/failure reporting like SteamCMD does, so we can't tell which
-        # specific mods succeeded - only whether the call was dispatched at
-        # all (e.g. it's skipped outright if Steam isn't available). Only
-        # then treat every mod in it as handled; otherwise keep preserving
-        # them so a silent failure doesn't just discard them.
+        is_resubscribe = instruction[0] == "resubscribe"
+        if is_resubscribe:
+            self.resubscribe_controller.prepare(publishedfileids)
+        try:
+            dispatched = self.do_threaded_loading_animation(
+                gif_path=str(
+                    AppInfo().theme_data_folder / "default-icons" / "steam.gif"
+                ),
+                target=partial(
+                    self._dispatch_steamworks_api_call, instruction=instruction
+                ),
+                text=self.tr(
+                    "Processing Steam subscription action(s) via Steamworks API..."
+                ),
+            )
+        finally:
+            if is_resubscribe:
+                self.resubscribe_controller.finish()
+        if self._loading_aborted:
+            # RimSort is closing
+            return
+        # Which mods Steam failed on is not taken into account here, only whether the
+        # call was dispatched at all (e.g. it's skipped outright if Steam isn't
+        # available). Only then treat every mod in it as handled; otherwise keep
+        # preserving them so a silent failure doesn't just discard them.
         if dispatched:
             for publishedfileid in publishedfileids:
                 self._pending_downloader_snapshot.pop(str(publishedfileid), None)
         # Do a full refresh of metadata and UI
         self._do_refresh()
+        if is_resubscribe:
+            self.resubscribe_controller.show_failures()
 
         # GIT MOD ACTIONS
 

@@ -264,12 +264,13 @@ def test_steamworks_subscription_does_not_prompt_for_game_content(
     monkeypatch.setattr(
         main_content_panel, "check_steam_available", Mock(return_value=True)
     )
-    worker = Mock()
-    monkeypatch.setattr(main_content_panel, "SteamworksSubscriptionHandler", worker)
+    run = Mock()
+    monkeypatch.setattr(main_content_panel, "run_subscription_action", run)
     mc.steamworks_in_use = False
     assert mc._do_steamworks_api_call(["subscribe", [123]])
     confirm.assert_not_called()
-    worker.return_value.start.assert_called_once()
+    assert run.call_args.args[:2] == ("subscribe", [123])
+    assert mc.steamworks_in_use is False
 
 
 @pytest.mark.parametrize("allow", [True, False])

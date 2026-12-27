@@ -217,6 +217,10 @@ class WatchdogHandler(FileSystemEventHandler, QObject):
         )
         self.cooldown_timers[mod_path].start()
 
+    def __is_being_resubscribed(self, mod_path: str) -> bool:
+        """Return whether the files of a mod are expected to be incomplete."""
+        return mod_path in self.metadata_controller.mods_being_resubscribed
+
     def on_created(self, event: FileSystemEvent) -> None:
         """A function called when a file or directory is created.
 
@@ -236,6 +240,7 @@ class WatchdogHandler(FileSystemEventHandler, QObject):
             event.is_directory
             and data_source is not None
             and event_scr_path_str not in self.metadata_controller.mods_metadata
+            and not self.__is_being_resubscribed(event_scr_path_str)
         )
         # If we know the intent, and this is a new mod directory, proceed to create the mod
         if is_new_mod_dir:
@@ -266,6 +271,7 @@ class WatchdogHandler(FileSystemEventHandler, QObject):
         is_known_mod = (
             event.is_directory
             and event_scr_path_str in self.metadata_controller.mods_metadata
+            and not self.__is_being_resubscribed(event_scr_path_str)
         )
         if is_known_mod:
             logger.debug(f"Mod directory deleted: {event_scr_path_str}")
@@ -294,7 +300,7 @@ class WatchdogHandler(FileSystemEventHandler, QObject):
             mod_path = self.metadata_controller.resolve_about_xml_to_mod_path(
                 event_scr_path_str
             )
-            if mod_path is not None:
+            if mod_path is not None and not self.__is_being_resubscribed(mod_path):
                 logger.debug(f"Mod metadata modified: {event_scr_path_str}")
                 self.__cooldown_mod_change(
                     callback={

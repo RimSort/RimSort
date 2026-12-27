@@ -2488,14 +2488,11 @@ class ModListWidget(QListWidget):
                         logger.warning(
                             f"re-subscribing: (Unsubscribing + subscribing) to {len(publishedfileids)} mod(s)"
                         )
-                        for path in steam_mod_paths:
-                            delete_files_except_extension(
-                                directory=path, extension=".dds"
-                            )
                         EventBus().do_steamworks_api_call.emit(
                             [
                                 "resubscribe",
                                 [int(str_pfid) for str_pfid in publishedfileids],
+                                "all_but_dds",
                             ]
                         )
                     return True
