@@ -124,6 +124,7 @@ class AuxMetadataController(MetadataDbController):
         :type session: Session
         :param mods: Mapping of mod path to discovered mod metadata.
         :type mods: Mapping[str, ListedMod]
+        :raises OperationalError: If the database is locked or unavailable.
         """
         rows = []
         for path, mod in mods.items():

@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 
 import msgspec
 import pytest
+from sqlalchemy.exc import OperationalError
 
 from app.controllers.metadata_controller import MetadataController
 from app.controllers.metadata_db_controller import AuxMetadataController
@@ -135,6 +136,29 @@ def test_metadata_controller_refresh(metadata_controller_p: MetadataController) 
 
     assert metadata_controller_p.metadata_mediator.mods_metadata is not None
     assert len(metadata_controller_p.metadata_mediator.mods_metadata) > 0
+
+
+def test_metadata_refreshed_emits_when_aux_db_is_locked(
+    metadata_controller: MetadataController,
+) -> None:
+    refreshed = MagicMock()
+    metadata_controller.metadata_refreshed.connect(refreshed)
+    error = OperationalError(None, None, Exception("database is locked"))
+
+    with (
+        patch.object(metadata_controller.metadata_mediator, "refresh_metadata"),
+        patch.object(
+            metadata_controller.metadata_db_controller,
+            "sync_mods",
+            side_effect=error,
+        ),
+        patch(
+            "app.controllers.metadata_controller.load_acf_from_path", return_value={}
+        ),
+    ):
+        metadata_controller.refresh_metadata()
+
+    refreshed.assert_called_once_with()
 
 
 def test_metadata_controller_get_metadata_with_path(

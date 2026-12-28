@@ -9,6 +9,7 @@ import msgspec
 from loguru import logger
 from natsort import natsorted
 from PySide6.QtCore import QCoreApplication, QMutex, QObject, Signal, Slot
+from sqlalchemy.exc import OperationalError
 
 from app.controllers.metadata_db_controller import AuxMetadataController
 from app.models.metadata.metadata_mediator import MetadataMediator
@@ -138,22 +139,25 @@ class MetadataController(QObject):
             case_insensitive_about_xml=case_insensitive,
         )
 
-        with self.metadata_db_controller.Session() as session:
-            self.metadata_db_controller.sync_mods(session, self.mods_metadata)
+        try:
+            with self.metadata_db_controller.Session() as session:
+                self.metadata_db_controller.sync_mods(session, self.mods_metadata)
 
-            self.metadata_db_controller.update_from_acf(
-                session,
-                Path(self.steamcmd_wrapper.steamcmd_appworkshop_acf_path),
-                ModType.STEAM_CMD,
-            )
-            if self.workshop_acf_path is not None:
                 self.metadata_db_controller.update_from_acf(
                     session,
-                    self.workshop_acf_path,
-                    ModType.STEAM_WORKSHOP,
+                    Path(self.steamcmd_wrapper.steamcmd_appworkshop_acf_path),
+                    ModType.STEAM_CMD,
                 )
+                if self.workshop_acf_path is not None:
+                    self.metadata_db_controller.update_from_acf(
+                        session,
+                        self.workshop_acf_path,
+                        ModType.STEAM_WORKSHOP,
+                    )
 
-            session.commit()
+                session.commit()
+        except OperationalError:
+            logger.exception("Failed to sync aux metadata; continuing refresh")
 
         self.steamcmd_acf_data = load_acf_from_path(
             self.steamcmd_wrapper.steamcmd_appworkshop_acf_path
