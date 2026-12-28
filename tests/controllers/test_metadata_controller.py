@@ -277,6 +277,49 @@ def test_refresh_invalidates_package_index_before_aux_db_update(
     )
 
 
+def test_refresh_discards_partial_index_stored_during_aux_db_update(
+    metadata_controller: MetadataController,
+) -> None:
+    """A partial index stored late by another thread must not outlive the refresh."""
+    mediator = metadata_controller.metadata_mediator
+
+    def load_metadata(**_kwargs: bool) -> None:
+        mediator._mods_metadata = {
+            "new": _make_about_xml_mod("New Mod", "test.new", ModType.LOCAL),
+        }
+
+    def store_partial_index(*_args: object) -> None:
+        metadata_controller._packageid_to_paths_cache = {}
+
+    with (
+        patch.object(mediator, "refresh_metadata", side_effect=load_metadata),
+        patch.object(
+            metadata_controller.metadata_db_controller,
+            "update_from_acf",
+            side_effect=store_partial_index,
+        ),
+    ):
+        metadata_controller.refresh_metadata()
+
+    active, _, _, missing = metadata_controller.get_mods_from_list(["test.new"])
+    assert active == ["new"]
+    assert missing == []
+
+
+def test_packageid_to_paths_survives_concurrent_invalidation(
+    metadata_controller: MetadataController,
+) -> None:
+    """Clearing the cache right after it is stored must not yield None."""
+    metadata_controller.metadata_mediator._mods_metadata = {
+        "/mods/a": _make_about_xml_mod("A", "test.a", ModType.LOCAL),
+    }
+    always_cleared = property(lambda _self: None, lambda _self, _value: None)
+    with patch.object(
+        MetadataController, "_packageid_to_paths_cache", always_cleared, create=True
+    ):
+        assert metadata_controller.packageid_to_paths == {"test.a": {"/mods/a"}}
+
+
 def test_steamdb_packageid_to_name_invalidated_on_refresh(
     metadata_controller_with_steamdb: MetadataController,
 ) -> None:
@@ -747,6 +790,33 @@ def test_process_creation_adds_mod_to_metadata(
     assert str(mod_path) in metadata_controller.mods_metadata
 
 
+def test_process_creation_normalizes_mod_path(
+    metadata_controller: MetadataController, tmp_path: Path
+) -> None:
+    """A path spelled differently from its metadata key is still registered."""
+    mod_path = tmp_path / "test_mod"
+    about_dir = mod_path / "About"
+    about_dir.mkdir(parents=True)
+    (about_dir / "About.xml").write_text(
+        "<ModMetaData><name>Test Mod</name><packageId>test.mod</packageId></ModMetaData>"
+    )
+
+    metadata_controller.metadata_mediator.local_mods_path = tmp_path
+    metadata_controller.metadata_mediator.game_path = tmp_path
+    metadata_controller.metadata_mediator._game_version = "1.5"
+    metadata_controller.metadata_mediator._mods_metadata = {}
+    assert metadata_controller.packageid_to_paths == {}
+    created: list[str] = []
+    metadata_controller.mod_created_signal.connect(created.append)
+
+    metadata_controller.process_creation("local", f"{tmp_path.as_posix()}//test_mod")
+
+    assert created == [str(mod_path)]
+    active, _, _, missing = metadata_controller.get_mods_from_list(["test.mod"])
+    assert active == [str(mod_path)]
+    assert missing == []
+
+
 def test_process_deletion_removes_mod(
     metadata_controller: MetadataController, tmp_path: Path
 ) -> None:
@@ -1119,6 +1189,26 @@ def test_get_mods_from_list_skips_already_processed_duplicate(
     assert inactive == ["/mods/workshop/dup"]
     assert duplicates == {"example.dup": ["/mods/local/dup", "/mods/workshop/dup"]}
     assert missing == []
+
+
+def test_get_mods_from_list_ignores_indexed_paths_missing_from_metadata(
+    metadata_controller: MetadataController,
+) -> None:
+    """An index newer than the metadata snapshot must not raise KeyError."""
+    metadata_controller.metadata_mediator._mods_metadata = {
+        "/mods/a": _make_about_xml_mod("A", "test.a", ModType.LOCAL),
+    }
+    metadata_controller._packageid_to_paths_cache = {
+        "test.a": {"/mods/a", "/mods/a_copy"},
+        "test.b": {"/mods/b"},
+    }
+
+    assert metadata_controller.get_mods_from_list(["test.a", "test.b"]) == (
+        ["/mods/a"],
+        [],
+        {},
+        ["test.b"],
+    )
 
 
 def test_get_mods_from_list_empty_list(
