@@ -3585,6 +3585,10 @@ Should be Loaded Before:</source>
         <translation>모드 색상을 초기화합니다</translation>
     </message>
     <message>
+        <source>Filter by this mod color</source>
+        <translation>이 모드 색상으로 필터링</translation>
+    </message>
+    <message>
         <source>&lt;br&gt;This operation will potentially delete .dds textures leftover. Steam is unreliable for this. Do you want to proceed?</source>
         <translation>&lt;br&gt;이 작업은 남은 .dds 텍스처를 삭제할 가능성이 있습니다. Steam은 이에 대해 신뢰할 수 없습니다. 계속하시겠습니까?</translation>
     </message>
@@ -3910,6 +3914,10 @@ Alternative Dependencies:</source>
     <message>
         <source>Color</source>
         <translation>색상</translation>
+    </message>
+    <message>
+        <source>{0} — Click to clear color filter</source>
+        <translation>{0} — 클릭하여 색상 필터 해제</translation>
     </message>
     <message>
         <source>Check Dependencies</source>

@@ -3558,6 +3558,10 @@ Should be Loaded Before:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Filter by this mod color</source>
+        <translation>Filter by this mod color</translation>
+    </message>
+    <message>
         <source>&lt;br&gt;This operation will potentially delete .dds textures leftover. Steam is unreliable for this. Do you want to proceed?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3842,6 +3846,10 @@ Alternative Dependencies:</source>
     <message>
         <source>Color</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>{0} — Click to clear color filter</source>
+        <translation>{0} — Click to clear color filter</translation>
     </message>
     <message>
         <source>Check Dependencies</source>

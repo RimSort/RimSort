@@ -1,4 +1,5 @@
 import os
+import re
 from collections.abc import Sequence
 from copy import deepcopy
 from datetime import datetime
@@ -1241,6 +1242,8 @@ class ModListWidget(QListWidget):
     refresh_signal = Signal()
     # jscpd:ignore-end
     tags_changed_signal = Signal()
+    search_color_signal = Signal(str)
+    colors_changed_signal = Signal()
     update_git_mods_signal = Signal(list)
     steamdb_blacklist_signal = Signal(list)
 
@@ -1767,6 +1770,22 @@ class ModListWidget(QListWidget):
         dialog.setLayout(layout)
         dialog.exec()
 
+    @staticmethod
+    def _selected_color(items: Sequence[QListWidgetItem]) -> str | None:
+        """Return the shared RGB value only if every selected mod has a color."""
+        shared = None
+        for item in items:
+            data = item.data(Qt.ItemDataRole.UserRole)
+            if getattr(data, "is_divider", False):
+                return None
+            color = data["mod_color"]
+            if color is None or not color.isValid():
+                return None
+            if shared is not None and shared != color.name():
+                return None
+            shared = color.name()
+        return shared
+
     def eventFilter(self, object: QObject, event: QEvent) -> bool:
         """
         https://doc.qt.io/qtforpython/overviews/eventsandfilters.html
@@ -2187,6 +2206,12 @@ class ModListWidget(QListWidget):
                 context_menu.addAction(change_mod_color_action)
             if reset_mod_color_action:
                 context_menu.addAction(reset_mod_color_action)
+            search_color_action = None
+            selected_color = self._selected_color(selected_items)
+            if selected_color:
+                search_color_action = context_menu.addAction(
+                    self.tr("Filter by this mod color")
+                )
 
             if add_mod_tags_action or replace_mod_tags_action or remove_mod_tags_action:
                 tags_menu = QMenu(title=self.tr("Tags"))
@@ -2275,6 +2300,9 @@ class ModListWidget(QListWidget):
             # Execute QMenu and return it's ACTION
             action = context_menu.exec_(self.mapToGlobal(pos_local))
             if action:  # Handle the action for all selected items
+                if action == search_color_action and selected_color:
+                    self.search_color_signal.emit(selected_color)
+                    return True
                 if action == add_divider_action:
                     row = self.row(item)
                     name, ok = QInputDialog.getText(
@@ -4143,6 +4171,7 @@ class ModListWidget(QListWidget):
         item_data["mod_color"] = new_color
         item.setData(Qt.ItemDataRole.UserRole, item_data)
         auxdb_update_mod_color(self.settings, uuid, new_color)
+        self.colors_changed_signal.emit()
 
     def change_all_mod_colors(self, uuids: list[str], new_color: QColor) -> None:
         uuid_to_color: dict[str, QColor | None] = {}
@@ -4154,6 +4183,7 @@ class ModListWidget(QListWidget):
             item.setData(Qt.ItemDataRole.UserRole, item_data)
             uuid_to_color[uuid] = new_color
         auxdb_update_all_mod_colors(self.settings, uuid_to_color)
+        self.colors_changed_signal.emit()
 
     def reset_mod_color(self, uuid: str) -> None:
         current_mod_index = self.paths.index(uuid)
@@ -4163,6 +4193,7 @@ class ModListWidget(QListWidget):
         # jscpd:ignore-start
         item.setData(Qt.ItemDataRole.UserRole, item_data)
         auxdb_update_mod_color(self.settings, uuid, None)
+        self.colors_changed_signal.emit()
 
     def reset_all_mod_colors(self, uuids: list[str]) -> None:
         uuid_to_color: dict[str, QColor | None] = {}
@@ -4175,6 +4206,7 @@ class ModListWidget(QListWidget):
             item.setData(Qt.ItemDataRole.UserRole, item_data)
             uuid_to_color[uuid] = None
         auxdb_update_all_mod_colors(self.settings, uuid_to_color)
+        self.colors_changed_signal.emit()
 
     def get_common_selected_tags(self, uuids: list[str]) -> set[str]:
         common_tags: set[str] | None = None
@@ -4351,6 +4383,8 @@ class ModsPanel(QWidget):
         self.metadata_controller = metadata_controller
         self.settings = settings
 
+        self._color_filters: dict[str, str] = {}
+
         # Load inactive mods sort settings
         if self.settings.save_inactive_mods_sort_state:
             self.inactive_mods_sort_key = self.settings.inactive_mods_sort_key
@@ -4518,6 +4552,7 @@ class ModsPanel(QWidget):
                 self.tr("Author(s)"),
                 self.tr("PublishedFileId"),
                 self.tr("Version"),
+                self.tr("Color"),
             ]
         )
         self.active_mods_search_filter.currentTextChanged.connect(
@@ -4546,6 +4581,12 @@ class ModsPanel(QWidget):
         # Active mods search layouts
         # jscpd:ignore-end
         self.active_mods_search_layout.addWidget(self.active_mods_search, 45)
+        self.active_color_preview = QToolButton()
+        self.active_color_preview.clicked.connect(
+            lambda: self._clear_color_filter("Active")
+        )
+        self.active_color_preview.hide()
+        self.active_mods_search_layout.addWidget(self.active_color_preview)
         self.active_mods_search_layout.addWidget(self.active_mods_search_filter, 70)
         self.active_mods_search_layout.addWidget(self.active_filter_button)
         self.active_mods_search_layout.addWidget(self.active_mods_show_tags_button)
@@ -4663,6 +4704,7 @@ class ModsPanel(QWidget):
                 self.tr("Author(s)"),
                 self.tr("PublishedFileId"),
                 self.tr("Version"),
+                self.tr("Color"),
             ]
         )
         self.inactive_mods_search_filter.currentTextChanged.connect(
@@ -4750,6 +4792,12 @@ class ModsPanel(QWidget):
             self.tr("Desc") if self.inactive_mods_sort_descending else self.tr("Asc")
         )
         self.inactive_mods_search_layout.addWidget(self.inactive_mods_search, 45)
+        self.inactive_color_preview = QToolButton()
+        self.inactive_color_preview.clicked.connect(
+            lambda: self._clear_color_filter("Inactive")
+        )
+        self.inactive_color_preview.hide()
+        self.inactive_mods_search_layout.addWidget(self.inactive_color_preview)
         self.inactive_mods_search_layout.addWidget(self.inactive_mods_search_filter, 70)
         self.inactive_mods_search_layout.addWidget(self.inactive_filter_button)
         self.inactive_mods_search_layout.addWidget(self.inactive_mods_show_tags_button)
@@ -4774,6 +4822,14 @@ class ModsPanel(QWidget):
         self.inactive_mods_list.recalculate_warnings_signal.connect(
             partial(self.recalculate_list_errors_warnings, list_type="Inactive")
         )
+        for side, mod_list in (
+            ("Active", self.active_mods_list),
+            ("Inactive", self.inactive_mods_list),
+        ):
+            mod_list.search_color_signal.connect(partial(self._search_by_color, side))
+            mod_list.colors_changed_signal.connect(
+                partial(self._refresh_color_search, side)
+            )
         self.active_mods_list.tags_changed_signal.connect(
             self.refresh_all_tag_filter_selectors
         )
@@ -5058,6 +5114,8 @@ class ModsPanel(QWidget):
         self.mod_list_updated(count=count, list_type="Active")
 
     def on_active_mods_search(self, pattern: str) -> None:
+        if self.active_mods_search_filter.currentText() == self.tr("Color"):
+            self._color_filters.pop("Active", None)
         self.signal_search_and_filters(
             list_type="Active",
             pattern=pattern,
@@ -5075,6 +5133,8 @@ class ModsPanel(QWidget):
         self.mod_list_updated(count=count, list_type="Inactive")
 
     def on_inactive_mods_search(self, pattern: str) -> None:
+        if self.inactive_mods_search_filter.currentText() == self.tr("Color"):
+            self._color_filters.pop("Inactive", None)
         self.signal_search_and_filters(
             list_type="Inactive",
             pattern=pattern,
@@ -5108,6 +5168,7 @@ class ModsPanel(QWidget):
 
     def reset_all_filters_and_search(self, list_type: str) -> None:
         """Clear all filters and search text for the given list type."""
+        self._color_filters.pop(list_type, None)
         if list_type == "Active":
             self.active_filter_button.filter_panel.clear()
         elif list_type == "Inactive":
@@ -5235,6 +5296,55 @@ class ModsPanel(QWidget):
             self.inactive_mods_list.check_widgets_visible()
             self.inactive_mods_list.recalculate_internal_errors_warnings()
 
+    def _search_controls(self, side: str) -> tuple[QComboBox, QLineEdit]:
+        if side == "Active":
+            return self.active_mods_search_filter, self.active_mods_search
+        return self.inactive_mods_search_filter, self.inactive_mods_search
+
+    def _search_by_color(self, side: str, color: str) -> None:
+        self._color_filters[side] = color
+        _, field = self._search_controls(side)
+        self.signal_search_and_filters(side, field.text())
+
+    def _clear_color_filter(self, side: str) -> None:
+        if self._color_filters.pop(side, None) is not None:
+            _, field = self._search_controls(side)
+            self.signal_search_and_filters(side, field.text())
+
+    def _refresh_color_search(self, side: str) -> None:
+        selector, field = self._search_controls(side)
+        if side in self._color_filters or (
+            selector.currentText() == self.tr("Color") and field.text()
+        ):
+            self._apply_search_and_filters(side, field.text())
+
+    def _update_color_preview(
+        self, preview: QToolButton, rgb: str | None, highlighted: bool
+    ) -> None:
+        if not rgb:
+            preview.hide()
+            return
+        size = 22 if highlighted else 16
+        border = "3px solid #4C5A73" if highlighted else "1px solid #808080"
+        preview.setFixedSize(size, size)
+        preview.setStyleSheet(
+            "QToolButton {"
+            f"background-color: {rgb}; border: {border};"
+            "border-radius: 0; padding: 0; margin: 0; }"
+        )
+        preview.setEnabled(highlighted)
+        preview.setCursor(
+            Qt.CursorShape.PointingHandCursor
+            if highlighted
+            else Qt.CursorShape.ArrowCursor
+        )
+        preview.setToolTip(
+            self.tr("{0} — Click to clear color filter").format(rgb.upper())
+            if highlighted
+            else ""
+        )
+        preview.show()
+
     def signal_clear_search(
         self,
         list_type: str,
@@ -5317,11 +5427,13 @@ class ModsPanel(QWidget):
         # Determine which list to filter
         if list_type == "Active":
             _filter = self.active_mods_search_filter
+            preview = self.active_color_preview
             filter_state = self.active_mods_search_filter_state
             uuids = self.active_mods_list.paths
             fs = self.active_filter_button.filter_panel.filter_state
         elif list_type == "Inactive":
             _filter = self.inactive_mods_search_filter
+            preview = self.inactive_color_preview
             filter_state = self.inactive_mods_search_filter_state
             uuids = self.inactive_mods_list.paths
             fs = self.inactive_filter_button.filter_panel.filter_state
@@ -5329,7 +5441,8 @@ class ModsPanel(QWidget):
             raise NotImplementedError(f"Unknown list type: {list_type}")
 
         # Compute whether any filters are active
-        filters_active = bool(fs.has_active_filters() or pattern)
+        color_filter = self._color_filters.get(list_type)
+        filters_active = bool(fs.has_active_filters() or pattern or color_filter)
 
         # Evaluate the search filter state for the list
         search_filter = None
@@ -5347,6 +5460,16 @@ class ModsPanel(QWidget):
             search_filter = "publishedfileid"
         elif _filter.currentText() == self.tr("Version"):
             search_filter = "version"
+        elif _filter.currentText() == self.tr("Color"):
+            search_filter = "color"
+
+        manual_color = search_filter == "color" and bool(pattern)
+        rgb = None
+        if manual_color and re.fullmatch(r"#?[0-9a-fA-F]{6}", pattern):
+            rgb = "#" + pattern[-6:].lower()
+        self._update_color_preview(
+            preview, color_filter or rgb, color_filter is not None
+        )
         # Filter the list using any search and filter state
         num_filtered = 0
         num_unfiltered = 0
@@ -5450,6 +5573,15 @@ class ModsPanel(QWidget):
                 )
             ):
                 item_filtered = True
+
+            if not item_filtered and (color_filter or manual_color):
+                color = item_data["mod_color"]
+                item_filtered = (
+                    color is None
+                    or not color.isValid()
+                    or (color_filter is not None and color.name() != color_filter)
+                    or (manual_color and color.name() != rgb)
+                )
 
             # Source filtering (set-based from FilterState)
             if not item_filtered and fs.sources != FilterState.ALL_SOURCES:

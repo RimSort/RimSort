@@ -3589,6 +3589,10 @@ Should be Loaded Before:</source>
         <translation>Réinitialiser la couleur du mod</translation>
     </message>
     <message>
+        <source>Filter by this mod color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>
 Mod and Game Version Mismatch</source>
         <translation>Mod et jeu de jeux.</translation>
@@ -3906,6 +3910,10 @@ Alternative Dependencies:</source>
     <message>
         <source>Color</source>
         <translation>Couleur</translation>
+    </message>
+    <message>
+        <source>{0} — Click to clear color filter</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Check Dependencies</source>

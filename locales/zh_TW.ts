@@ -3600,6 +3600,10 @@ An alternative updated mod is recommended:
         <translation>重置模組顏色</translation>
     </message>
     <message>
+        <source>Filter by this mod color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&lt;br&gt;This operation will potentially delete .dds textures leftover. Steam is unreliable for this. Do you want to proceed?</source>
         <translation>&lt;br&gt;此操作可能會刪除剩餘的 .dds 紋理。 Steam對此並不可靠。您想繼續嗎？</translation>
     </message>
@@ -3853,6 +3857,10 @@ Alternative Dependencies:</source>
     <message>
         <source>Color</source>
         <translation>顏色</translation>
+    </message>
+    <message>
+        <source>{0} — Click to clear color filter</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Notes</source>

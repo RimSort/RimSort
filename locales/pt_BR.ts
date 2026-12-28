@@ -3589,6 +3589,10 @@ Deve ser carregado antes:</translation>
         <translation>Redefinir cor do mod</translation>
     </message>
     <message>
+        <source>Filter by this mod color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&lt;br&gt;This operation will potentially delete .dds textures leftover. Steam is unreliable for this. Do you want to proceed?</source>
         <translation>&lt;br&gt;Esta operação potencialmente excluirá as texturas .dds restantes. O Steam não é confiável para isso. Você quer prosseguir?</translation>
     </message>
@@ -3885,6 +3889,10 @@ Um mod alternativo atualizado é recomendado:
     <message>
         <source>Color</source>
         <translation>Cor</translation>
+    </message>
+    <message>
+        <source>{0} — Click to clear color filter</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Check Dependencies</source>
