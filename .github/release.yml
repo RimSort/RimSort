@@ -11,12 +11,12 @@ changelog:
       labels:
         - Code refactoring 🧹
         - Code style ✨
+    - title: "Dependency Updates"
+      labels:
+        - dependencies
     - title: "Miscellaneous Changes"
       labels:
         - "*"
       exclude:
         authors:
           - dependabot
-    - title: "Dependency Updates"
-      labels:
-        - dependencies
