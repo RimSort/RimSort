@@ -24,6 +24,7 @@ jobs:
             feat:*|feat\(*) label="feature/improvement 🆕" ;;
             fix:*|fix\(*) label="bugs 🪲" ;;
             perf:*|perf\(*) label="performance ⚡" ;;
+            i18n:*|i18n\(*) label="translations" ;;
             refactor:*|refactor\(*) label="Code refactoring 🧹" ;;
             *) exit 0 ;;
           esac

@@ -10,6 +10,9 @@ changelog:
     - title: "🐛 Bug Fixes"
       labels:
         - bugs 🪲
+    - title: "🌐 Translations"
+      labels:
+        - translations
     - title: "🔧 Maintenance and Internal Changes"
       labels:
         - Code refactoring 🧹
