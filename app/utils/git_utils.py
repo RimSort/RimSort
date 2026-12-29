@@ -78,6 +78,27 @@ class DefaultNotificationHandler:
         ).exec()
 
 
+class CollectingNotificationHandler:
+    """Keep errors for a results dialog. Safe to use off the GUI thread."""
+
+    def __init__(self) -> None:
+        self.errors: list[str] = []
+
+    def show_error(self, title: str, message: str, details: str | None = None) -> None:
+        """Keep the underlying error text."""
+        self.errors.append(details or message)
+
+    def add_to(self, summary: str) -> str:
+        """Append the collected errors to a summary.
+
+        :param summary: Short description of the failure.
+        :return: The summary, followed by the errors if there are any.
+        """
+        if not self.errors:
+            return summary
+        return f"{summary} ({'; '.join(self.errors)})"
+
+
 @dataclass
 class GitOperationConfig:
     """Configuration for git operations."""
@@ -111,6 +132,20 @@ class GitOperationConfig:
     ) -> GitOperationConfig:
         """Create a config with custom timeout values."""
         return cls(fetch_timeout=fetch_timeout, connection_timeout=connection_timeout)
+
+
+def _report_fetch_error(config: GitOperationConfig, message: str) -> None:
+    """Log a failed fetch and keep it for the results dialog of a batch.
+
+    Handlers that show a dialog are left alone. Their callers already report
+    the failed result.
+
+    :param config: Configuration of the failed operation.
+    :param message: The error text.
+    """
+    logger.error(message)
+    if isinstance(config.notification_handler, CollectingNotificationHandler):
+        config.notification_handler.errors.append(message)
 
 
 def _fetch_with_timeout(repo: Repository, remote: pygit2.Remote, timeout: int) -> bool:
@@ -856,12 +891,13 @@ def git_check_updates(
             return None  # Fetch updates from remote with timeout
         try:
             if not _fetch_with_timeout(repo, remote, config.fetch_timeout):
-                logger.error(
-                    f"Fetch operation timed out after {config.fetch_timeout} seconds"
+                _report_fetch_error(
+                    config,
+                    f"Fetch operation timed out after {config.fetch_timeout} seconds",
                 )
                 return None
         except Exception as e:
-            logger.error(f"Fetch operation failed: {e!s}")
+            _report_fetch_error(config, f"Fetch operation failed: {e!s}")
             return None
 
         # Get current branch
@@ -959,12 +995,12 @@ def git_pull(
         # Fetch updates from remote with timeout
         try:
             if not _fetch_with_timeout(repo, remote, config.fetch_timeout):
-                logger.error(
-                    f"Fetch operation timed out after {config.fetch_timeout} seconds"
+                _report_fetch_error(
+                    config,
+                    f"Fetch operation timed out after {config.fetch_timeout} seconds",
                 )
                 return GitPullResult.GIT_ERROR
         except Exception as e:
-            logger.error(f"Fetch operation failed: {e!s}")
             # Check for corruption and attempt repair
             error_str = str(e).lower()
             if "object not found" in error_str or "missing object" in error_str:
@@ -984,6 +1020,8 @@ def git_pull(
                 )
                 if repaired:
                     return GitPullResult.UP_TO_DATE
+            else:
+                _report_fetch_error(config, f"Fetch operation failed: {e!s}")
             return GitPullResult.GIT_ERROR
 
         # Stash changes before pull if requested

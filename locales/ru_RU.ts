@@ -2446,10 +2446,6 @@ Manage mods installed from GitHub releases.</source>
         <translation>Автоматически обновлено модов: {count}.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;Обновлённые версии не появятся, пока вы не обновите список. Обновить сейчас?</translation>
     </message>
     <message>
-        <source>Errors occurred while checking for updates:&lt;br&gt;{errors}</source>
-        <translation>При проверке обновлений произошли ошибки:&lt;br&gt;{errors}</translation>
-    </message>
-    <message>
         <source>Successful updates:&lt;br&gt;</source>
         <translation>Успешные обновления:&lt;br&gt;</translation>
     </message>

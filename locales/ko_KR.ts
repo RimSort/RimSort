@@ -2442,10 +2442,6 @@ Manage mods installed from GitHub releases.</source>
         <translation>{count}개의 모드가 자동 업데이트되었습니다.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;업데이트된 버전은 새로 고칠 때까지 표시되지 않습니다. 지금 새로고침하시겠습니까?</translation>
     </message>
     <message>
-        <source>Errors occurred while checking for updates:&lt;br&gt;{errors}</source>
-        <translation>업데이트를 확인하는 동안 오류가 발생했습니다:&lt;br&gt;{errors}</translation>
-    </message>
-    <message>
         <source>Successful updates:&lt;br&gt;</source>
         <translation>성공적인 업데이트:&lt;br&gt;</translation>
     </message>
