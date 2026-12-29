@@ -19,7 +19,7 @@ REM Validate arguments
 if "%TEMP_UPDATE_PATH%" == "" (
     echo ERROR: Temp update path is required as first argument.
     if defined LOG_PATH (
-        echo [%date% %time%] ERROR: Temp update path is required as first argument. >> "%LOG_PATH%"
+        echo [!date! !time!] ERROR: Temp update path is required as first argument. >> "%LOG_PATH%"
     )
     pause
     exit /b 1
@@ -27,12 +27,12 @@ if "%TEMP_UPDATE_PATH%" == "" (
 
 REM Log start
 if defined LOG_PATH (
-    echo [%date% %time%] INFO: Starting RimSort update process... >> "%LOG_PATH%"
-    echo [%date% %time%] INFO: Temp update path: %TEMP_UPDATE_PATH% >> "%LOG_PATH%"
-    echo [%date% %time%] INFO: Log path: %LOG_PATH% >> "%LOG_PATH%"
+    echo [!date! !time!] INFO: Starting RimSort update process... >> "%LOG_PATH%"
+    echo [!date! !time!] INFO: Temp update path: %TEMP_UPDATE_PATH% >> "%LOG_PATH%"
+    echo [!date! !time!] INFO: Log path: %LOG_PATH% >> "%LOG_PATH%"
 ) else (
-    echo [%date% %time%] INFO: Starting RimSort update process...
-    echo [%date% %time%] INFO: Temp update path: %TEMP_UPDATE_PATH%
+    echo [!date! !time!] INFO: Starting RimSort update process...
+    echo [!date! !time!] INFO: Temp update path: %TEMP_UPDATE_PATH%
 )
 
 REM Get current directory (should be application folder)
@@ -47,33 +47,33 @@ set "executable_path=%current_dir%\RimSort.exe"
 set "update_source_folder=%TEMP_UPDATE_PATH%"
 
 if defined LOG_PATH (
-    echo [%date% %time%] INFO: Current directory: %current_dir% >> "%LOG_PATH%"
-    echo [%date% %time%] INFO: Update source folder: %update_source_folder% >> "%LOG_PATH%"
-    echo [%date% %time%] INFO: Executable path: %executable_path% >> "%LOG_PATH%"
+    echo [!date! !time!] INFO: Current directory: %current_dir% >> "%LOG_PATH%"
+    echo [!date! !time!] INFO: Update source folder: %update_source_folder% >> "%LOG_PATH%"
+    echo [!date! !time!] INFO: Executable path: %executable_path% >> "%LOG_PATH%"
 ) else (
-    echo [%date% %time%] INFO: Current directory: %current_dir%
-    echo [%date% %time%] INFO: Update source folder: %update_source_folder%
-    echo [%date% %time%] INFO: Executable path: %executable_path%
+    echo [!date! !time!] INFO: Current directory: %current_dir%
+    echo [!date! !time!] INFO: Update source folder: %update_source_folder%
+    echo [!date! !time!] INFO: Executable path: %executable_path%
 )
 
 REM Attempt to stop RimSort if it's already running
 if defined LOG_PATH (
-    echo [%date% %time%] INFO: Stopping RimSort process... >> "%LOG_PATH%"
+    echo [!date! !time!] INFO: Stopping RimSort process... >> "%LOG_PATH%"
 ) else (
-    echo [%date% %time%] INFO: Stopping RimSort process...
+    echo [!date! !time!] INFO: Stopping RimSort process...
 )
 taskkill /F /im RimSort.exe >nul 2>&1
 if errorlevel 1 (
     if defined LOG_PATH (
-        echo [%date% %time%] INFO: No running RimSort process found. >> "%LOG_PATH%"
+        echo [!date! !time!] INFO: No running RimSort process found. >> "%LOG_PATH%"
     ) else (
-        echo [%date% %time%] INFO: No running RimSort process found.
+        echo [!date! !time!] INFO: No running RimSort process found.
     )
 ) else (
     if defined LOG_PATH (
-        echo [%date% %time%] INFO: RimSort process terminated. >> "%LOG_PATH%"
+        echo [!date! !time!] INFO: RimSort process terminated. >> "%LOG_PATH%"
     ) else (
-        echo [%date% %time%] INFO: RimSort process terminated.
+        echo [!date! !time!] INFO: RimSort process terminated.
     )
     ping -n 3 127.0.0.1 >nul
 )
@@ -81,9 +81,9 @@ if errorlevel 1 (
 REM Check if update folder exists
 if not exist "%update_source_folder%" (
     if defined LOG_PATH (
-        echo [%date% %time%] ERROR: Update source folder does not exist: %update_source_folder% >> "%LOG_PATH%"
+        echo [!date! !time!] ERROR: Update source folder does not exist: %update_source_folder% >> "%LOG_PATH%"
     ) else (
-        echo [%date% %time%] ERROR: Update source folder does not exist: %update_source_folder%
+        echo [!date! !time!] ERROR: Update source folder does not exist: %update_source_folder%
     )
     pause
     exit /b 1
@@ -92,9 +92,9 @@ if not exist "%update_source_folder%" (
 REM Check if RimSort.exe exists in the update folder
 if not exist "%update_source_folder%\RimSort.exe" (
     if defined LOG_PATH (
-        echo [%date% %time%] ERROR: RimSort.exe not found in update source folder. >> "%LOG_PATH%"
+        echo [!date! !time!] ERROR: RimSort.exe not found in update source folder. >> "%LOG_PATH%"
     ) else (
-        echo [%date% %time%] ERROR: RimSort.exe not found in update source folder.
+        echo [!date! !time!] ERROR: RimSort.exe not found in update source folder.
     )
     pause
     exit /b 1
@@ -121,23 +121,23 @@ if defined LOG_PATH (
 
 REM Begin update by copying files from temp update folder to app folder
 if defined LOG_PATH (
-    echo [%date% %time%] INFO: Updating RimSort files... >> "%LOG_PATH%"
-    echo [%date% %time%] INFO: Source: %update_source_folder% >> "%LOG_PATH%"
-    echo [%date% %time%] INFO: Target: %current_dir_no_slash% >> "%LOG_PATH%"
+    echo [!date! !time!] INFO: Updating RimSort files... >> "%LOG_PATH%"
+    echo [!date! !time!] INFO: Source: %update_source_folder% >> "%LOG_PATH%"
+    echo [!date! !time!] INFO: Target: %current_dir_no_slash% >> "%LOG_PATH%"
 ) else (
-    echo [%date% %time%] INFO: Updating RimSort files...
-    echo [%date% %time%] INFO: Source: %update_source_folder%
-    echo [%date% %time%] INFO: Target: %current_dir_no_slash%
+    echo [!date! !time!] INFO: Updating RimSort files...
+    echo [!date! !time!] INFO: Source: %update_source_folder%
+    echo [!date! !time!] INFO: Target: %current_dir_no_slash%
 )
 
 REM Use robocopy for file copying with error handling
 if defined LOG_PATH (
-    echo [%date% %time%] INFO: Starting robocopy operation... >> "%LOG_PATH%"
+    echo [!date! !time!] INFO: Starting robocopy operation... >> "%LOG_PATH%"
 )
 robocopy "%update_source_folder%" "%current_dir_no_slash%" /E /COPY:DAT /R:3 /W:5 /NFL /NDL
 set "robocopy_exit=%errorlevel%"
 if defined LOG_PATH (
-    echo [%date% %time%] INFO: Robocopy completed with exit code: !robocopy_exit! >> "%LOG_PATH%"
+    echo [!date! !time!] INFO: Robocopy completed with exit code: !robocopy_exit! >> "%LOG_PATH%"
 )
 
 REM Robocopy exit codes: 0=no errors, 1=files copied, 2=extra files, 4=mismatches, 8=some failures, 16=serious error
@@ -147,17 +147,17 @@ goto :robocopy_error
 
 :robocopy_success
 if defined LOG_PATH (
-    echo [%date% %time%] INFO: Files copied successfully. >> "%LOG_PATH%"
+    echo [!date! !time!] INFO: Files copied successfully. >> "%LOG_PATH%"
 ) else (
-    echo [%date% %time%] INFO: Files copied successfully.
+    echo [!date! !time!] INFO: Files copied successfully.
 )
 goto :robocopy_done
 
 :robocopy_error
 if defined LOG_PATH (
-    echo [%date% %time%] ERROR: Update failed during file copy. >> "%LOG_PATH%"
+    echo [!date! !time!] ERROR: Update failed during file copy. >> "%LOG_PATH%"
 ) else (
-    echo [%date% %time%] ERROR: Update failed during file copy.
+    echo [!date! !time!] ERROR: Update failed during file copy.
 )
 pause
 exit /b 1
@@ -170,15 +170,15 @@ ping -n 4 127.0.0.1 >nul
 REM Verify the new executable exists
 if exist "%executable_path%" (
     if defined LOG_PATH (
-        echo [%date% %time%] INFO: RimSort.exe verified after update. >> "%LOG_PATH%"
+        echo [!date! !time!] INFO: RimSort.exe verified after update. >> "%LOG_PATH%"
     ) else (
-        echo [%date% %time%] INFO: RimSort.exe verified after update.
+        echo [!date! !time!] INFO: RimSort.exe verified after update.
     )
 ) else (
     if defined LOG_PATH (
-        echo [%date% %time%] ERROR: RimSort.exe not found after update. >> "%LOG_PATH%"
+        echo [!date! !time!] ERROR: RimSort.exe not found after update. >> "%LOG_PATH%"
     ) else (
-        echo [%date% %time%] ERROR: RimSort.exe not found after update.
+        echo [!date! !time!] ERROR: RimSort.exe not found after update.
     )
     pause
     exit /b 1
@@ -186,32 +186,32 @@ if exist "%executable_path%" (
 
 REM Cleanup temp update files
 if defined LOG_PATH (
-    echo [%date% %time%] INFO: Cleaning up temporary files... >> "%LOG_PATH%"
-    echo [%date% %time%] INFO: Removing: %update_source_folder% >> "%LOG_PATH%"
+    echo [!date! !time!] INFO: Cleaning up temporary files... >> "%LOG_PATH%"
+    echo [!date! !time!] INFO: Removing: %update_source_folder% >> "%LOG_PATH%"
 ) else (
-    echo [%date% %time%] INFO: Cleaning up temporary files...
-    echo [%date% %time%] INFO: Removing: %update_source_folder%
+    echo [!date! !time!] INFO: Cleaning up temporary files...
+    echo [!date! !time!] INFO: Removing: %update_source_folder%
 )
 rd /s /q "%update_source_folder%" 2>nul
 if exist "%update_source_folder%" (
     if defined LOG_PATH (
-        echo [%date% %time%] WARNING: Failed to remove temporary folder. >> "%LOG_PATH%"
+        echo [!date! !time!] WARNING: Failed to remove temporary folder. >> "%LOG_PATH%"
     ) else (
-        echo [%date% %time%] WARNING: Failed to remove temporary folder.
+        echo [!date! !time!] WARNING: Failed to remove temporary folder.
     )
 ) else (
     if defined LOG_PATH (
-        echo [%date% %time%] INFO: Temporary files cleaned up. >> "%LOG_PATH%"
+        echo [!date! !time!] INFO: Temporary files cleaned up. >> "%LOG_PATH%"
     ) else (
-        echo [%date% %time%] INFO: Temporary files cleaned up.
+        echo [!date! !time!] INFO: Temporary files cleaned up.
     )
 )
 
 REM Launch updated RimSort
 if defined LOG_PATH (
-    echo [%date% %time%] INFO: Launching RimSort from: %executable_path% >> "%LOG_PATH%"
+    echo [!date! !time!] INFO: Launching RimSort from: %executable_path% >> "%LOG_PATH%"
 ) else (
-    echo [%date% %time%] INFO: Launching RimSort from: %executable_path%
+    echo [!date! !time!] INFO: Launching RimSort from: %executable_path%
 )
 
 REM Give additional time for files to fully settle
@@ -230,9 +230,9 @@ if exist "%executable_path%" (
     ping -n 6 127.0.0.1 >nul
 ) else (
     if defined LOG_PATH (
-        echo [%date% %time%] ERROR: RimSort.exe not found at: %executable_path% >> "%LOG_PATH%"
+        echo [!date! !time!] ERROR: RimSort.exe not found at: %executable_path% >> "%LOG_PATH%"
     ) else (
-        echo [%date% %time%] ERROR: RimSort.exe not found at: %executable_path%
+        echo [!date! !time!] ERROR: RimSort.exe not found at: %executable_path%
     )
     echo.
     echo ERROR: RimSort.exe not found at expected location: %executable_path%
@@ -262,9 +262,9 @@ goto :check_launch
 :launch_success
 if !launch_confirmed! EQU 1 (
     if defined LOG_PATH (
-        echo [%date% %time%] INFO: RimSort update completed and launched successfully! >> "%LOG_PATH%"
+        echo [!date! !time!] INFO: RimSort update completed and launched successfully! >> "%LOG_PATH%"
     ) else (
-        echo [%date% %time%] INFO: RimSort update completed and launched successfully!
+        echo [!date! !time!] INFO: RimSort update completed and launched successfully!
     )
     echo.
     echo Update completed successfully! The new RimSort version is now running.
@@ -272,11 +272,11 @@ if !launch_confirmed! EQU 1 (
     ping -n 6 127.0.0.1 >nul
 ) else (
     if defined LOG_PATH (
-        echo [%date% %time%] WARNING: RimSort may not have started. >> "%LOG_PATH%"
-        echo [%date% %time%] INFO: You can start it manually from: %executable_path% >> "%LOG_PATH%"
+        echo [!date! !time!] WARNING: RimSort may not have started. >> "%LOG_PATH%"
+        echo [!date! !time!] INFO: You can start it manually from: %executable_path% >> "%LOG_PATH%"
     ) else (
-        echo [%date% %time%] WARNING: RimSort may not have started.
-        echo [%date% %time%] INFO: You can start it manually from: %executable_path%
+        echo [!date! !time!] WARNING: RimSort may not have started.
+        echo [!date! !time!] INFO: You can start it manually from: %executable_path%
     )
     echo.
     echo Note: RimSort may still be starting in the background.
