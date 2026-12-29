@@ -9,6 +9,7 @@ import msgspec
 from loguru import logger
 from natsort import natsorted
 from PySide6.QtCore import QCoreApplication, QMutex, QObject, Signal, Slot
+from sqlalchemy.exc import OperationalError
 
 from app.controllers.metadata_db_controller import AuxMetadataController
 from app.models.metadata.metadata_mediator import MetadataMediator
@@ -140,29 +141,25 @@ class MetadataController(QObject):
         # Readers may have rebuilt the indexes while metadata was being loaded.
         self._invalidate_caches()
 
-        with self.metadata_db_controller.Session() as session:
-            for path, mod_data in self.metadata_mediator.mods_metadata.items():
-                try:
-                    entry = self.metadata_db_controller.get_or_create(session, path)
-                    entry.type = str(mod_data.mod_type)
-                    entry.published_file_id = mod_data.published_file_id
-                except Exception:
-                    session.rollback()
-                    logger.exception(f"Failed to update aux metadata for mod at {path}")
+        try:
+            with self.metadata_db_controller.Session() as session:
+                self.metadata_db_controller.sync_mods(session, self.mods_metadata)
 
-            self.metadata_db_controller.update_from_acf(
-                session,
-                Path(self.steamcmd_wrapper.steamcmd_appworkshop_acf_path),
-                ModType.STEAM_CMD,
-            )
-            if self.workshop_acf_path is not None:
                 self.metadata_db_controller.update_from_acf(
                     session,
-                    self.workshop_acf_path,
-                    ModType.STEAM_WORKSHOP,
+                    Path(self.steamcmd_wrapper.steamcmd_appworkshop_acf_path),
+                    ModType.STEAM_CMD,
                 )
+                if self.workshop_acf_path is not None:
+                    self.metadata_db_controller.update_from_acf(
+                        session,
+                        self.workshop_acf_path,
+                        ModType.STEAM_WORKSHOP,
+                    )
 
-            session.commit()
+                session.commit()
+        except OperationalError:
+            logger.exception("Failed to sync aux metadata; continuing refresh")
 
         self.steamcmd_acf_data = load_acf_from_path(
             self.steamcmd_wrapper.steamcmd_appworkshop_acf_path

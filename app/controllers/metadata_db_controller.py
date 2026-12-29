@@ -1,14 +1,15 @@
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
 from pathlib import Path
 from typing import Any
 
 from loguru import logger
-from sqlalchemy import create_engine, text
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import create_engine, func, or_, text
+from sqlalchemy.dialects.sqlite import insert
+from sqlalchemy.exc import IntegrityError, OperationalError
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.models.metadata.metadata_db import AuxMetadataEntry, Base
-from app.models.metadata.metadata_structure import ModType
+from app.models.metadata.metadata_structure import ListedMod, ModType
 from app.utils.steam.steamfiles.wrapper import acf_to_dict
 
 
@@ -114,6 +115,78 @@ class AuxMetadataController(MetadataDbController):
         if db_path not in cls._instances:
             cls._instances[db_path] = cls(db_path)
         return cls._instances[db_path]
+
+    @staticmethod
+    def sync_mods(session: Session, mods: Mapping[str, ListedMod]) -> None:
+        """Write scanned mod types and Workshop IDs in the caller's transaction.
+
+        :param session: The database session.
+        :type session: Session
+        :param mods: Mapping of mod path to discovered mod metadata.
+        :type mods: Mapping[str, ListedMod]
+        :raises OperationalError: If the database is locked or unavailable.
+        """
+        rows = []
+        for path, mod in mods.items():
+            try:
+                rows.append(
+                    {
+                        "path": path,
+                        "type": str(mod.mod_type),
+                        "published_file_id": mod.published_file_id,
+                    }
+                )
+            except OSError, ValueError:
+                logger.exception(f"Failed to read aux metadata for mod at {path}")
+
+        if not rows:
+            return
+
+        statement = insert(AuxMetadataEntry)
+        statement = statement.on_conflict_do_update(
+            index_elements=[AuxMetadataEntry.path],
+            set_={
+                "type": statement.excluded.type,
+                "published_file_id": statement.excluded.published_file_id,
+                "db_time_touched": func.now(),
+            },
+            # Keep the timestamp of entries whose scanned metadata did not change.
+            where=or_(
+                AuxMetadataEntry.type.is_distinct_from(statement.excluded.type),
+                AuxMetadataEntry.published_file_id.is_distinct_from(
+                    statement.excluded.published_file_id
+                ),
+            ),
+        )
+        session.flush()
+        connection = session.connection()
+        driver_connection = connection.connection.driver_connection
+        assert driver_connection is not None
+        # Start a SQLite transaction so the caller can roll back released savepoints.
+        if not driver_connection.in_transaction:
+            connection.exec_driver_sql("BEGIN")
+
+        # Core executemany binds None as SQL NULL so an old Workshop ID can be cleared.
+        try:
+            with session.begin_nested():
+                connection.execute(statement, rows)
+        except OperationalError:
+            # A database lock would otherwise incur its timeout for every row.
+            raise
+        except Exception:
+            logger.exception(
+                "Failed to batch sync aux metadata; retrying individual mod rows"
+            )
+            for row in rows:
+                try:
+                    with session.begin_nested():
+                        connection.execute(statement, [row])
+                except OperationalError:
+                    raise
+                except Exception:
+                    logger.exception(
+                        f"Failed to sync aux metadata for mod at {row['path']}"
+                    )
 
     @staticmethod
     def update(
