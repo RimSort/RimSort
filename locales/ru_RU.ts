@@ -421,8 +421,8 @@ The following table displays duplicate mods grouped by package ID. Select which 
         <translation>Во время поиска произошла ошибка.</translation>
     </message>
     <message>
-        <source>Search failed: {error_msg[:100]}...</source>
-        <translation>Поиск не выполнен: {error_msg[:100]}...</translation>
+        <source>Search failed: {error_msg}...</source>
+        <translation>Поиск не выполнен: {error_msg}...</translation>
     </message>
     <message>
         <source>Filter: {visible_rows} of {rowCount} results visible</source>
