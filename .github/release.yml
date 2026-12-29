@@ -4,6 +4,9 @@ changelog:
       labels:
         - feature/improvement 🆕
         - accessibility 👀 ℹ️🤓
+    - title: "⚡ Performance"
+      labels:
+        - performance ⚡
     - title: "🐛 Bug Fixes"
       labels:
         - bugs 🪲
@@ -11,12 +14,12 @@ changelog:
       labels:
         - Code refactoring 🧹
         - Code style ✨
-    - title: "Dependency Updates"
-      labels:
-        - dependencies
     - title: "Miscellaneous Changes"
       labels:
         - "*"
       exclude:
         authors:
-          - dependabot
+          - dependabot[bot]
+    - title: "Dependency Updates"
+      labels:
+        - dependencies

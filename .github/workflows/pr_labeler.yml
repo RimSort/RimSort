@@ -23,6 +23,7 @@ jobs:
           case "$TITLE" in
             feat:*|feat\(*) label="feature/improvement 🆕" ;;
             fix:*|fix\(*) label="bugs 🪲" ;;
+            perf:*|perf\(*) label="performance ⚡" ;;
             refactor:*|refactor\(*) label="Code refactoring 🧹" ;;
             *) exit 0 ;;
           esac
