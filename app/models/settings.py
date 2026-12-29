@@ -206,6 +206,8 @@ class Settings(QObject):
         # Advanced
         self.debug_logging_enabled: bool = False
         self.watchdog_toggle: bool = True
+        # Ignore the Steam snap entirely, in case it is detected by mistake
+        self.disable_snap_steam: bool = False
 
         # Backups
         self.backup_saves_on_launch: bool = False

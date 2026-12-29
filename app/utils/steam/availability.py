@@ -8,7 +8,7 @@ from time import sleep
 
 from loguru import logger
 
-from app.utils.generic import show_no_steam_warning, show_snap_steam_warning
+from app.utils.generic import show_no_steam_warning
 
 # If we're running from a Python interpreter, Ensure SteamworksPy module is in Python path, sys.path ($PYTHONPATH)
 # Ensure that this is available by running via: git submodule update --init --recursive
@@ -231,10 +231,6 @@ def _launch_steam(
                     logger.warning(
                         f"Steamworks initialization failed after {total_time} seconds: {error_msg}"
                     )
-                    if "snap" in str(Path.home()):
-                        logger.warning(
-                            "Snap Steam detected - ensure you have a native Steam installation for Steamworks support"
-                        )
                 continue
 
         msg = "Steam failed to start within timeout"
@@ -256,7 +252,6 @@ def check_steam_available(
     Check if Steam is available and running.
 
     Checks if Steam is running, and if not, attempts to launch it.
-    Also checks for snap Steam incompatibility.
 
     Args:
         _libs: Path to the Steamworks library directory
@@ -265,18 +260,6 @@ def check_steam_available(
     Returns:
         bool: True if Steam is available, False otherwise
     """
-    # Check for snap Steam (incompatible with Steamworks)
-    is_snap_steam = SNAP_STEAM_PATH.exists()
-
-    if is_snap_steam and sys.platform.startswith("linux"):
-        logger.warning(
-            "Snap Steam detected. Snap Steam is incompatible with Steamworks due to sandboxing. "
-            "Steam integration is unavailable."
-        )
-        # Show snap steam warning
-        show_snap_steam_warning()
-        return False
-
     # Check if Steam is running
     if not _is_steam_running():
         msg = "Steam is not running, attempting to launch..."

@@ -83,3 +83,22 @@ def test_macos_keeps_selected_bundle_and_open_behavior(
         "--test",
     ]
     assert "cwd" not in popen.call_args.kwargs
+
+
+@pytest.mark.parametrize(
+    ("run_args", "expected_home"),
+    [("", "/steam-home"), ("HOME=/custom %command%", "/custom")],
+)
+def test_run_args_override_launch_env(
+    launch_spy: Mock,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    run_args: str,
+    expected_home: str,
+) -> None:
+    install = make_game_install(tmp_path / "RimWorld", "linux")
+    monkeypatch.setattr(generic.platform, "system", lambda: "Linux")
+    generic.launch_game_process(
+        install.launch_location, run_args, env={"HOME": "/steam-home"}
+    )
+    assert launch_spy.call_args.kwargs["env_vars"] == {"HOME": expected_home}
