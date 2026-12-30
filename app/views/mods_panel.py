@@ -2031,7 +2031,7 @@ class ModListWidget(QListWidget):
                     toggle_warning_action = QAction()
                     toggle_warning_action.setText(self.tr("Toggle warning"))
                     package_id = mod_metadata.get("packageid")
-                    if package_id and package_id in self.ignore_warning_list:
+                    if package_id and item_data["warning_toggled"]:
                         toggle_warning_action.setCheckable(True)
                         toggle_warning_action.setChecked(True)
                     # Find translation action (only for single mod selection)
@@ -2055,10 +2055,7 @@ class ModListWidget(QListWidget):
                         mod_metadata = self._mod_to_context_dict(mod)
                         if all_warnings_toggled:
                             package_id = mod_metadata.get("packageid")
-                            if (
-                                package_id
-                                and package_id not in self.ignore_warning_list
-                            ):
+                            if package_id and not item_data["warning_toggled"]:
                                 all_warnings_toggled = False
                         mod_data_source = mod_metadata.get("data_source")
                         # Open folder action text
@@ -4111,11 +4108,15 @@ class ModListWidget(QListWidget):
         current_mod_index = self.paths.index(uuid)
         item = self.item(current_mod_index)
         item_data = item.data(Qt.ItemDataRole.UserRole)
-        if packageid not in self.ignore_warning_list:
-            self.ignore_warning_list.append(packageid)
+        # Copies of a mod share the packageid in ignore_warning_list, so decide by
+        # the state of this item
+        if not item_data["warning_toggled"]:
+            if packageid not in self.ignore_warning_list:
+                self.ignore_warning_list.append(packageid)
             item_data["warning_toggled"] = True
         else:
-            self.ignore_warning_list.remove(packageid)
+            if packageid in self.ignore_warning_list:
+                self.ignore_warning_list.remove(packageid)
             item_data["warning_toggled"] = False
         # Update Aux DB
         aux_metadata_controller = AuxMetadataController.get_or_create_cached_instance(
