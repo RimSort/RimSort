@@ -6,9 +6,11 @@ on:
     branches: ["main"]
     paths:
       - "docs/**"
+      - ".github/workflows/pages.yml"
   pull_request:
     paths:
       - "docs/**"
+      - ".github/workflows/pages.yml"
   # checkov:skip=CKV_GHA_7
   workflow_dispatch:
     inputs:
@@ -47,6 +49,9 @@ jobs:
           working-directory: "${{ github.workspace }}/docs"
       - name: Setup Pages
         id: pages
+        # Forks have no Pages site. configure-pages queries that API and
+        # fails the build with a 404 before Jekyll runs.
+        if: github.repository == 'RimSort/RimSort'
         uses: actions/configure-pages@v6
       - name: Build with Jekyll
         # Outputs to the './_site' directory by default
@@ -60,8 +65,8 @@ jobs:
           path: "docs/_site/"
 
   # Deployment job
-  deploy: # Only run on push to main or when manually triggered with deploy input set to true
-    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.deploy == 'true') }}
+  deploy: # Only the upstream repo has Pages. Push to main, or a manual deploy.
+    if: ${{ github.repository == 'RimSort/RimSort' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.event.inputs.deploy == 'true')) }}
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
