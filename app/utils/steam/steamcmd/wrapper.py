@@ -54,8 +54,6 @@ class SteamcmdInterface:
     def __init__(self, steamcmd_prefix: str, validate: bool) -> None:
         if not hasattr(self, "initialized"):
             self.initialized = True
-            self.setup = False
-            self.steamcmd_prefix = steamcmd_prefix
             super().__init__()
             logger.debug("Initializing SteamcmdInterface")
             self.initialize_prefix(steamcmd_prefix, validate)
@@ -67,6 +65,7 @@ class SteamcmdInterface:
             logger.debug("Finished SteamcmdInterface initialization")
 
     def initialize_prefix(self, steamcmd_prefix: str, validate: bool) -> None:
+        self.setup = False
         self.steamcmd_prefix = steamcmd_prefix
         self.steamcmd_install_path = str(Path(self.steamcmd_prefix) / "steamcmd")
         self.steamcmd_depotcache_path = str(
@@ -98,14 +97,6 @@ class SteamcmdInterface:
             )
             return
 
-        if not os.path.exists(self.steamcmd_install_path):
-            os.makedirs(self.steamcmd_install_path)
-            logger.debug(
-                f"SteamCMD does not exist. Creating path for installation: {self.steamcmd_install_path}"
-            )
-
-        if not os.path.exists(self.steamcmd_steam_path):
-            os.makedirs(self.steamcmd_steam_path)
         self.steamcmd_appworkshop_acf_path = str(
             Path(self.steamcmd_steam_path)
             / "steamapps"
@@ -115,6 +106,19 @@ class SteamcmdInterface:
         self.steamcmd_content_path = str(
             Path(self.steamcmd_steam_path) / "steamapps" / "workshop" / "content"
         )
+
+        for directory in (self.steamcmd_install_path, self.steamcmd_steam_path):
+            try:
+                if not os.path.isdir(directory):
+                    os.makedirs(directory)
+            except OSError as exc:
+                self.steamcmd = ""
+                logger.warning(
+                    f"Could not prepare SteamCMD directory {directory}: {exc}"
+                )
+                return
+
+        self.setup = self.check_for_steamcmd(steamcmd_prefix)
 
     @classmethod
     def instance(cls, *args: Any, **kwargs: Any) -> SteamcmdInterface:

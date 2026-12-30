@@ -83,7 +83,10 @@ class InternalToolsTabController(BaseTabController):
         instance.steamcmd_auto_clear_depot_cache = (
             self.dialog.steamcmd_auto_clear_depot_cache_checkbox.isChecked()
         )
-        instance.steamcmd_install_path = self.dialog.steamcmd_install_location.text()
+        steamcmd_path = self.dialog.steamcmd_install_location.text()
+        if steamcmd_path != instance.steamcmd_install_path:
+            instance.steamcmd_install_path = steamcmd_path
+            EventBus().settings_have_changed.emit()
 
         # --- todds ---
         if self.dialog.todds_preset_custom_radio.isChecked():
