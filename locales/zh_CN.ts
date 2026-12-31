@@ -6341,6 +6341,10 @@ Please reach out to us for support at: {support_url}</source>
         <source>Download a stable release manually from &lt;a href=&quot;https://github.com/RimSort/RimSort/releases/latest&quot;&gt;the RimSort releases page&lt;/a&gt;.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>&lt;br&gt;&lt;br&gt;&lt;b&gt;Warning:&lt;/b&gt; GitHub provided no SHA-256 checksum for this download, so it could not be verified.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>UseThisInsteadPanel</name>
