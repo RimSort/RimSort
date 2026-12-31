@@ -62,6 +62,13 @@ jobs:
               BUILD_OUTPUT: "app.dist"
               Executable: RimSort
 
+          - os: ubuntu-26.04
+            platform: "Ubuntu-26.04"
+            arch: "x86_64"
+            env:
+              BUILD_OUTPUT: "app.dist"
+              Executable: RimSort
+
           - os: windows-latest
             platform: "Windows"
             arch: "x86_64"
