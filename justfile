@@ -144,6 +144,12 @@ dev-setup: submodules-init
     if [ -z "${RIMSORT_NIX_SHELL:-}" ]; then
         uv sync --locked --dev --group build
     fi
+    # The SteamworksPy loader only looks for the generic name on Linux. Copy only
+    # when it differs: overwriting a library a running app has loaded can crash it.
+    swpy="libs/SteamworksPy_$(uname -m).so"
+    if [ "$(uname -s)" = "Linux" ] && [ -f "$swpy" ] && ! cmp -s "$swpy" libs/SteamworksPy.so; then
+        cp "$swpy" libs/SteamworksPy.so
+    fi
     just i18n-compile  # not a dependency — must run after uv sync so pyside6-lrelease is available
 
 [windows]

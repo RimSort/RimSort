@@ -501,7 +501,9 @@ class RunnerPanel(QWidget):
             return
 
         data = self.process.readAll()
-        stdout = self.ansi_escape.sub("", bytes(data.data()).decode("utf8"))
+        stdout = self.ansi_escape.sub(
+            "", bytes(data.data()).decode("utf-8", errors="replace")
+        )
         if self._is_process_running("steamcmd"):
             for line in stdout.splitlines():
                 self.message(line)

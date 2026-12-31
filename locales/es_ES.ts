@@ -2444,10 +2444,6 @@ Manage mods installed from GitHub releases.</source>
         <translation>{count} mod(s) se actualizaron automáticamente.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;Las versiones actualizadas no aparecerán hasta que actualices. ¿Actualizar ahora?</translation>
     </message>
     <message>
-        <source>Errors occurred while checking for updates:&lt;br&gt;{errors}</source>
-        <translation>Se produjeron errores al buscar actualizaciones:&lt;br&gt;{errors}</translation>
-    </message>
-    <message>
         <source>Successful updates:&lt;br&gt;</source>
         <translation>Actualizaciones exitosas:&lt;br&gt;</translation>
     </message>

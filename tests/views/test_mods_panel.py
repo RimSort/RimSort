@@ -3,9 +3,14 @@ from typing import Any
 from unittest.mock import MagicMock, patch
 
 import pytest
-from PySide6.QtCore import QModelIndex, QPointF, QSize, Qt
-from PySide6.QtGui import QColor, QDropEvent
-from PySide6.QtWidgets import QListWidget, QListWidgetItem
+from PySide6.QtCore import QModelIndex, QPoint, QPointF, QSize, Qt
+from PySide6.QtGui import QAction, QColor, QContextMenuEvent, QDropEvent
+from PySide6.QtWidgets import (
+    QAbstractItemView,
+    QListWidget,
+    QListWidgetItem,
+    QMenu,
+)
 
 from app.models.metadata.metadata_structure import (
     AboutXmlMod,
@@ -638,3 +643,78 @@ def test_tags_label_not_separate_window(
     assert floated_after_update, "update_tags_label() never ran during construction"
     assert not any(floated_after_update)
     assert not widget.mod_tags_label.isHidden()
+
+
+def _make_duplicate_mod_list(qtbot: Any, tmp_path: Path) -> ModListWidget:
+    """Two copies of one mod, wired up the way ModsPanel does it."""
+    paths = ["/mods/a", "/mods/b"]
+    mods = {path: _make_mod("Alpha", path, "mod.a") for path in paths}
+    widget = _make_active_mod_list(qtbot, mods, paths)
+    controller: Any = widget.metadata_controller
+    controller.is_version_mismatch.return_value = True
+    controller.get_mod.side_effect = mods.get
+    settings: Any = widget.settings
+    settings.aux_db_path = tmp_path / "aux_metadata.db"
+    widget.recalculate_warnings_signal.connect(
+        widget.recalculate_internal_errors_warnings
+    )
+    widget.recalculate_internal_errors_warnings()
+    return widget
+
+
+def _paths_without_warnings(widget: ModListWidget) -> set[str]:
+    rows = (widget.item(row) for row in range(widget.count()))
+    data = (item.data(Qt.ItemDataRole.UserRole) for item in rows)
+    return {entry.path for entry in data if not entry.warnings}
+
+
+@pytest.mark.parametrize("toggles", ["aa", "abba", "baab", "baba"])
+def test_toggle_warning_on_duplicates_changes_only_that_copy(
+    qtbot: Any, tmp_path: Path, toggles: str
+) -> None:
+    widget = _make_duplicate_mod_list(qtbot, tmp_path)
+    hidden: set[str] = set()
+
+    for copy in toggles:
+        widget.toggle_warning("mod.a", f"/mods/{copy}")
+        hidden ^= {f"/mods/{copy}"}
+        assert _paths_without_warnings(widget) == hidden
+
+
+def test_toggle_warning_menu_follows_the_selected_duplicates(
+    qtbot: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    widget = _make_duplicate_mod_list(qtbot, tmp_path)
+    widget.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+    widget.deletion_sub_menu = QMenu()  # type: ignore[assignment]
+    widget.settings.text_editor_location = ""
+    widget.settings.current_instance = "Default"
+    widget.settings.instances = {"Default": MagicMock(local_folder="")}
+    checked: list[bool] = []
+
+    def pick_toggle_warning(menu: QMenu, *_: Any) -> QAction:
+        actions = menu.actions()
+        action = next(a for a in actions if a.text().startswith("Toggle warning"))
+        checked.append(action.isChecked())
+        return action
+
+    monkeypatch.setattr(QMenu, "exec_", pick_toggle_warning)
+
+    def right_click(*rows: int) -> bool:
+        widget.clearSelection()
+        for row in rows:
+            widget.item(row).setSelected(True)
+        monkeypatch.setattr(widget, "itemAt", lambda *_: widget.item(rows[0]))
+        event = QContextMenuEvent(QContextMenuEvent.Reason.Mouse, QPoint(), QPoint())
+        widget.eventFilter(widget, event)
+        return checked[-1]
+
+    widget.toggle_warning("mod.a", "/mods/a")
+    assert right_click(0) is True
+    assert _paths_without_warnings(widget) == set()
+
+    widget.toggle_warning("mod.a", "/mods/b")
+    assert right_click(0, 1) is False
+    assert _paths_without_warnings(widget) == {"/mods/a", "/mods/b"}
+    assert right_click(0, 1) is True
+    assert _paths_without_warnings(widget) == set()

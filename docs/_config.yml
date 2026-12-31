@@ -7,7 +7,7 @@ languages: ["en", "zh-cn", "ru"]
 default_lang: "en"
 exclude_from_localization: ["javascript", "images", "css", "public", "sitemap"]
 parallel_localization: true
-url: https://rimsort.github.io
+url: https://rimsort.dev
 
 exclude:
   - Gemfile
