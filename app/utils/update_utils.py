@@ -1485,6 +1485,9 @@ class UpdateManager(QObject):
                 f"Downloading & extracting RimSort release from: {download_url}"
             )
 
+            # Without a published checksum there is nothing to verify against.
+            self._require_sha256()
+
             # Download with progress widget
             self._download_cancelled = False
             self._progress_widget = TaskProgressWindow(
@@ -1570,17 +1573,12 @@ class UpdateManager(QObject):
                 )
 
             # Confirm installation
-            information = self.tr(
-                "<br>Successfully retrieved latest release.<br>The update will be installed from: {update_source_path}"
-            ).format(update_source_path=update_source_path)
-            if self._expected_sha256 is None:
-                information += self.tr(
-                    "<br><br><b>Warning:</b> GitHub provided no SHA-256 checksum for this download, so it could not be verified."
-                )
             answer = dialogue.show_dialogue_conditional(
                 title=self.tr("Update downloaded"),
                 text=self.tr("Do you want to proceed with the update?"),
-                information=information,
+                information=self.tr(
+                    "<br>Successfully retrieved latest release.<br>The update will be installed from: {update_source_path}"
+                ).format(update_source_path=update_source_path),
             )
 
             if answer != QMessageBox.StandardButton.Yes:
@@ -1778,22 +1776,32 @@ class UpdateManager(QObject):
             raise UpdateDownloadError(
                 f"Downloaded file too small ({len(content)} bytes)"
             )
-        if self._expected_sha256 is None:
-            logger.warning("No SHA-256 digest for this download, cannot verify it")
-            return
         self._verify_sha256(hashlib.sha256(content).hexdigest())
+
+    def _require_sha256(self) -> str:
+        """
+        Get the SHA-256 value published for the selected asset.
+
+        :return: The lowercase hex digest.
+        :raises UpdateDownloadError: If GitHub provided no usable SHA-256.
+        """
+        if self._expected_sha256 is None:
+            logger.error("No SHA-256 digest for this download, cannot verify it")
+            raise UpdateDownloadError(
+                "GitHub provided no SHA-256 checksum for this download, so it cannot be verified. Nothing was installed."
+            )
+        return self._expected_sha256
 
     def _verify_sha256(self, actual: str) -> None:
         """
         Compare a computed SHA-256 value with the one published for the asset.
 
         :param actual: Lowercase hex digest of the data about to be used.
-        :raises UpdateDownloadError: If it differs from the published digest.
+        :raises UpdateDownloadError: If there is no published digest or it differs.
         """
-        if actual != self._expected_sha256:
-            logger.error(
-                f"Checksum mismatch: expected {self._expected_sha256}, got {actual}"
-            )
+        expected = self._require_sha256()
+        if actual != expected:
+            logger.error(f"Checksum mismatch: expected {expected}, got {actual}")
             raise UpdateDownloadError(
                 "The downloaded file does not match the checksum published on GitHub. It was not installed."
             )
@@ -1804,10 +1812,8 @@ class UpdateManager(QObject):
         Check a downloaded file on disk again, and delete it if it changed.
 
         :param path: The MSI or AppImage file that is about to be run.
-        :raises UpdateDownloadError: If the file no longer matches the digest.
+        :raises UpdateDownloadError: If the file cannot be verified.
         """
-        if self._expected_sha256 is None:
-            return
         with path.open("rb") as staged:
             actual = hashlib.file_digest(staged, "sha256").hexdigest()
         try:

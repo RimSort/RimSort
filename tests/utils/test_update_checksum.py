@@ -102,29 +102,33 @@ def test_asset_selection_keeps_only_a_usable_sha256(
     assert selected["sha256"] == expected
 
 
-@pytest.mark.parametrize("published", [DIGEST, OTHER_DIGEST], ids=["right", "wrong"])
+@pytest.mark.parametrize(
+    "published", [DIGEST, OTHER_DIGEST, None], ids=["right", "wrong", "missing"]
+)
 def test_update_check_verifies_the_published_digest(
     manager: UpdateManager,
     dialogs: MagicMock,
     launch: MagicMock,
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
-    published: str,
+    published: str | None,
 ) -> None:
     """From the release response to the installer, with nothing passed by hand."""
     asset = {
         "name": "RimSort-v99.0.0-Ubuntu-24.04_x86_64.tar.gz",
         "browser_download_url": URL,
-        "digest": f"sha256:{published}",
     }
+    if published is not None:
+        asset["digest"] = f"sha256:{published}"
     release = MagicMock()
     release.json.return_value = {"tag_name": "v99.0.0", "assets": [asset]}
     download = update_utils.http.get(URL)
-    monkeypatch.setattr(
-        update_utils.http,
-        "get",
-        lambda url, **_: release if url == update_utils.GITHUB_API_URL else download,
+    http_get = MagicMock(
+        side_effect=lambda url, **_: (
+            release if url == update_utils.GITHUB_API_URL else download
+        )
     )
+    monkeypatch.setattr(update_utils.http, "get", http_get)
     monkeypatch.setattr(update_utils, "__compiled__", True, raising=False)
     monkeypatch.delenv("RIMSORT_DISABLE_UPDATER", raising=False)
     monkeypatch.delenv("APPIMAGE", raising=False)
@@ -143,20 +147,36 @@ def test_update_check_verifies_the_published_digest(
 
     if published == DIGEST:
         launch.assert_called_once()
-        question = dialogs.show_dialogue_conditional.call_args.kwargs["information"]
-        assert "could not be verified" not in question
         dialogs.show_warning.assert_not_called()
     else:
         launch.assert_not_called()
         assert not (tmp_path / "RimSort_Update").exists()
-        assert "checksum" in dialogs.show_warning.call_args.kwargs["information"]
+        reason = "does not match" if published else "no SHA-256 checksum"
+        assert reason in dialogs.show_warning.call_args.kwargs["information"]
+    downloaded = [call for call in http_get.call_args_list if call.args[0] == URL]
+    assert bool(downloaded) is (published is not None)
 
 
-@pytest.mark.parametrize("sha256", [DIGEST, None], ids=["matching", "no-digest"])
-def test_download_is_accepted(manager: UpdateManager, sha256: str | None) -> None:
-    manager._expected_sha256 = sha256
+def test_matching_download_is_accepted(manager: UpdateManager) -> None:
+    manager._expected_sha256 = DIGEST
     manager._download_update(URL)
     assert manager._update_content == PAYLOAD
+
+
+def test_download_without_digest_is_rejected(manager: UpdateManager) -> None:
+    with pytest.raises(UpdateDownloadError, match="no SHA-256 checksum"):
+        manager._download_update(URL)
+    assert manager._update_content is None
+
+
+def test_staged_file_without_digest_is_rejected(
+    manager: UpdateManager, tmp_path: Path
+) -> None:
+    staged = tmp_path / "RimSort_Update"
+    staged.write_bytes(PAYLOAD)
+    with pytest.raises(UpdateDownloadError, match="no SHA-256 checksum"):
+        manager._verify_staged_file(staged)
+    assert not staged.exists()
 
 
 def test_wrong_download_is_rejected(manager: UpdateManager) -> None:
@@ -166,18 +186,23 @@ def test_wrong_download_is_rejected(manager: UpdateManager) -> None:
     assert manager._update_content is None
 
 
-@pytest.mark.parametrize("sha256", [DIGEST, None], ids=["verified", "no-digest"])
-def test_user_is_told_when_a_download_could_not_be_verified(
+def test_update_without_digest_stops_before_the_download(
     manager: UpdateManager,
     dialogs: MagicMock,
     launch: MagicMock,
-    sha256: str | None,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
 ) -> None:
-    _install(manager, sha256)
+    http_get = MagicMock()
+    monkeypatch.setattr(update_utils.http, "get", http_get)
 
-    question = dialogs.show_dialogue_conditional.call_args.kwargs["information"]
-    assert ("could not be verified" in question) is (sha256 is None)
-    launch.assert_called_once()
+    _install(manager, None)
+
+    http_get.assert_not_called()
+    dialogs.show_dialogue_conditional.assert_not_called()
+    launch.assert_not_called()
+    assert not (tmp_path / "RimSort_Update").exists()
+    assert "no SHA-256 checksum" in dialogs.show_warning.call_args.kwargs["information"]
 
 
 @pytest.mark.parametrize("kind", ["is_msi", "is_appimage"])
