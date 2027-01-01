@@ -65,8 +65,6 @@
       when: "macos"
 
   options:
-    checks:
-      - description: "Mac Specific Build Options"
-        macos_bundle: "yes"
-        macos_bundle_as_onefile: "no"
-        when: "macos"
+    - description: "Mac Specific Build Options"
+      macos_bundle: "yes"
+      when: "macos"

@@ -420,8 +420,8 @@ The following table displays duplicate mods grouped by package ID. Select which 
         <translation>搜索過程中發生錯誤。</translation>
     </message>
     <message>
-        <source>Search failed: {error_msg[:100]}...</source>
-        <translation>搜索失敗：{error_msg[:100]}...</translation>
+        <source>Search failed: {error_msg}...</source>
+        <translation>搜索失敗：{error_msg}...</translation>
     </message>
     <message>
         <source>Filter: {visible_rows} of {rowCount} results visible</source>
@@ -2441,10 +2441,6 @@ Manage mods installed from GitHub releases.</source>
     <message>
         <source>{count} mod(s) were auto-updated.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;The updated versions won't appear until you refresh. Refresh now?</source>
         <translation>{count} 個 mod(s) 已自動更新。 &lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;刷新後才會顯示更新的版本。現在刷新？</translation>
-    </message>
-    <message>
-        <source>Errors occurred while checking for updates:&lt;br&gt;{errors}</source>
-        <translation>檢查更新時出錯：&lt;br&gt;{errors}</translation>
     </message>
     <message>
         <source>Successful updates:&lt;br&gt;</source>

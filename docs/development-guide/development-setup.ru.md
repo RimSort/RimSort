@@ -32,6 +32,7 @@ RimSort в настоящее время работает на Windows, MacOS и
 - Linux:
   - `ubuntu-22.04`
   - `ubuntu-24.04`
+  - `ubuntu-26.04`
 - Сборки macOS:
   - `macos-latest` (arm)
 - Windows:

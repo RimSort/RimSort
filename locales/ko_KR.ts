@@ -420,8 +420,8 @@ The following table displays duplicate mods grouped by package ID. Select which 
         <translation>검색 중 오류가 발생했습니다.</translation>
     </message>
     <message>
-        <source>Search failed: {error_msg[:100]}...</source>
-        <translation>검색에 실패했습니다: {error_msg[:100]}...</translation>
+        <source>Search failed: {error_msg}...</source>
+        <translation>검색에 실패했습니다: {error_msg}...</translation>
     </message>
     <message>
         <source>Filter: {visible_rows} of {rowCount} results visible</source>
@@ -2440,10 +2440,6 @@ Manage mods installed from GitHub releases.</source>
     <message>
         <source>{count} mod(s) were auto-updated.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;The updated versions won't appear until you refresh. Refresh now?</source>
         <translation>{count}개의 모드가 자동 업데이트되었습니다.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;업데이트된 버전은 새로 고칠 때까지 표시되지 않습니다. 지금 새로고침하시겠습니까?</translation>
-    </message>
-    <message>
-        <source>Errors occurred while checking for updates:&lt;br&gt;{errors}</source>
-        <translation>업데이트를 확인하는 동안 오류가 발생했습니다:&lt;br&gt;{errors}</translation>
     </message>
     <message>
         <source>Successful updates:&lt;br&gt;</source>

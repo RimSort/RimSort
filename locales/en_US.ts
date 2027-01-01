@@ -419,7 +419,7 @@ The following table displays duplicate mods grouped by package ID. Select which 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Search failed: {error_msg[:100]}...</source>
+        <source>Search failed: {error_msg}...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -2430,10 +2430,6 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>{count} mod(s) were auto-updated.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;The updated versions won&apos;t appear until you refresh. Refresh now?</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <source>Errors occurred while checking for updates:&lt;br&gt;{errors}</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

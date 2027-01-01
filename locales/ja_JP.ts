@@ -420,8 +420,8 @@ The following table displays duplicate mods grouped by package ID. Select which 
         <translation>検索中にエラーが発生しました。</translation>
     </message>
     <message>
-        <source>Search failed: {error_msg[:100]}...</source>
-        <translation>検索に失敗しました: {error_msg[:100]}...</translation>
+        <source>Search failed: {error_msg}...</source>
+        <translation>検索に失敗しました: {error_msg}...</translation>
     </message>
     <message>
         <source>Filter: {visible_rows} of {rowCount} results visible</source>
@@ -2440,10 +2440,6 @@ Manage mods installed from GitHub releases.</source>
     <message>
         <source>{count} mod(s) were auto-updated.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;The updated versions won't appear until you refresh. Refresh now?</source>
         <translation>{count} 個の MOD が自動更新されました。&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;更新されるまで、更新されたバージョンは表示されません。今すぐリフレッシュしますか？</translation>
-    </message>
-    <message>
-        <source>Errors occurred while checking for updates:&lt;br&gt;{errors}</source>
-        <translation>アップデートのチェック中にエラーが発生しました:&lt;br&gt;{errors}</translation>
     </message>
     <message>
         <source>Successful updates:&lt;br&gt;</source>

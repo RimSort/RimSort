@@ -193,7 +193,7 @@ chmod +x RimSort-*.AppImage
 
 ### Ubuntu Tarball
 
-Pre-built tarball releases are compiled on Ubuntu 22.04 and 24.04. These may also work on other Debian-based distributions or distributions with compatible glibc and library versions, but this is not guaranteed.
+Pre-built tarball releases are compiled on Ubuntu 22.04, 24.04 and 26.04. These may also work on other Debian-based distributions or distributions with compatible glibc and library versions, but this is not guaranteed.
 
 1. Download and extract the Ubuntu `.tar.gz` (or `.zip`) release matching your Ubuntu version
 2. Run the executable:

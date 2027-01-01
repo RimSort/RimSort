@@ -433,15 +433,15 @@ class MainContentController(QObject):
         logger.debug(f"Found {len(updates)} repositories with updates.")
 
         if results.errors:
-            msg = "<br>".join(f"{path}: {err}" for path, err in results.errors.items())
             InformationBox(
                 title=self.tr("Errors during update check"),
                 text=self.tr("Some repositories encountered errors."),
-                information=self.tr(
-                    "Errors occurred while checking for updates:<br>{errors}"
-                ).format(errors=msg),
+                details="\n".join(
+                    f"{path}: {err}" for path, err in results.errors.items()
+                ),
             ).exec()
-            return
+            if not updates:
+                return
 
         if not updates:
             InformationBox(

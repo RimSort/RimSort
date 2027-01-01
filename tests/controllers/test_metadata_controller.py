@@ -2,11 +2,11 @@ import json
 import shutil
 from collections.abc import Generator
 from pathlib import Path
-from typing import Any
 from unittest.mock import MagicMock, patch
 
 import msgspec
 import pytest
+from sqlalchemy.exc import OperationalError
 
 from app.controllers.metadata_controller import MetadataController
 from app.controllers.metadata_db_controller import AuxMetadataController
@@ -137,6 +137,29 @@ def test_metadata_controller_refresh(metadata_controller_p: MetadataController) 
     assert len(metadata_controller_p.metadata_mediator.mods_metadata) > 0
 
 
+def test_metadata_refreshed_emits_when_aux_db_is_locked(
+    metadata_controller: MetadataController,
+) -> None:
+    refreshed = MagicMock()
+    metadata_controller.metadata_refreshed.connect(refreshed)
+    error = OperationalError(None, None, Exception("database is locked"))
+
+    with (
+        patch.object(metadata_controller.metadata_mediator, "refresh_metadata"),
+        patch.object(
+            metadata_controller.metadata_db_controller,
+            "sync_mods",
+            side_effect=error,
+        ),
+        patch(
+            "app.controllers.metadata_controller.load_acf_from_path", return_value={}
+        ),
+    ):
+        metadata_controller.refresh_metadata()
+
+    refreshed.assert_called_once_with()
+
+
 def test_metadata_controller_get_metadata_with_path(
     metadata_controller_p: MetadataController,
 ) -> None:
@@ -242,6 +265,40 @@ def test_packageid_to_paths_invalidated_on_refresh(
     metadata_controller_p.refresh_metadata()
     result2 = metadata_controller_p.packageid_to_paths
     assert result1 is not result2
+
+
+def test_refresh_invalidates_package_index_before_aux_db_update(
+    metadata_controller: MetadataController,
+) -> None:
+    mediator = metadata_controller.metadata_mediator
+    mediator._mods_metadata = {
+        "old": _make_about_xml_mod("Old Mod", "test.old", ModType.LOCAL),
+    }
+
+    def reload_metadata(**_kwargs: bool) -> None:
+        # A reader can rebuild the index after reset_paths clears it.
+        assert metadata_controller.packageid_to_paths == {"test.old": {"old"}}
+        mediator._mods_metadata = {
+            "new": _make_about_xml_mod("New Mod", "test.new", ModType.LOCAL),
+        }
+
+    with (
+        patch.object(mediator, "refresh_metadata", side_effect=reload_metadata),
+        patch.object(
+            metadata_controller.metadata_db_controller,
+            "update_from_acf",
+            side_effect=RuntimeError("aux DB update failed"),
+        ),
+        pytest.raises(RuntimeError, match="aux DB update failed"),
+    ):
+        metadata_controller.refresh_metadata()
+
+    assert metadata_controller.get_mods_from_list(["test.old", "test.new"]) == (
+        ["new"],
+        [],
+        {},
+        ["test.old"],
+    )
 
 
 def test_steamdb_packageid_to_name_invalidated_on_refresh(
@@ -477,19 +534,26 @@ def test_steamcmd_acf_path_property(
     assert "appworkshop_294100.acf" in result
 
 
-def test_delete_mod_emits_signal(
+def test_delete_mod_emits_signal_after_invalidating_cache(
     metadata_controller_p: MetadataController,
-    qtbot: Any,
 ) -> None:
-    """Verify delete_mod emits mod_deleted_signal for each deleted path."""
+    """A deletion signal handler can resolve the mod list immediately."""
     metadata_controller_p.refresh_metadata()
 
     steam_mod_1_path = Path("tests/data/mod_examples/Steam/steam_mod_1")
-    emitted: list[str] = []
-    metadata_controller_p.mod_deleted_signal.connect(emitted.append)
+    package_id = "steam.mod1"
+    assert str(steam_mod_1_path) in metadata_controller_p.packageid_to_paths[package_id]
+
+    observed_at_signal: list[tuple[str, list[str]]] = []
+
+    def record_deletion(path: str) -> None:
+        active, _, _, _ = metadata_controller_p.get_mods_from_list([package_id])
+        observed_at_signal.append((path, active))
+
+    metadata_controller_p.mod_deleted_signal.connect(record_deletion)
 
     metadata_controller_p.delete_mod(steam_mod_1_path)
-    assert emitted == [str(steam_mod_1_path)]
+    assert observed_at_signal == [(str(steam_mod_1_path), [])]
 
 
 def test_metadata_controller_delete_mod(
@@ -720,6 +784,41 @@ def test_process_deletion_removes_mod(
 
     metadata_controller.process_deletion("local", mod_path)
     assert mod_path not in metadata_controller.mods_metadata
+
+
+def test_process_deletion_invalidates_index_when_aux_db_delete_fails(
+    metadata_controller: MetadataController, tmp_path: Path
+) -> None:
+    """A failed aux DB delete leaves mod list resolution using the remaining copy."""
+    removed_path = str(tmp_path / "removed")
+    remaining_path = str(tmp_path / "remaining")
+    package_id = "test.mod"
+    metadata_controller.metadata_mediator._mods_metadata = {
+        removed_path: _make_about_xml_mod("Removed Mod", package_id, ModType.LOCAL),
+        remaining_path: _make_about_xml_mod("Remaining Mod", package_id, ModType.LOCAL),
+    }
+    assert metadata_controller.packageid_to_paths[package_id] == {
+        removed_path,
+        remaining_path,
+    }
+
+    with (
+        patch.object(
+            metadata_controller.metadata_db_controller,
+            "delete",
+            side_effect=RuntimeError("aux DB delete failed"),
+        ),
+        pytest.raises(RuntimeError, match="aux DB delete failed"),
+    ):
+        metadata_controller.process_deletion("local", removed_path)
+
+    active, inactive, duplicates, missing = metadata_controller.get_mods_from_list(
+        [package_id]
+    )
+    assert active == [remaining_path]
+    assert inactive == []
+    assert duplicates == {}
+    assert missing == []
 
 
 def test_process_update_refreshes_metadata(
@@ -999,6 +1098,50 @@ def test_get_mods_from_list_no_duplicates_single_mod(
     assert active == ["/mods/mod_a"]
     assert inactive == []
     assert duplicates == {}
+    assert missing == []
+
+
+def test_get_mods_from_list_keeps_literal_steam_alias_matches_in_order(
+    metadata_controller: MetadataController,
+) -> None:
+    metadata_controller.metadata_mediator._mods_metadata = {
+        "/mods/literal": _make_about_xml_mod(
+            "Literal", "example.mod_steam", ModType.LOCAL, "/mods/literal"
+        ),
+        "/mods/base": _make_about_xml_mod(
+            "Base", "example.mod", ModType.STEAM_WORKSHOP, "/mods/base"
+        ),
+    }
+
+    active, inactive, duplicates, missing = metadata_controller.get_mods_from_list(
+        ["example.mod_STEAM", "example.mod"]
+    )
+
+    assert active == ["/mods/literal", "/mods/base", "/mods/base"]
+    assert inactive == []
+    assert duplicates == {}
+    assert missing == []
+
+
+def test_get_mods_from_list_skips_already_processed_duplicate(
+    metadata_controller: MetadataController,
+) -> None:
+    metadata_controller.metadata_mediator._mods_metadata = {
+        "/mods/local/dup": _make_about_xml_mod(
+            "Dup Local", "example.dup", ModType.LOCAL, "/mods/local/dup"
+        ),
+        "/mods/workshop/dup": _make_about_xml_mod(
+            "Dup Workshop", "example.dup", ModType.STEAM_WORKSHOP, "/mods/workshop/dup"
+        ),
+    }
+
+    active, inactive, duplicates, missing = metadata_controller.get_mods_from_list(
+        ["example.dup", "example.dup_steam"]
+    )
+
+    assert active == ["/mods/local/dup"]
+    assert inactive == ["/mods/workshop/dup"]
+    assert duplicates == {"example.dup": ["/mods/local/dup", "/mods/workshop/dup"]}
     assert missing == []
 
 

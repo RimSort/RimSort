@@ -420,8 +420,8 @@ The following table displays duplicate mods grouped by package ID. Select which 
         <translation>{error_msg} &lt;br&gt; &lt;br&gt;</translation>
     </message>
     <message>
-        <source>Search failed: {error_msg[:100]}...</source>
-        <translation>Arama başarısız: {error_msg[:100]}...</translation>
+        <source>Search failed: {error_msg}...</source>
+        <translation>Arama başarısız: {error_msg}...</translation>
     </message>
     <message>
         <source>Filter: {visible_rows} of {rowCount} results visible</source>
@@ -1814,10 +1814,6 @@ Manage mods installed from GitHub releases.</source>
     <message>
         <source>Some repositories encountered errors.</source>
         <translation>Bazı depolar hatalarla karşılaştı.</translation>
-    </message>
-    <message>
-        <source>Errors occurred while checking for updates:&lt;br&gt;{errors}</source>
-        <translation>Güncellemeler kontrol edilirken hatalar oluştu:&lt;br&gt;{errors}</translation>
     </message>
     <message>
         <source>No updates found</source>
