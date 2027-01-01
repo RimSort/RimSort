@@ -421,8 +421,8 @@ A tabela abaixo mostra os mods duplicados agrupados por ID de pacote. Selecione 
         <translation>Ocorreu um erro durante a pesquisa.</translation>
     </message>
     <message>
-        <source>Search failed: {error_msg[:100]}...</source>
-        <translation>Pesquisa falhou: {error_msg[:100]}...</translation>
+        <source>Search failed: {error_msg}...</source>
+        <translation>Pesquisa falhou: {error_msg}...</translation>
     </message>
     <message>
         <source>Filter: {visible_rows} of {rowCount} results visible</source>

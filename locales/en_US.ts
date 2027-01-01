@@ -419,7 +419,7 @@ The following table displays duplicate mods grouped by package ID. Select which 
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Search failed: {error_msg[:100]}...</source>
+        <source>Search failed: {error_msg}...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>

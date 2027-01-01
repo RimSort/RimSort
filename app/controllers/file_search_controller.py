@@ -1008,7 +1008,7 @@ class FileSearchController(QObject):
 
         # Update the stats label to show the error
         self.dialog.update_stats(
-            self.tr("Search failed: {error_msg[:100]}...").format(error_msg=error_msg)
+            self.tr("Search failed: {error_msg}...").format(error_msg=error_msg[:100])
         )
 
         # Reset the UI

@@ -552,3 +552,23 @@ def test_skip_translations_works_with_standard_search(setup_test_files: str) -> 
     assert len(language_files_skip) == 0, (
         f"Expected no Languages/ files in standard_search when skip is on, got {language_files_skip}"
     )
+
+
+def test_file_search_error_updates_stats_and_resets_buttons(
+    config_search_controller: FileSearchController,
+) -> None:
+    controller = config_search_controller
+    controller.dialog.search_button.setEnabled(False)
+    controller.dialog.stop_button.setEnabled(True)
+    error = "x" * 150
+
+    with (
+        patch("app.controllers.file_search_controller.show_warning") as warning,
+        patch.object(controller.dialog, "update_stats") as update_stats,
+    ):
+        controller._on_search_error(error)
+
+    warning.assert_called_once()
+    update_stats.assert_called_once_with(f"Search failed: {'x' * 100}...")
+    assert controller.dialog.search_button.isEnabled()
+    assert not controller.dialog.stop_button.isEnabled()

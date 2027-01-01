@@ -420,8 +420,8 @@ The following table displays duplicate mods grouped by package ID. Select which 
         <translation>検索中にエラーが発生しました。</translation>
     </message>
     <message>
-        <source>Search failed: {error_msg[:100]}...</source>
-        <translation>検索に失敗しました: {error_msg[:100]}...</translation>
+        <source>Search failed: {error_msg}...</source>
+        <translation>検索に失敗しました: {error_msg}...</translation>
     </message>
     <message>
         <source>Filter: {visible_rows} of {rowCount} results visible</source>

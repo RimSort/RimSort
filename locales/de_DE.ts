@@ -420,8 +420,8 @@ The following table displays duplicate mods grouped by package ID. Select which 
         <translation>Während der Suche trat ein Fehler auf.</translation>
     </message>
     <message>
-        <source>Search failed: {error_msg[:100]}...</source>
-        <translation>Suche fehlgeschlagen:  ... {error_msg[:100]}</translation>
+        <source>Search failed: {error_msg}...</source>
+        <translation>Suche fehlgeschlagen:  ... {error_msg}</translation>
     </message>
     <message>
         <source>Filter: {visible_rows} of {rowCount} results visible</source>
