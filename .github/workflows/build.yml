@@ -36,7 +36,9 @@ jobs:
       attestations: write
       packages: write
 
-    runs-on: ${{ matrix.os }}
+    runs-on: >-
+      ${{ (matrix.os == 'macos-latest' && vars.RIMSORT_MACOS_SELF_HOSTED == 'true')
+      && 'rimsort-macos-arm64' || matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -328,6 +330,7 @@ jobs:
 
   post-build-test:
     permissions:
+      actions: read
       contents: read
     needs: build
     uses: ./.github/workflows/test_builds.yml
@@ -340,6 +343,7 @@ jobs:
 
   post-build-upgrade-test:
     permissions:
+      actions: read
       contents: read
     needs: build
     uses: ./.github/workflows/test_upgrades.yml

@@ -10,8 +10,11 @@ permissions: {}
 jobs:
   test:
     permissions:
+      actions: read
       contents: read
-    runs-on: ${{ matrix.os }}
+    runs-on: >-
+      ${{ (matrix.os == 'macos-latest' && vars.RIMSORT_MACOS_SELF_HOSTED == 'true')
+      && 'rimsort-macos-arm64' || matrix.os }}
     strategy:
       fail-fast: false
       matrix:
@@ -52,8 +55,32 @@ jobs:
               ARTIFACT_KEY: "Windows_x86_64"
               EXPECTED_NAME: "RimSort.exe"
     steps:
+      - name: Check out the resumable artifact downloader
+        if: runner.os == 'macOS' && runner.environment == 'self-hosted'
+        uses: actions/checkout@v7
+        with:
+          path: ci-support
+          sparse-checkout: .github/scripts/download_ci_artifact.py
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      - name: Download and un-tar the macOS artifact
+        if: runner.os == 'macOS' && runner.environment == 'self-hosted'
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          ARTIFACT_RUN_ID: ${{ github.event.inputs.run_id || github.run_id }}
+          ARTIFACT_NAME: ${{ matrix.env.ARTIFACT_KEY }}
+        run: |
+          download_dir=$(mktemp -d "$RUNNER_TEMP/rimsort-build.XXXXXX")
+          python3 ci-support/.github/scripts/download_ci_artifact.py \
+            --run-id "$ARTIFACT_RUN_ID" --name "$ARTIFACT_NAME" --output "$download_dir"
+          tar -xf "$download_dir"/*.tar
+
       - name: Download artifact from previous run
-        if: ${{ github.event.inputs.run_id != null }}
+        if: >-
+          github.event.inputs.run_id != null
+          && !(runner.os == 'macOS' && runner.environment == 'self-hosted')
         uses: actions/download-artifact@v8.0.2
         with:
           pattern: ${{ matrix.env.ARTIFACT_KEY_GLOB }}
@@ -61,12 +88,15 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Download artifact from current run
-        if: ${{ github.event.inputs.run_id == null }}
+        if: >-
+          github.event.inputs.run_id == null
+          && !(runner.os == 'macOS' && runner.environment == 'self-hosted')
         uses: actions/download-artifact@v8.0.2
         with:
           pattern: ${{ matrix.env.ARTIFACT_KEY_GLOB }}
 
       - name: Un-tar artifact
+        if: ${{ !(runner.os == 'macOS' && runner.environment == 'self-hosted') }}
         run: |
           tar -xf "$(find . -type f -name '*.tar' | head -n 1)"
         shell: bash
