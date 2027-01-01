@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ctypes
 import errno
+import hashlib
 import os
 import platform
 import re
@@ -58,6 +59,7 @@ from packaging import version
 # Pre-compiled regex patterns for performance
 VERSION_PATTERN = re.compile(r"v?\d+[\.\-_]\d+")
 TAG_PREFIX_PATTERN = re.compile(r"^v", re.IGNORECASE)
+SHA256_DIGEST_PATTERN = re.compile(r"sha256:([0-9a-f]{64})", re.IGNORECASE)
 EDGE_VERSION_PATTERN = re.compile(
     r"^(v?\d+\.\d+\.\d+)-edge(\d+)(?=\+|$)", re.IGNORECASE
 )
@@ -235,6 +237,19 @@ def _create_application_backup(
         create_zip_backup(source, destination, progress_callback)
 
 
+def _parse_sha256_digest(digest: object) -> str | None:
+    """
+    Read the SHA-256 value from the ``digest`` field of a GitHub release asset.
+
+    :param digest: The raw field, normally ``sha256:`` plus 64 hex characters.
+    :return: The lowercase hex value, or None if there is no usable SHA-256.
+    """
+    if not isinstance(digest, str):
+        return None
+    match = SHA256_DIGEST_PATTERN.fullmatch(digest)
+    return match[1].lower() if match else None
+
+
 class _BackupWorker(QThread):
     progress = Signal(int, int)
 
@@ -265,6 +280,7 @@ class ReleaseInfo(TypedDict):
     version: version.Version
     tag_name: str
     download_url: str
+    sha256: str | None
     is_msi: bool
     is_appimage: bool
     is_tar_gz: bool
@@ -275,6 +291,7 @@ class DownloadInfo(TypedDict):
 
     url: str
     name: str
+    sha256: str | None
     is_msi: bool
     is_appimage: bool
     is_tar_gz: bool
@@ -754,6 +771,7 @@ class UpdateManager(QObject):
         self.main_content = main_content
         self.mod_info_panel = mod_info_panel
         self._update_content: bytes | None = None
+        self._expected_sha256: str | None = None
         self._extracted_path: Path | None = None
         self._elevation_needed: bool | None = None  # Cache elevation check result
         # Cache platform info to avoid repeated calls
@@ -1049,6 +1067,7 @@ class UpdateManager(QObject):
 
         return {
             "download_url": download_url,
+            "sha256": latest_release_info.get("sha256"),
             "tag_name": latest_tag_name,
             "latest_version": latest_version,
             "needs_elevation": needs_elevation,
@@ -1111,6 +1130,7 @@ class UpdateManager(QObject):
         is_msi = bool(update_info.get("is_msi", False))
         is_appimage = bool(update_info.get("is_appimage", False))
         is_tar_gz = bool(update_info.get("is_tar_gz", False))
+        self._expected_sha256 = update_info.get("sha256")
 
         try:
             self._perform_update(download_url, tag_name, is_msi, is_appimage, is_tar_gz)
@@ -1211,6 +1231,7 @@ class UpdateManager(QObject):
                 "version": latest_version,
                 "tag_name": tag_name,
                 "download_url": download_info["url"],
+                "sha256": download_info.get("sha256"),
                 "is_msi": download_info.get("is_msi", False),
                 "is_appimage": download_info.get("is_appimage", False),
                 "is_tar_gz": download_info.get("is_tar_gz", False),
@@ -1406,6 +1427,7 @@ class UpdateManager(QObject):
                     {
                         "url": str(download_url),
                         "name": asset_name,
+                        "sha256": _parse_sha256_digest(asset.get("digest")),
                         "is_msi": preferred_extension == MSI_EXTENSION,
                         "is_appimage": preferred_extension == APPIMAGE_EXTENSION,
                         "is_tar_gz": preferred_extension == TAR_GZ_EXTENSION,
@@ -1462,6 +1484,9 @@ class UpdateManager(QObject):
             logger.debug(
                 f"Downloading & extracting RimSort release from: {download_url}"
             )
+
+            # Without a published checksum there is nothing to verify against.
+            self._require_sha256()
 
             # Download with progress widget
             self._download_cancelled = False
@@ -1584,6 +1609,11 @@ class UpdateManager(QObject):
             logger.info("Preparing to launch update...")
             log_path = self._prepare_update_log(self._system)
             needs_elevation = self._check_needs_elevation()
+
+            # MSI and AppImage files are run from disk, where they may have
+            # changed while the dialogs above were open.
+            if is_msi or is_appimage:
+                self._verify_staged_file(update_source_path)
 
             # Launch update script or MSI installer
             self._launch_update_script(
@@ -1746,6 +1776,51 @@ class UpdateManager(QObject):
             raise UpdateDownloadError(
                 f"Downloaded file too small ({len(content)} bytes)"
             )
+        self._verify_sha256(hashlib.sha256(content).hexdigest())
+
+    def _require_sha256(self) -> str:
+        """
+        Get the SHA-256 value published for the selected asset.
+
+        :return: The lowercase hex digest.
+        :raises UpdateDownloadError: If GitHub provided no usable SHA-256.
+        """
+        if self._expected_sha256 is None:
+            logger.error("No SHA-256 digest for this download, cannot verify it")
+            raise UpdateDownloadError(
+                "GitHub provided no SHA-256 checksum for this download, so it cannot be verified. Nothing was installed."
+            )
+        return self._expected_sha256
+
+    def _verify_sha256(self, actual: str) -> None:
+        """
+        Compare a computed SHA-256 value with the one published for the asset.
+
+        :param actual: Lowercase hex digest of the data about to be used.
+        :raises UpdateDownloadError: If there is no published digest or it differs.
+        """
+        expected = self._require_sha256()
+        if actual != expected:
+            logger.error(f"Checksum mismatch: expected {expected}, got {actual}")
+            raise UpdateDownloadError(
+                "The downloaded file does not match the checksum published on GitHub. It was not installed."
+            )
+        logger.info(f"SHA-256 checksum verified: {actual}")
+
+    def _verify_staged_file(self, path: Path) -> None:
+        """
+        Check a downloaded file on disk again, and delete it if it changed.
+
+        :param path: The MSI or AppImage file that is about to be run.
+        :raises UpdateDownloadError: If the file cannot be verified.
+        """
+        with path.open("rb") as staged:
+            actual = hashlib.file_digest(staged, "sha256").hexdigest()
+        try:
+            self._verify_sha256(actual)
+        except UpdateDownloadError:
+            path.unlink(missing_ok=True)
+            raise
 
     def _download_update(self, url: str) -> None:
         """

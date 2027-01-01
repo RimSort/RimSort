@@ -1,5 +1,6 @@
 """Bootstrap a packaged GUI to exercise its real AppImage update orchestration."""
 
+import hashlib
 import json
 import os
 import sys
@@ -132,6 +133,15 @@ def update(
         manager = update_utils.UpdateManager(
             controller.settings, content, content.mod_info_panel
         )
+        # The updater refuses a download without a digest, so publish the one
+        # of the file that the test serves at this URL.
+        name = url.rsplit("/", 1)[1]
+        for payload in (root / name, root / "input" / name):
+            if payload.is_file():
+                with payload.open("rb") as served:
+                    manager._expected_sha256 = hashlib.file_digest(
+                        served, "sha256"
+                    ).hexdigest()
         try:
             manager._perform_update(
                 url,

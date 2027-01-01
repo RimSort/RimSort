@@ -39,6 +39,7 @@ def update_manager(
     def extract(*_args: object) -> None:
         manager._extracted_path = stage
 
+    manager._expected_sha256 = "0" * 64  # the download itself is replaced
     monkeypatch.setattr(manager, "_download_update", download)
     monkeypatch.setattr(manager, "_extract_update_with_progress", extract)
     monkeypatch.setattr(manager, "_check_needs_elevation", lambda: False)

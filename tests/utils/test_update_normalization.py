@@ -1,6 +1,7 @@
 """Normalization completion must survive both sides of event-loop entry."""
 
 import errno
+import hashlib
 import json
 import os
 import subprocess
@@ -371,6 +372,7 @@ def test_update_handoff_requires_complete_normalization(
         update_utils.dialogue, "show_dialogue_conditional", confirmation
     )
 
+    manager._expected_sha256 = hashlib.sha256(content.getvalue()).hexdigest()
     manager._perform_update("https://example.invalid/update.zip", "v99.0.0", False)
 
     assert installed.read_bytes() == b"working installation"
@@ -407,6 +409,7 @@ def _shutdown_probe(root: Path, failure: bool, before: bool) -> None:
     app.setQuitOnLastWindowClosed(False)
     manager = UpdateManager(Settings(), MagicMock())
     manager._system = "Linux"
+    manager._expected_sha256 = "0" * 64  # the download itself is replaced
     source = root / "extracted"
     archive = BytesIO()
     with ZipFile(archive, "w") as output:
