@@ -109,7 +109,7 @@ RimSort is a free and open-source multi-platform mod manager and sorter for RimW
 - Feature-specific PRs only — one PR = one change. Every PR must reference a corresponding issue (or sub-task).
 - Conventional Commits, lowercase prefix: `feat:`, `fix:`, `docs:`, `chore:`, `i18n:`, `build(deps):`, `build(deps-dev):`. Do not include a scope unless it's meaningful (e.g. `build(deps)` for bump PRs).
 - Do not submit dependency-bump PRs — dependabot and maintainers handle them.
-- Semantic versioning is automated from keywords in commit messages: `(major)` for breaking, `(minor)` for features; the rest are implicit patches. Version only monitors `app/`, `libs/`, `submodules/`, `themes/`.
+- Semantic versioning is automated from commit subjects: `!:` (e.g. `feat!:`) or `BREAKING CHANGE:` is major, `feat:` is minor; the rest are implicit patches. Version only monitors `app/`, `libs/`, `submodules/`, `themes/`.
 - Tests + all quality checks must pass and the PR should be ready before requesting review; use a draft otherwise.
 
 ## Boundaries

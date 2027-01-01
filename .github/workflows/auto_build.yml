@@ -12,7 +12,7 @@ on:
     paths:
       - "app/**"
       - "distribute.py"
-      - "requirements*.txt"
+      - "uv.lock"
   merge_group:
 
 permissions: {}

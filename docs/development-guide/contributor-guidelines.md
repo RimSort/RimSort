@@ -43,11 +43,11 @@ Please follow the following guidelines when contributing to RimSort.
 
 ## Versioning and Releases
 
-We utilize automated semantic versioning based on a [GitHub action](https://github.com/PaulHatch/semantic-version/tree/v5.4.0/). This action will auto-increment the version based on keywords in commit messages, tags, and commits in general. The process is utilized by both the release and auto-build pipelines.
+We utilize automated semantic versioning based on a [GitHub action](https://github.com/PaulHatch/semantic-version). This action will auto-increment the version based on commit subjects, tags, and commits in general. The process is utilized by both the release and auto-build pipelines.
 
 **Manual overrides using tags should be formatted with `v` as the prefix and follow the release format, e.g. `v1.1.1`.**
 
-**SemVer will only monitor changes in specific directories for purposes of implicit types.** This is to ensure that changes to the repository that are irrelevant to the function of the code don't change the app version.
+**SemVer only counts commits that change specific directories, whatever their prefix.** This is to ensure that changes to the repository that are irrelevant to the function of the code don't change the app version.
 
 <details>
 <summary> Currently monitored directories </summary>
@@ -79,8 +79,8 @@ Beware that if a new commit was pushed to the target branch between the new rele
 
 |   Type    |    Pattern     | Description                                                                                               |
 | :-------: | :------------: | --------------------------------------------------------------------------------------------------------- |
-|   major   |    (major)     | Major and breaking updates                                                                                |
-|   minor   |    (minor)     | Minor updates. Not expected to be breaking, but may introduce new features and large amounts of bug fixes |
+|   major   | `!:` or `BREAKING CHANGE:` | Major and breaking updates, e.g. `feat!: ...`. Must be in the commit subject; the body is not checked |
+|   minor   | `feat:` or `feat(scope):` | New features. Not expected to be breaking |
 |   patch   | n/a (Implicit) | Non-breaking small changes. Incremented on PR if no other patterns.                                       |
 | increment | n/a (Implicit) | Number of commits since last version change                                                               |
 | short-sha | n/a (Implicit) | First seven characters of the commit sha identifier a build is made from                                  |

@@ -91,6 +91,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          filter: blob:none # exclude file contents for faster checkout
 
       - name: Get semantic version
         id: sem_version
