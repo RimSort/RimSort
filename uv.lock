@@ -1632,11 +1632,11 @@ wheels = [
 
 [[package]]
 name = "types-pexpect"
-version = "4.9.0.20261205"
+version = "4.9.0.20261226"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/73/e4/c31566feec40dea720d24c421828411752a3f84a2555d79274ead1b7e52d/types_pexpect-4.9.0.20261205.tar.gz", hash = "sha256:2d0a7c489d91c224decd984cef76652b598670943e30989378dd74680bd19b37", size = 13866, upload-time = "2026-12-05T09:54:56.644Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5c/12/6de959eb2d4ffffd26e8c7020c1ed00ff764b177221f3e25d00f72268410/types_pexpect-4.9.0.20261226.tar.gz", hash = "sha256:b0ef9a9762f713097a32a9938badc90635b32c3951c4bd6f39b3f9c72ccc3fb5", size = 13941, upload-time = "2026-12-26T07:56:14.179Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/66/cf/3bdd1586c28c81894871ca7190adfd65cf008022c2532dcedea3f18ad20f/types_pexpect-4.9.0.20261205-py3-none-any.whl", hash = "sha256:6a3c5513513b5fb1c447398d4fd7d43d33b12a1500237311a4ec71188b678f12", size = 17203, upload-time = "2026-12-05T09:54:55.869Z" },
+    { url = "https://files.pythonhosted.org/packages/a8/b6/c593c1a780561657deb3d79d3bda942617fabcf5de6f4aad541674c51201/types_pexpect-4.9.0.20261226-py3-none-any.whl", hash = "sha256:cae26910fe8000a1e02a54da1eab594382e0fa6b01fbe018326736c832ad5edf", size = 17213, upload-time = "2026-12-26T07:56:13.504Z" },
 ]
 
 [[package]]
