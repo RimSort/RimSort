@@ -1772,6 +1772,18 @@ Manage mods installed from GitHub releases.</source>
         <source>Your RimWorld mod list was saved.</source>
         <translation>Your RimWorld mod list was saved.</translation>
     </message>
+    <message>
+        <source>Blacklist not changed</source>
+        <translation>Blacklist not changed</translation>
+    </message>
+    <message>
+        <source>The Steam Workshop database file is missing or could not be read, so the blacklist was not changed.</source>
+        <translation>The Steam Workshop database file is missing or could not be read, so the blacklist was not changed.</translation>
+    </message>
+    <message>
+        <source>Repair the file or download the database again, then refresh and try again.</source>
+        <translation>Repair the file or download the database again, then refresh and try again.</translation>
+    </message>
 </context>
 <context>
     <name>MainContentController</name>

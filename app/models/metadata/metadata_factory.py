@@ -1064,29 +1064,43 @@ def read_steam_db(path: Path) -> SteamDbSchema | None:
     :return: The SteamDbSchema object if successful, otherwise None.
     :rtype: SteamDbSchema | None
     """
+    data = read_steam_db_bytes(path)
+    return decode_steam_db(data, path) if data is not None else None
+
+
+def read_steam_db_bytes(path: Path) -> bytes | None:
+    """Read the undecoded SteamDB file.
+
+    :param path: Path to the SteamDB file.
+    :return: The file content, or None if the file does not exist.
+    """
     logger.info(f"Checking SteamDB at: {path}")
-    if os.path.exists(path):  # Look for cached data & load it if available
-        logger.info(
-            "DB exists!",
-        )
-        try:
-            with open(path, encoding="utf-8") as f:
-                json_string = f.read()
-                logger.info("Reading info from SteamDB")
-                steam_db = msgspec.json.decode(json_string, type=SteamDbSchema)
-                steam_db.database = {k.lower(): v for k, v in steam_db.database.items()}
-                logger.info(
-                    f"Loaded {len(steam_db.database)} mods from SteamDB version: {steam_db.version}"
-                )
-                return steam_db
-        except msgspec.DecodeError as e:
-            logger.error(
-                f"SteamDB at {path} could not be decoded: {e}. Try re-downloading the database."
-            )
-            return None
-    else:  # Assume db_data_missing
+    if not os.path.exists(path):
         logger.warning("SteamDB not found at specified path.")
         return None
+    return path.read_bytes()
+
+
+def decode_steam_db(data: bytes, path: Path) -> SteamDbSchema | None:
+    """Decode the content of a SteamDB file.
+
+    :param data: The file content.
+    :param path: Where the content was read from, for logging.
+    :return: The SteamDbSchema object if successful, otherwise None.
+    """
+    logger.info("Reading info from SteamDB")
+    try:
+        steam_db = msgspec.json.decode(data, type=SteamDbSchema)
+    except msgspec.DecodeError as e:
+        logger.error(
+            f"SteamDB at {path} could not be decoded: {e}. Try re-downloading the database."
+        )
+        return None
+    steam_db.database = {k.lower(): v for k, v in steam_db.database.items()}
+    logger.info(
+        f"Loaded {len(steam_db.database)} mods from SteamDB version: {steam_db.version}"
+    )
+    return steam_db
 
 
 def write_steam_db(path: Path, steam_db: SteamDbSchema) -> None:
