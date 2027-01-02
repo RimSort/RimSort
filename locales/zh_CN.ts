@@ -4383,6 +4383,26 @@ Alternative Dependencies:</source>
         <source>Mods that were not reached are unchanged. For the others, check the downloads in Steam, then refresh.</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Resubscribe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Don't ask again</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Unfinished resubscribe</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resubscribing to {count} mod(s) did not finish, so they may be missing.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resubscribe to them again? If Steam is still downloading them, cancel and refresh once it is done.</source>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>ResubscribeDialog</name>

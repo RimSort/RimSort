@@ -965,10 +965,17 @@ class MainContent(QObject):
 
     # ACTIONS PANEL
 
-    def _do_refresh(self, is_initial: bool = False, apply_filter: bool = False) -> None:
+    def _do_refresh(
+        self,
+        is_initial: bool = False,
+        apply_filter: bool = False,
+        offer_resubscribe: bool = True,
+    ) -> None:
         """
         Refresh expensive calculations & repopulate lists with that refreshed data.
         If filters are applied they will not clear and be reapplied.
+        Afterwards, offer to repair mods that a resubscribe left incomplete, unless
+        ``offer_resubscribe`` is False.
         """
         self.clear_restore_snapshot()
         EventBus().refresh_started.emit()
@@ -1039,6 +1046,13 @@ class MainContent(QObject):
                 logger.debug("Settings dialog closed. Continuing with refresh...")
 
         EventBus().refresh_finished.emit()
+
+        if offer_resubscribe and not self.steamworks_in_use:
+            unfinished = self.resubscribe_controller.offer_unfinished()
+            if unfinished:
+                self._do_steamworks_api_call_animated(
+                    ["resubscribe", unfinished, "all_but_dds"]
+                )
 
     def _do_clear(self) -> None:
         """
@@ -2652,9 +2666,7 @@ class MainContent(QObject):
             )
             return False
 
-    def _do_steamworks_api_call_animated(
-        self, instruction: list[list[str] | str]
-    ) -> None:
+    def _do_steamworks_api_call_animated(self, instruction: list[Any]) -> None:
         if instruction[0] == "launch_game_process" and not self._confirm_direct_launch(
             Path(instruction[1][0])
         ):
@@ -2715,8 +2727,9 @@ class MainContent(QObject):
             for publishedfileid in publishedfileids:
                 self._pending_downloader_snapshot.pop(str(publishedfileid), None)
         # Do a full refresh of metadata and UI
-        self._do_refresh()
+        self._do_refresh(offer_resubscribe=not is_resubscribe)
         if is_resubscribe:
+            self.resubscribe_controller.forget_finished()
             self.resubscribe_controller.show_failures()
 
         # GIT MOD ACTIONS

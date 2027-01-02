@@ -13,6 +13,9 @@ use super::{DownloadState, Failure, Operation, Outcome, UNSUBSCRIBE_ATTEMPTS};
 pub(super) enum Input {
     /// A request ended. It may be from an earlier run.
     Finished(Outcome),
+    /// The answer to [`Record::Begin`]: whether the item was unfinished already, or why
+    /// it was not recorded.
+    Recorded(Result<bool, String>),
     /// The answer to [`Effect::CheckSubscribed`].
     Subscribed(u64, bool),
     /// The state of the requested download, whether or not it changed.
@@ -28,6 +31,8 @@ pub(super) enum Input {
 pub(super) enum Effect {
     /// Start an operation, and pass on its result once there is one.
     Request(Operation, u64),
+    /// Update the journal.
+    Record(Record, u64),
     /// Find out whether Steam considers an item subscribed to.
     CheckSubscribed(u64),
     /// Replace the timer.
@@ -40,6 +45,17 @@ pub(super) enum Effect {
     },
     /// Report the end of an operation.
     Report(Outcome),
+}
+
+/// What to record in the journal about an item.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub(super) enum Record {
+    /// It is about to be unsubscribed from.
+    Begin,
+    /// It is complete if it has files.
+    Complete,
+    /// It was left as it is.
+    Untouched,
 }
 
 /// What is waited for.
@@ -266,6 +282,13 @@ pub(super) struct Resubscribe {
     left: VecDeque<u64>,
     /// The item that is being worked on.
     id: u64,
+    /// Whether it was unfinished before.
+    was_unfinished: bool,
+    /// Whether it may still have some files from an interrupted run or a failed
+    /// deletion, so that having files does not mean that it was downloaded.
+    has_leftovers: bool,
+    /// Whether Steam confirmed subscribing to it again.
+    is_subscribed: bool,
     requests: Requests,
     stopping: bool,
     stage: Stage,
@@ -275,6 +298,8 @@ pub(super) struct Resubscribe {
 enum Stage {
     /// Letting Steam fetch its list.
     Listing,
+    /// Adding the item to the journal.
+    Recording,
     Unsubscribing,
     /// Steam did not answer, but may still unsubscribe. Subscribing again.
     Restoring,
@@ -296,6 +321,9 @@ impl Resubscribe {
             delete_files,
             left,
             id: 0,
+            was_unfinished: false,
+            has_leftovers: false,
+            is_subscribed: false,
             requests: Requests::default(),
             stopping: false,
             stage: Stage::Listing,
@@ -313,11 +341,25 @@ impl Resubscribe {
                     self.finished(outcome, effects);
                 }
             }
+            Input::Recorded(Ok(was_unfinished)) => {
+                self.was_unfinished = was_unfinished;
+                self.has_leftovers = was_unfinished;
+                self.stage = Stage::Unsubscribing;
+                self.requests.send(Operation::Unsubscribe, self.id, effects);
+                effects.push(Effect::SetTimer(Timer::Answer));
+            }
+            Input::Recorded(Err(reason)) => {
+                self.skip(self.id, Failure::NotRecorded(reason), effects);
+                self.skip_rest(effects);
+            }
             Input::Elapsed => self.elapsed(effects),
             Input::Subscribed(_, subscribed) => {
                 if let Stage::Checking(failure) = &self.stage {
                     if subscribed {
                         let failure = failure.clone();
+                        if !self.was_unfinished {
+                            effects.push(Effect::Record(Record::Untouched, self.id));
+                        }
                         self.skip(self.id, failure, effects);
                         self.start_next(effects);
                     } else {
@@ -338,6 +380,17 @@ impl Resubscribe {
     }
 
     fn finished(&mut self, outcome: Outcome, effects: &mut Vec<Effect>) {
+        match (outcome.operation, outcome.result.is_ok()) {
+            (Operation::Delete, deleted) => self.has_leftovers = !deleted,
+            (Operation::Subscribe, true) => {
+                self.is_subscribed = true;
+                if !self.has_leftovers {
+                    effects.push(Effect::Record(Record::Complete, self.id));
+                }
+            }
+            (Operation::Download, true) => self.downloaded(effects),
+            _ => {}
+        }
         match (&self.stage, outcome.result) {
             (Stage::Unsubscribing, Ok(())) => self.settle(effects),
             (Stage::Unsubscribing, Err(failure)) => {
@@ -378,13 +431,14 @@ impl Resubscribe {
             // Steam may give no result for an item that is up to date.
             Stage::Downloading(Some(DownloadState::Installed)) => {
                 self.finish_download(Ok(()), effects);
+                self.downloaded(effects);
                 self.start_next(effects);
             }
             Stage::Downloading(_) => {
                 self.requests.give_up(effects);
                 self.skip_rest(effects);
             }
-            Stage::Checking(_) | Stage::Deleting | Stage::Done => {}
+            Stage::Recording | Stage::Checking(_) | Stage::Deleting | Stage::Done => {}
         }
     }
 
@@ -420,9 +474,9 @@ impl Resubscribe {
             return;
         };
         self.id = id;
-        self.stage = Stage::Unsubscribing;
-        self.requests.send(Operation::Unsubscribe, id, effects);
-        effects.push(Effect::SetTimer(Timer::Answer));
+        self.is_subscribed = false;
+        self.stage = Stage::Recording;
+        effects.push(Effect::Record(Record::Begin, id));
     }
 
     fn settle(&mut self, effects: &mut Vec<Effect>) {
@@ -440,6 +494,12 @@ impl Resubscribe {
         self.stage = Stage::Downloading(None);
         self.requests.send(Operation::Download, self.id, effects);
         effects.push(Effect::SetTimer(Timer::Download));
+    }
+
+    fn downloaded(&self, effects: &mut Vec<Effect>) {
+        if self.has_leftovers && self.is_subscribed {
+            effects.push(Effect::Record(Record::Complete, self.id));
+        }
     }
 
     fn finish_download(&mut self, result: Result<(), Failure>, effects: &mut Vec<Effect>) {
@@ -469,19 +529,30 @@ impl Resubscribe {
 }
 
 /// Checks a resubscribe for every order of events, with a Steam that may ignore,
-/// refuse or not answer any request.
+/// refuse or not answer any request, and with crashes at any point.
 #[cfg(test)]
 mod model {
+    use std::collections::BTreeMap;
+
     use stateright::{Checker, Model, Property};
 
     use super::*;
 
-    /// An item, as Steam sees it, and whether its files exist.
+    #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+    enum Files {
+        All,
+        Some,
+        None,
+    }
+
+    /// An item, as Steam sees it, and its files.
     #[derive(Debug, Clone, PartialEq, Eq, Hash)]
     struct Item {
         subscribed: bool,
+        /// Whether it was subscribed to when the current run began.
+        was_subscribed: bool,
         installed: bool,
-        files: bool,
+        files: Files,
         /// Steam did not act on a request to subscribe.
         refused: bool,
         /// Whether the download was reported to succeed, each time it was reported.
@@ -498,6 +569,11 @@ mod model {
         requests: VecDeque<(Operation, u64)>,
         answers: VecDeque<Outcome>,
         items: Vec<Item>,
+        /// The items of the current run.
+        ids: Vec<u64>,
+        /// The items in the journal, and whether they are complete if they have files.
+        journal: BTreeMap<u64, bool>,
+        crashes_left: usize,
         deleted_while_subscribed: bool,
     }
 
@@ -516,12 +592,18 @@ mod model {
         CheckDownload,
         Elapse,
         Stop,
+        /// Everything ends, perhaps halfway through deleting files. Steam loses the
+        /// open requests or still handles them.
+        Crash {
+            deleting: bool,
+            acts: bool,
+        },
     }
 
     impl State {
-        fn new(subscribed: &[bool]) -> Self {
-            let (machine, effects) =
-                Resubscribe::start((0..).take(subscribed.len()).collect(), true);
+        fn new(subscribed: &[bool], crashes_left: usize) -> Self {
+            let ids: Vec<u64> = (0..).take(subscribed.len()).collect();
+            let (machine, effects) = Resubscribe::start(ids.iter().copied().collect(), true);
             Self {
                 machine,
                 effects: effects.into(),
@@ -533,12 +615,16 @@ mod model {
                     .iter()
                     .map(|&subscribed| Item {
                         subscribed,
+                        was_subscribed: subscribed,
                         installed: subscribed,
-                        files: subscribed,
+                        files: if subscribed { Files::All } else { Files::None },
                         refused: false,
                         reports: Vec::new(),
                     })
                     .collect(),
+                ids,
+                journal: BTreeMap::new(),
+                crashes_left,
                 deleted_while_subscribed: false,
             }
         }
@@ -560,7 +646,7 @@ mod model {
             match effect {
                 Effect::Request(operation @ Operation::Delete, id) => {
                     self.deleted_while_subscribed |= self.item(id).subscribed;
-                    self.item(id).files = !succeeds;
+                    self.item(id).files = if succeeds { Files::None } else { Files::Some };
                     self.tell(Input::Finished(Outcome {
                         operation,
                         id,
@@ -579,6 +665,20 @@ mod model {
                         self.downloading = Some(id);
                     }
                     self.requests.push_back((operation, id));
+                }
+                Effect::Record(Record::Begin, id) => {
+                    let result = if succeeds {
+                        Ok(self.journal.insert(id, false).is_some())
+                    } else {
+                        Err(String::new())
+                    };
+                    self.tell(Input::Recorded(result));
+                }
+                Effect::Record(Record::Complete, id) => {
+                    self.journal.insert(id, true);
+                }
+                Effect::Record(Record::Untouched, id) => {
+                    self.journal.remove(&id);
                 }
                 Effect::CheckSubscribed(id) => {
                     let subscribed = self.item(id).subscribed;
@@ -607,9 +707,11 @@ mod model {
                     item.subscribed = false;
                     item.installed = false;
                 }
+                // Steam does nothing if it believes that the item is installed.
+                Operation::Download if item.installed => return,
                 Operation::Download if acts => {
                     item.installed = true;
-                    item.files = true;
+                    item.files = Files::All;
                 }
                 _ => {}
             }
@@ -626,24 +728,84 @@ mod model {
             }
         }
 
+        /// The items to resubscribe to again.
+        fn unfinished(&self) -> Vec<u64> {
+            let unfinished = self.journal.iter().filter(|&(&id, &complete)| {
+                !complete || self.items[usize::try_from(id).unwrap()].files == Files::None
+            });
+            unfinished.map(|(id, _)| *id).collect()
+        }
+
+        /// Start again with the unfinished items.
+        fn crash(&mut self, deleting: bool, acts: bool) {
+            if deleting && let Some(Effect::Request(_, id)) = self.effects.front() {
+                let id = *id;
+                self.item(id).files = Files::Some;
+            }
+            while acts && !self.requests.is_empty() {
+                self.handle_request(true, false);
+            }
+            for item in &mut self.items {
+                // Steam believes this whether or not there are files.
+                item.installed = item.subscribed;
+                item.was_subscribed = item.subscribed;
+                item.refused = false;
+                if !item.subscribed {
+                    item.files = Files::None;
+                }
+                item.reports.clear();
+            }
+            self.requests.clear();
+            self.answers.clear();
+            self.downloading = None;
+            self.timer = false;
+            self.crashes_left -= 1;
+            self.ids = self.unfinished();
+            self.journal.retain(|id, _| self.ids.contains(id));
+            let (machine, effects) = Resubscribe::start(self.ids.iter().copied().collect(), true);
+            self.machine = machine;
+            self.effects = effects.into();
+        }
+
         /// Whether nothing will change any more.
         fn is_over(&self) -> bool {
             self.machine.is_done() && self.effects.is_empty() && self.requests.is_empty()
         }
     }
 
-    /// Whether each item is subscribed to at first.
-    struct Resubscribing(Vec<bool>);
+    struct Resubscribing {
+        /// Whether each item is subscribed to at first.
+        subscribed: Vec<bool>,
+        crashes: usize,
+    }
 
     impl Model for Resubscribing {
         type State = State;
         type Action = Step;
 
         fn init_states(&self) -> Vec<State> {
-            vec![State::new(&self.0)]
+            vec![State::new(&self.subscribed, self.crashes)]
         }
 
         fn actions(&self, state: &State, steps: &mut Vec<Step>) {
+            if state.crashes_left > 0 {
+                let deletes = matches!(
+                    state.effects.front(),
+                    Some(Effect::Request(Operation::Delete, _))
+                );
+                for acts in [true, false] {
+                    steps.push(Step::Crash {
+                        deleting: false,
+                        acts,
+                    });
+                    if deletes {
+                        steps.push(Step::Crash {
+                            deleting: true,
+                            acts,
+                        });
+                    }
+                }
+            }
             if !state.requests.is_empty() {
                 for (acts, answers) in [(true, true), (true, false), (false, true), (false, false)]
                 {
@@ -652,7 +814,9 @@ mod model {
             }
             if let Some(effect) = state.effects.front() {
                 steps.push(Step::CarryOut { succeeds: true });
-                if let Effect::Request(Operation::Delete | Operation::Download, _) = effect {
+                if let Effect::Request(Operation::Delete | Operation::Download, _)
+                | Effect::Record(Record::Begin, _) = effect
+                {
                     steps.push(Step::CarryOut { succeeds: false });
                 }
             } else if !state.machine.is_done() {
@@ -698,6 +862,7 @@ mod model {
                     state.tell(Input::Elapsed);
                 }
                 Step::Stop => state.tell(Input::Stop),
+                Step::Crash { deleting, acts } => state.crash(deleting, acts),
             }
             Some(state)
         }
@@ -711,26 +876,51 @@ mod model {
                 Property::always("it does not get stuck", |_, state: &State| {
                     state.timer || !state.effects.is_empty() || state.machine.is_done()
                 }),
+                // The journal has those that an earlier run unsubscribed from.
                 Property::always(
                     "items stay subscribed unless Steam refuses",
-                    |model: &Self, state: &State| {
-                        !state.is_over()
-                            || state.items.iter().zip(&model.0).all(|(item, &subscribed)| {
-                                item.subscribed || item.refused || !subscribed
-                            })
-                    },
-                ),
-                Property::always("every item is reported once", |_, state: &State| {
-                    !state.is_over() || state.items.iter().all(|item| item.reports.len() == 1)
-                }),
-                Property::always(
-                    "items reported as downloaded have files",
                     |_, state: &State| {
                         !state.is_over()
                             || state
                                 .items
                                 .iter()
-                                .all(|item| item.files || !item.reports.contains(&true))
+                                .all(|item| item.subscribed || item.refused || !item.was_subscribed)
+                    },
+                ),
+                Property::always("every item is reported once", |_, state: &State| {
+                    !state.is_over()
+                        || (0..).zip(&state.items).all(|(id, item)| {
+                            item.reports.len() == usize::from(state.ids.contains(&id))
+                        })
+                }),
+                Property::always(
+                    "items reported as downloaded have files",
+                    |_, state: &State| {
+                        !state.is_over()
+                            || state.items.iter().all(|item| {
+                                item.files == Files::All || !item.reports.contains(&true)
+                            })
+                    },
+                ),
+                Property::always(
+                    "incomplete items are in the journal",
+                    |model: &Self, state: &State| {
+                        let unfinished = state.unfinished();
+                        (0..).zip(state.items.iter().zip(&model.subscribed)).all(
+                            |(id, (item, &subscribed))| {
+                                let complete = item.subscribed && item.files == Files::All;
+                                complete || !subscribed || unfinished.contains(&id)
+                            },
+                        )
+                    },
+                ),
+                Property::sometimes(
+                    "an item is repaired after the last crash",
+                    |model: &Self, state: &State| {
+                        model.crashes == 0
+                            || state.crashes_left == 0
+                                && state.is_over()
+                                && state.items.iter().any(|item| item.reports == [true])
                     },
                 ),
                 Property::sometimes("everything is downloaded", |_, state: &State| {
@@ -745,8 +935,17 @@ mod model {
 
     #[test]
     fn resubscribing_is_safe_in_any_order_of_events() {
-        for subscribed in [vec![true, true], vec![false, true]] {
-            let checker = Resubscribing(subscribed).checker().spawn_bfs().join();
+        for (subscribed, crashes) in [
+            (vec![true, true], 0),
+            (vec![false, true], 0),
+            (vec![true, true], 1),
+            (vec![true], 3),
+        ] {
+            let model = Resubscribing {
+                subscribed,
+                crashes,
+            };
+            let checker = model.checker().threads(4).spawn_bfs().join();
             checker.assert_properties();
         }
     }

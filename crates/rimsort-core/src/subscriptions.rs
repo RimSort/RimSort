@@ -9,8 +9,10 @@ use std::time::Duration;
 use crate::clock::Clock;
 use crate::fs;
 
+mod journal;
 mod machine;
-use machine::{Batch, Effect, Input, Machine, Resubscribe, Timer};
+pub use journal::Journal;
+use machine::{Batch, Effect, Input, Machine, Record, Resubscribe, Timer};
 
 /// Gap between requests, and between checks for their results.
 const REQUEST_INTERVAL: Duration = Duration::from_millis(100);
@@ -45,6 +47,8 @@ pub enum Action<'a> {
         /// Which files of each item to delete, so that Steam downloads them. It
         /// only does so for files that are missing or outdated.
         cleanup: Option<&'a Cleanup>,
+        /// Where to record the items that are being worked on.
+        journal: Option<&'a Journal>,
     },
 }
 
@@ -58,9 +62,12 @@ pub struct Cleanup {
 }
 
 impl Cleanup {
+    fn folder(&self, id: u64) -> PathBuf {
+        self.workshop_folder.join(id.to_string())
+    }
+
     fn delete(&self, id: u64) -> io::Result<()> {
-        let folder = self.workshop_folder.join(id.to_string());
-        fs::delete_files(&folder, self.keep_extension.as_deref())
+        fs::delete_files(&self.folder(id), self.keep_extension.as_deref())
     }
 }
 
@@ -82,6 +89,8 @@ pub enum Operation {
 pub enum Failure {
     /// Steam reported this error.
     Steam(String),
+    /// The item was left alone, as the journal was not written for this reason.
+    NotRecorded(String),
     /// Some files were not deleted, for this reason.
     NotDeleted(String),
     /// Steam did not queue the download.
@@ -101,6 +110,7 @@ impl fmt::Display for Failure {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Steam(message) => f.write_str(message),
+            Self::NotRecorded(reason) => write!(f, "unable to record the progress: {reason}"),
             Self::NotDeleted(reason) => write!(f, "unable to delete files: {reason}"),
             Self::DownloadRefused => write!(f, "Steam did not queue the download"),
             Self::DownloadStalled => write!(f, "the download stopped progressing"),
@@ -188,6 +198,9 @@ pub trait Workshop {
 /// If Steam stops answering or a download stalls, or once `should_stop` returns true,
 /// so are the remaining ones.
 ///
+/// An item is in the journal from before it is unsubscribed from, and stays there for
+/// [`Journal::unfinished`] to check whether its files arrived.
+///
 /// Requesting several downloads at once would not be faster. Steam runs one Workshop
 /// download per app at a time, and suspends it whenever another is requested.
 pub fn run(
@@ -206,15 +219,17 @@ pub fn run(
     let (machine, effects) = match action {
         Action::Subscribe => Batch::subscribe(ids),
         Action::Unsubscribe => Batch::unsubscribe(ids),
-        Action::Resubscribe { cleanup } => Resubscribe::start(ids, cleanup.is_some()),
+        Action::Resubscribe { cleanup, .. } => Resubscribe::start(ids, cleanup.is_some()),
+    };
+    let (cleanup, journal) = match action {
+        Action::Resubscribe { cleanup, journal } => (cleanup, journal),
+        Action::Subscribe | Action::Unsubscribe => (None, None),
     };
     let driver = Driver {
         workshop,
         clock,
-        cleanup: match action {
-            Action::Resubscribe { cleanup } => cleanup,
-            Action::Subscribe | Action::Unsubscribe => None,
-        },
+        cleanup,
+        journal,
         on_event,
         timer: None,
         download: None,
@@ -228,6 +243,7 @@ struct Driver<'a, W, C, F> {
     workshop: &'a W,
     clock: &'a C,
     cleanup: Option<&'a Cleanup>,
+    journal: Option<&'a Journal>,
     on_event: F,
     /// When the timer runs out.
     timer: Option<Duration>,
@@ -280,6 +296,7 @@ impl<W: Workshop, C: Clock, F: FnMut(Event<'_>)> Driver<'_, W, C, F> {
                     result,
                 }))
             }
+            Effect::Record(record, id) => self.record(record, id),
             Effect::CheckSubscribed(id) => {
                 Some(Input::Subscribed(id, self.workshop.is_subscribed(id)))
             }
@@ -308,6 +325,22 @@ impl<W: Workshop, C: Clock, F: FnMut(Event<'_>)> Driver<'_, W, C, F> {
                 None
             }
         }
+    }
+
+    fn record(&self, record: Record, id: u64) -> Option<Input> {
+        let Some(journal) = self.journal else {
+            return (record == Record::Begin).then_some(Input::Recorded(Ok(false)));
+        };
+        // Failing to write the others only means that the item is offered needlessly.
+        let _ = match record {
+            Record::Begin => {
+                let result = journal.begin(id).map_err(|error| error.to_string());
+                return Some(Input::Recorded(result));
+            }
+            Record::Complete => journal.subscribed(id),
+            Record::Untouched => journal.forget(&[id]),
+        };
+        None
     }
 
     /// Start an operation, returning its result unless Steam gives it later.
@@ -447,7 +480,10 @@ mod tests {
 
     use Operation::{Delete, Download, Subscribe, Unsubscribe};
 
-    const RESUBSCRIBE: Action<'_> = Action::Resubscribe { cleanup: None };
+    const RESUBSCRIBE: Action<'_> = Action::Resubscribe {
+        cleanup: None,
+        journal: None,
+    };
 
     /// The errors of `outcomes`, all of which must have failed.
     fn failures(outcomes: &[Outcome]) -> Vec<(u64, &Failure)> {
@@ -722,6 +758,7 @@ mod tests {
             };
             let action = Action::Resubscribe {
                 cleanup: Some(&cleanup),
+                journal: None,
             };
             let before = files(1);
             let mut seen = Vec::new();
@@ -744,6 +781,45 @@ mod tests {
     }
 
     #[test]
+    fn nothing_is_touched_unless_it_can_be_recorded() {
+        let folder = tempfile::tempdir().unwrap();
+        let journal = Journal::new(folder.path());
+        let action = Action::Resubscribe {
+            cleanup: None,
+            journal: Some(&journal),
+        };
+        let clock = ManualClock::default();
+        let workshop = FakeWorkshop::new(&clock);
+        let outcomes = run(&workshop, &clock, action, &[1, 2], |_| {});
+        assert_eq!(workshop.order(), []);
+        assert!(matches!(
+            failures(&outcomes)[..],
+            [(1, Failure::NotRecorded(_)), (2, Failure::Skipped)]
+        ));
+    }
+
+    #[test]
+    fn items_that_steam_keeps_are_only_recorded_if_they_were() {
+        let folder = tempfile::tempdir().unwrap();
+        let cleanup = Cleanup {
+            workshop_folder: folder.path().into(),
+            keep_extension: None,
+        };
+        let journal = Journal::new(folder.path().join("journal"));
+        journal.begin(2).unwrap();
+        let action = Action::Resubscribe {
+            cleanup: Some(&cleanup),
+            journal: Some(&journal),
+        };
+        let clock = ManualClock::default();
+        let mut workshop = FakeWorkshop::new(&clock);
+        workshop.unsubscribes_needed = usize::MAX;
+        workshop.failing = vec![1, 2];
+        run(&workshop, &clock, action, &[1, 2], |_| {});
+        assert_eq!(journal.unfinished(&cleanup).unwrap(), [2]);
+    }
+
+    #[test]
     fn items_are_downloaded_even_if_their_files_are_not_deleted() {
         let folder = tempfile::tempdir().unwrap();
         std::fs::write(folder.path().join("1"), "not a folder").unwrap();
@@ -753,6 +829,7 @@ mod tests {
         };
         let action = Action::Resubscribe {
             cleanup: Some(&cleanup),
+            journal: None,
         };
         let clock = ManualClock::default();
         let outcomes = run(&FakeWorkshop::new(&clock), &clock, action, &[1], |_| {});
@@ -1091,6 +1168,7 @@ mod properties {
                 &clock,
                 Action::Resubscribe {
                     cleanup: Some(&cleanup),
+                    journal: None,
                 },
                 &ids,
                 |event| match event {
@@ -1161,6 +1239,247 @@ mod properties {
                     prop_assert!(installs || behaviour.download_answer.is_some_and(|a| a.1));
                 }
             }
+        }
+    }
+}
+
+/// Property tests of repairing items after interruptions, such as Steam quitting.
+#[cfg(test)]
+mod recovery {
+    use std::cell::{Cell, RefCell};
+    use std::collections::BTreeMap;
+    use std::panic::{AssertUnwindSafe, catch_unwind, resume_unwind};
+
+    use proptest::prelude::*;
+
+    use super::Operation::{Download, Subscribe, Unsubscribe};
+    use super::*;
+    use crate::clock::ManualClock;
+
+    /// When everything stops.
+    #[derive(Debug, Clone, Copy)]
+    enum Cut {
+        After(Duration),
+        AtEvent(usize),
+    }
+
+    /// Unwinds out of a run that is cut off.
+    struct CutOff;
+
+    /// What Steam knows about an item.
+    struct Item {
+        subscribed: bool,
+        /// Steam does not download such items, even if they have no files.
+        believed_installed: bool,
+    }
+
+    /// Remembers items between runs, and has their files in a real folder.
+    struct RestartingSteam<'a> {
+        clock: &'a ManualClock,
+        cleanup: &'a Cleanup,
+        items: RefCell<BTreeMap<u64, Item>>,
+        /// Requests that are not done yet, and when they will be.
+        requests: RefCell<Vec<(Duration, Operation, u64)>>,
+        reply_time: Duration,
+        download_time: Duration,
+        cut_time: Cell<Option<Duration>>,
+        events_left: Cell<Option<usize>>,
+    }
+
+    impl RestartingSteam<'_> {
+        fn install(&self, id: u64) {
+            std::fs::create_dir_all(self.cleanup.folder(id)).unwrap();
+            for file in ["About.xml", "a.dds"] {
+                std::fs::write(self.cleanup.folder(id).join(file), "").unwrap();
+            }
+        }
+
+        fn request(&self, operation: Operation, id: u64, time: Duration) {
+            self.cut_if_due();
+            let done = self.clock.now() + time;
+            self.requests.borrow_mut().push((done, operation, id));
+        }
+
+        fn complete(&self, operation: Operation, id: u64) {
+            let mut items = self.items.borrow_mut();
+            let item = items.get_mut(&id).unwrap();
+            match operation {
+                Subscribe => item.subscribed = true,
+                Unsubscribe => {
+                    item.subscribed = false;
+                    item.believed_installed = false;
+                }
+                _ => {
+                    self.install(id);
+                    item.believed_installed = true;
+                }
+            }
+        }
+
+        fn cut_if_due(&self) {
+            if self.cut_time.get().is_some_and(|t| self.clock.now() >= t) {
+                resume_unwind(Box::new(CutOff));
+            }
+        }
+
+        fn count_event(&self) {
+            if let Some(left) = self.events_left.get() {
+                if left == 0 {
+                    resume_unwind(Box::new(CutOff));
+                }
+                self.events_left.set(Some(left - 1));
+            }
+        }
+
+        /// Resubscribe to `ids`, unless that is cut off.
+        fn run(&self, ids: &[u64], journal: &Journal, cut: Option<Cut>) -> Option<Vec<Outcome>> {
+            let (time, events) = match cut {
+                Some(Cut::After(time)) => (Some(self.clock.now() + time), None),
+                Some(Cut::AtEvent(count)) => (None, Some(count)),
+                None => (None, None),
+            };
+            self.cut_time.set(time);
+            self.events_left.set(events);
+            let action = Action::Resubscribe {
+                cleanup: Some(self.cleanup),
+                journal: Some(journal),
+            };
+            let on_event = |_: Event<'_>| self.count_event();
+            let result = catch_unwind(AssertUnwindSafe(|| {
+                run(self, self.clock, action, ids, on_event, || false)
+            }));
+            match result {
+                Ok(outcomes) => Some(outcomes),
+                Err(cause) if cause.is::<CutOff>() => None,
+                Err(cause) => resume_unwind(cause),
+            }
+        }
+
+        /// Start again, having completed the open requests or lost them.
+        fn restart(&self, completed: bool) {
+            for (_, operation, id) in self.requests.take() {
+                if completed {
+                    self.complete(operation, id);
+                }
+            }
+            for (&id, item) in self.items.borrow_mut().iter_mut() {
+                item.believed_installed = item.subscribed;
+                if !item.subscribed {
+                    fs::delete_files(&self.cleanup.folder(id), None).unwrap();
+                }
+            }
+        }
+
+        /// The items without a subscription or files.
+        fn broken(&self) -> Vec<u64> {
+            let items = self.items.borrow();
+            let broken = items.iter().filter(|(id, item)| {
+                !item.subscribed || !self.cleanup.folder(**id).join("About.xml").exists()
+            });
+            broken.map(|(id, _)| *id).collect()
+        }
+    }
+
+    impl Workshop for RestartingSteam<'_> {
+        fn subscribe(&self, id: u64) {
+            self.request(Subscribe, id, self.reply_time);
+        }
+        fn unsubscribe(&self, id: u64) {
+            self.request(Unsubscribe, id, self.reply_time);
+        }
+        fn download(&self, id: u64) -> bool {
+            if !self.items.borrow()[&id].believed_installed {
+                self.request(Download, id, self.download_time);
+            }
+            true
+        }
+        fn is_subscribed(&self, id: u64) -> bool {
+            self.items.borrow()[&id].subscribed
+        }
+        fn download_state(&self, id: u64) -> DownloadState {
+            if self.items.borrow()[&id].believed_installed {
+                return DownloadState::Installed;
+            }
+            DownloadState::Unfinished {
+                downloaded: 0,
+                total: 0,
+            }
+        }
+        fn poll(&self) -> Vec<Outcome> {
+            self.cut_if_due();
+            let now = self.clock.now();
+            let mut requests = self.requests.borrow_mut();
+            let done = requests.extract_if(.., |request| request.0 <= now);
+            done.map(|(_, operation, id)| {
+                self.complete(operation, id);
+                Outcome {
+                    operation,
+                    id,
+                    result: Ok(()),
+                }
+            })
+            .collect()
+        }
+    }
+
+    fn milliseconds(range: std::ops::Range<u64>) -> impl Strategy<Value = Duration> {
+        range.prop_map(Duration::from_millis)
+    }
+
+    /// Mostly early enough to interrupt something.
+    fn cut() -> impl Strategy<Value = Cut> {
+        prop_oneof![
+            milliseconds(0..60_000).prop_map(Cut::After),
+            (0..24usize).prop_map(Cut::AtEvent),
+        ]
+    }
+
+    proptest! {
+        #![proptest_config(ProptestConfig { failure_persistence: None, ..ProptestConfig::with_cases(150) })]
+
+        #[test]
+        fn interrupted_items_are_repaired(
+            count in 1..4u64,
+            reply_time in milliseconds(0..3000),
+            download_time in milliseconds(0..20_000),
+            interruptions in proptest::collection::vec((cut(), any::<bool>()), 1..4),
+        ) {
+            let folder = tempfile::tempdir().unwrap();
+            let cleanup = Cleanup {
+                workshop_folder: folder.path().into(),
+                keep_extension: Some("dds".into()),
+            };
+            let journal = Journal::new(folder.path().join("journal"));
+            let clock = ManualClock::default();
+            let installed = || Item { subscribed: true, believed_installed: true };
+            let steam = RestartingSteam {
+                clock: &clock,
+                cleanup: &cleanup,
+                items: RefCell::new((0..count).map(|id| (id, installed())).collect()),
+                requests: RefCell::default(),
+                reply_time,
+                download_time,
+                cut_time: Cell::default(),
+                events_left: Cell::default(),
+            };
+            let mut ids: Vec<u64> = (0..count).collect();
+            for &id in &ids {
+                steam.install(id);
+            }
+
+            // The first run is for all items, and the others for what is left.
+            for (cut, completed) in interruptions {
+                steam.run(&ids, &journal, Some(cut));
+                steam.restart(completed);
+                ids = journal.unfinished(&cleanup).unwrap();
+                let broken = steam.broken();
+                prop_assert!(broken.iter().all(|id| ids.contains(id)), "{broken:?} not in {ids:?}");
+            }
+
+            let outcomes = steam.run(&ids, &journal, None).unwrap();
+            prop_assert!(outcomes.iter().all(|o| o.result.is_ok()), "{outcomes:?}");
+            prop_assert!(steam.broken().is_empty());
+            prop_assert!(journal.unfinished(&cleanup).unwrap().is_empty());
         }
     }
 }

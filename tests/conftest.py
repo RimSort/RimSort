@@ -163,6 +163,9 @@ def mock_metadata_controller(monkeypatch: pytest.MonkeyPatch) -> MagicMock:
 
     # Test workflows replace or mutate mods_metadata directly between refreshes.
     type(controller).packageid_to_paths = PropertyMock(side_effect=package_index)
+
+    # Set by the instance, so missing from the spec
+    controller.metadata_mediator = MagicMock(workshop_mods_path=None)
     controller.game_version = "1.5"
     controller.is_waylith = False
     controller.is_soft_version_mismatch = MagicMock(return_value=False)

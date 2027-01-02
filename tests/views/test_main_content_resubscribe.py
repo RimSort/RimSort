@@ -9,11 +9,11 @@ from unittest.mock import Mock
 import pytest
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtTest import QTest
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QApplication, QMessageBox
 
 from app.controllers import resubscribe_controller
 from app.utils.app_info import AppInfo
-from app.utils.steam.steamworks.resubscribe import ResubscribeStatus
+from app.utils.steam.steamworks.resubscribe import ResubscribeStatus, find_unfinished
 from app.utils.steam.steamworks.wrapper import WorkshopCleanup
 from app.views import main_content_panel
 from app.views.main_content_panel import MainContent
@@ -107,9 +107,7 @@ def _while_dialog_is_open(
 
 
 def _resubscribe(mc: MainContent) -> None:
-    mc._do_steamworks_api_call_animated(
-        ["resubscribe", [1, 2, 3]]  # type: ignore[list-item]
-    )
+    mc._do_steamworks_api_call_animated(["resubscribe", [1, 2, 3]])
 
 
 def test_stopping(
@@ -119,7 +117,8 @@ def test_stopping(
     work = _FakeResubscribe({1: "left", 3: "not reached"})
     monkeypatch.setattr(resubscribe_controller, "resubscribe", work)
     events: list[object] = []
-    mc._do_refresh.side_effect = lambda: events.append("refresh")  # type: ignore[attr-defined]
+    refresh = Mock(side_effect=lambda **_: events.append("refresh"))
+    monkeypatch.setattr(mc, "_do_refresh", refresh)
     shown.warning.side_effect = lambda **_: events.append("warning")
 
     def stop(dialog: ResubscribeDialog) -> None:
@@ -205,3 +204,87 @@ def test_which_files_are_deleted(
     monkeypatch.setattr(resubscribe_controller, "resubscribe", run)
     resubscribe._dispatch_steamworks_api_call(["resubscribe", [1], *delete])
     assert run.call_args.args[:2] == ([1], expected)
+
+
+@pytest.fixture
+def unfinished(resubscribe: MainContent, tmp_path: Path) -> MainContent:
+    """A panel in which resubscribing to mods 1 and 2 was interrupted."""
+    mediator = resubscribe.metadata_controller.metadata_mediator
+    mediator.workshop_mods_path = tmp_path
+    AppInfo().resubscribe_journal_file.write_text("1\n2 subscribed\n3 subscribed\n")
+    (tmp_path / "3").mkdir()
+    (tmp_path / "3" / "About.xml").touch()
+    return resubscribe
+
+
+@pytest.mark.parametrize(
+    ("answer", "again", "left"),
+    [
+        ("Resubscribe", [1, 2], [1, 2]),
+        ("Don't ask again", [], []),
+        (QMessageBox.StandardButton.Cancel, [], [1, 2]),
+    ],
+)
+def test_unfinished_mods_are_offered_once(
+    unfinished: MainContent,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    answer: object,
+    again: list[int],
+    left: list[int],
+) -> None:
+    ask = Mock(return_value=answer)
+    monkeypatch.setattr(
+        resubscribe_controller.dialogue, "show_dialogue_conditional", ask
+    )
+    controller = unfinished.resubscribe_controller
+    assert controller.offer_unfinished() == again
+    assert ask.call_args.kwargs["information"].endswith("&lt;One&gt;<br>2")
+    assert controller.offer_unfinished() == []
+    ask.assert_called_once()
+    assert find_unfinished(tmp_path) == left
+
+
+def test_mods_are_offered_again_if_the_next_attempt_fails(
+    unfinished: MainContent, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ask = Mock(return_value="Resubscribe")
+    monkeypatch.setattr(
+        resubscribe_controller.dialogue, "show_dialogue_conditional", ask
+    )
+    controller = unfinished.resubscribe_controller
+    pfids = controller.offer_unfinished()
+    controller.prepare(pfids)
+    controller.finish()
+    controller.forget_finished()
+    assert controller.offer_unfinished() == pfids
+
+
+def test_a_refresh_repairs_unfinished_mods(
+    main_content: tuple[MainContent, list[bool]], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mc, _ = main_content
+    monkeypatch.setattr(
+        mc, "check_if_essential_paths_are_set", lambda prompt=True: False
+    )
+    offer = Mock(return_value=[1])
+    monkeypatch.setattr(mc.resubscribe_controller, "offer_unfinished", offer)
+    call = Mock()
+    monkeypatch.setattr(mc, "_do_steamworks_api_call_animated", call)
+    mc._do_refresh(offer_resubscribe=False)
+    offer.assert_not_called()
+    mc._do_refresh()
+    call.assert_called_once_with(["resubscribe", [1], "all_but_dds"])
+
+
+def test_finished_mods_are_no_longer_tracked(
+    unfinished: MainContent, monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Or unsubscribing from them later would look like a problem."""
+    work = _FakeResubscribe({})
+    monkeypatch.setattr(resubscribe_controller, "resubscribe", work)
+    with _while_dialog_is_open(unfinished, lambda _: work.finish.set()):
+        _resubscribe(unfinished)
+    unfinished._do_refresh.assert_called_once_with(offer_resubscribe=False)  # type: ignore[attr-defined]
+    (tmp_path / "3" / "About.xml").unlink()
+    assert find_unfinished(tmp_path) == [1, 2]

@@ -11,7 +11,7 @@ use pyo3::create_exception;
 use pyo3::exceptions::{PyRuntimeError, PyValueError};
 use pyo3::prelude::*;
 use rimsort_core::clock::SystemClock;
-use rimsort_core::subscriptions::{self, Action, Cleanup, Event, Operation, Outcome};
+use rimsort_core::subscriptions::{self, Action, Cleanup, Event, Journal, Operation, Outcome};
 use rimsort_steam::{QueryEvent, QueryOptions};
 
 create_exception!(
@@ -46,6 +46,28 @@ fn py_outcome(outcome: &Outcome) -> PyOutcome {
         outcome.id,
         outcome.result.as_ref().err().map(ToString::to_string),
     )
+}
+
+/// Return the items to resubscribe to again, and forget the others.
+#[pyfunction]
+#[pyo3(signature = (journal, workshop_folder, keep_extension=None))]
+pub fn unfinished_resubscribes(
+    py: Python<'_>,
+    journal: PathBuf,
+    workshop_folder: PathBuf,
+    keep_extension: Option<String>,
+) -> PyResult<Vec<u64>> {
+    let cleanup = Cleanup {
+        workshop_folder,
+        keep_extension,
+    };
+    Ok(py.detach(|| Journal::new(journal).unfinished(&cleanup))?)
+}
+
+/// Forget that resubscribing to items did not finish.
+#[pyfunction]
+pub fn forget_resubscribes(py: Python<'_>, journal: PathBuf, ids: Vec<u64>) -> PyResult<()> {
+    Ok(py.detach(|| Journal::new(journal).forget(&ids))?)
 }
 
 /// A connection to the running Steam client.
@@ -84,7 +106,7 @@ impl PySteamClient {
     }
 
     /// Subscribe to, unsubscribe from or resubscribe to Workshop items.
-    #[pyo3(signature = (action, ids, on_event, on_progress, should_stop, *, delete_from=None, keep_extension=None))]
+    #[pyo3(signature = (action, ids, on_event, on_progress, should_stop, *, delete_from=None, keep_extension=None, journal=None))]
     #[allow(clippy::too_many_arguments)]
     fn run_subscriptions(
         &self,
@@ -96,16 +118,19 @@ impl PySteamClient {
         should_stop: Py<PyAny>,
         delete_from: Option<PathBuf>,
         keep_extension: Option<String>,
+        journal: Option<PathBuf>,
     ) -> PyResult<Vec<PyOutcome>> {
         let cleanup = delete_from.map(|workshop_folder| Cleanup {
             workshop_folder,
             keep_extension,
         });
+        let journal = journal.map(Journal::new);
         let action = match action {
             "subscribe" => Action::Subscribe,
             "unsubscribe" => Action::Unsubscribe,
             "resubscribe" => Action::Resubscribe {
                 cleanup: cleanup.as_ref(),
+                journal: journal.as_ref(),
             },
             _ => return Err(PyValueError::new_err(format!("invalid action {action:?}"))),
         };

@@ -1,13 +1,17 @@
 """Tests for resubscribing, with the Steam process faked."""
 
 from collections.abc import Callable
+from pathlib import Path
 from unittest.mock import Mock
 
 import pytest
 
+from app.utils.app_info import AppInfo
 from app.utils.steam.steamworks import resubscribe as module
 from app.utils.steam.steamworks.resubscribe import (
     ResubscribeStatus,
+    find_unfinished,
+    forget_unfinished,
     resubscribe,
 )
 from app.utils.steam.steamworks.wrapper import SubscriptionEvent
@@ -77,3 +81,24 @@ def test_mods_without_a_result_count_as_failed(monkeypatch: pytest.MonkeyPatch) 
     failures = resubscribe([1, 2], None, Mock(), lambda: False)
     assert failures.keys() == {1, 2}
     assert failures[1] == "refused"
+
+
+def test_progress_is_recorded(monkeypatch: pytest.MonkeyPatch) -> None:
+    run = Mock()
+    monkeypatch.setattr(module, "run_subscription_action", run)
+    resubscribe([1], None, Mock(), lambda: False)
+    assert run.call_args.args[-1] == AppInfo().resubscribe_journal_file
+
+
+def test_textures_that_were_kept_do_not_count_as_files(tmp_path: Path) -> None:
+    AppInfo().resubscribe_journal_file.write_text("1 subscribed\n2 subscribed\n")
+    for pfid, name in (("1", "a.dds"), ("2", "a.png")):
+        (tmp_path / pfid).mkdir()
+        (tmp_path / pfid / name).touch()
+    assert find_unfinished(tmp_path) == [1]
+
+
+def test_an_unusable_record_is_no_problem(tmp_path: Path) -> None:
+    AppInfo().resubscribe_journal_file.mkdir()
+    assert find_unfinished(tmp_path) == []
+    forget_unfinished([1])

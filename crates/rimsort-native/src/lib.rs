@@ -19,5 +19,7 @@ mod _native {
     #[pymodule_export]
     use crate::sort::{CircularDependencyError, find_cycles, topo_levels};
     #[pymodule_export]
-    use crate::steam::{PySteamClient, SteamError, SteamInitError};
+    use crate::steam::{
+        PySteamClient, SteamError, SteamInitError, forget_resubscribes, unfinished_resubscribes,
+    };
 }

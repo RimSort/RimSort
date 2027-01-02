@@ -214,6 +214,7 @@ def run_subscription_action(
     on_event: Callable[[SubscriptionEvent], object] = lambda _: None,
     is_stopped: Callable[[], bool] = lambda: False,
     cleanup: WorkshopCleanup | None = None,
+    journal: Path | None = None,
 ) -> None:
     """Run a subscription action in a separate process and wait for it to end.
 
@@ -223,12 +224,13 @@ def run_subscription_action(
     :param is_stopped: Whether to stop early. Mods that were not reached are left as
         they are. If the process is stuck, it is killed.
     :param cleanup: Which files of each mod to delete when resubscribing.
+    :param journal: Where to record the mods that are being resubscribed to.
     """
     receiver, sender = Pipe(duplex=False)
     stop = Event()
     responding = Event()
     process = SteamworksSubscriptionHandler(
-        action, pfids, sender, stop, responding, cleanup
+        action, pfids, sender, stop, responding, cleanup, journal
     )
     process.start()
     # Only the process may hold the sending end, or its exit would go unnoticed
@@ -283,6 +285,7 @@ class SteamworksSubscriptionHandler(Process):
         stop: EventType | None = None,
         responding: EventType | None = None,
         cleanup: WorkshopCleanup | None = None,
+        journal: Path | None = None,
     ) -> None:
         """
         :param action: Operation to perform.
@@ -291,6 +294,7 @@ class SteamworksSubscriptionHandler(Process):
         :param stop: Set to not resubscribe to any more mods.
         :param responding: Set whenever the process checks ``stop``.
         :param cleanup: Which files of each mod to delete when resubscribing.
+        :param journal: Where to record the mods that are being resubscribed to.
         :raises ValueError: If action is not one of the valid types.
         """
         Process.__init__(self)
@@ -308,6 +312,7 @@ class SteamworksSubscriptionHandler(Process):
         self.stop = stop
         self.responding = responding
         self.cleanup = cleanup
+        self.journal = journal
 
     def run(self) -> None:
         """Perform the operation and wait for Steam to confirm it."""
@@ -328,6 +333,7 @@ class SteamworksSubscriptionHandler(Process):
                 keep_extension="dds"
                 if self.cleanup and self.cleanup.keep_dds
                 else None,
+                journal=self.journal,
             )
         except Exception:
             logger.exception(f"Error during subscription action {self.action}")

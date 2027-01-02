@@ -223,9 +223,13 @@ def test_passes_on_which_files_to_delete(
     cleanup: WorkshopCleanup | None,
     expected: tuple[Path | None, str | None],
 ) -> None:
-    SteamworksSubscriptionHandler("resubscribe", [1], cleanup=cleanup).run()
+    journal = Path("journal")
+    SteamworksSubscriptionHandler(
+        "resubscribe", [1], cleanup=cleanup, journal=journal
+    ).run()
     options = client.run_subscriptions.call_args.kwargs
     assert (options["delete_from"], options["keep_extension"]) == expected
+    assert options["journal"] == journal
 
 
 class TestGameLaunch:
