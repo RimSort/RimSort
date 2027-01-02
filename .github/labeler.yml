@@ -21,4 +21,8 @@ Windows 🪟:
 
 dependencies:
   - changed-files:
-      - any-glob-to-any-file: ["requirements*.txt"]
+      - any-glob-to-any-file: ["uv.lock", "flake.lock", "docs/Gemfile.lock"]
+
+translations:
+  - changed-files:
+      - any-glob-to-all-files: ["locales/**"]
