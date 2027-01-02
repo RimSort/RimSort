@@ -421,8 +421,8 @@ The following table displays duplicate mods grouped by package ID. Select which 
         <translation>Во время поиска произошла ошибка.</translation>
     </message>
     <message>
-        <source>Search failed: {error_msg[:100]}...</source>
-        <translation>Поиск не выполнен: {error_msg[:100]}...</translation>
+        <source>Search failed: {error_msg}...</source>
+        <translation>Поиск не выполнен: {error_msg}...</translation>
     </message>
     <message>
         <source>Filter: {visible_rows} of {rowCount} results visible</source>
@@ -2444,10 +2444,6 @@ Manage mods installed from GitHub releases.</source>
     <message>
         <source>{count} mod(s) were auto-updated.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;The updated versions won't appear until you refresh. Refresh now?</source>
         <translation>Автоматически обновлено модов: {count}.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;Обновлённые версии не появятся, пока вы не обновите список. Обновить сейчас?</translation>
-    </message>
-    <message>
-        <source>Errors occurred while checking for updates:&lt;br&gt;{errors}</source>
-        <translation>При проверке обновлений произошли ошибки:&lt;br&gt;{errors}</translation>
     </message>
     <message>
         <source>Successful updates:&lt;br&gt;</source>

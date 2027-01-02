@@ -15,6 +15,11 @@ on:
       - "requirements*.txt"
   merge_group:
 
+# Only PR runs share a group; main and merge queue runs must never be cancelled
+concurrency:
+  group: auto-build-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
 permissions: {}
 
 jobs:

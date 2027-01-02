@@ -37,6 +37,13 @@ jobs:
               ARTIFACT_KEY_GLOB: "Ubuntu-24.04_x86_64"
               ARTIFACT_KEY: "Ubuntu-24.04_x86_64"
               EXPECTED_NAME: "RimSort"
+          - os: ubuntu-26.04
+            platform: "Ubuntu-26.04"
+            arch: "x86_64"
+            env:
+              ARTIFACT_KEY_GLOB: "Ubuntu-26.04_x86_64"
+              ARTIFACT_KEY: "Ubuntu-26.04_x86_64"
+              EXPECTED_NAME: "RimSort"
           - os: windows-latest
             platform: "Windows"
             arch: "x86_64"
@@ -61,8 +68,7 @@ jobs:
 
       - name: Un-tar artifact
         run: |
-          cd "$(find . -mindepth 1 -type d | head -n 1)"
-          tar -xf ./*.tar
+          tar -xf "$(find . -type f -name '*.tar' | head -n 1)"
         shell: bash
 
       - name: Download AppImage artifact
@@ -99,7 +105,7 @@ jobs:
         shell: bash
 
       - name: If Linux, install likely missing libs for gui
-        if: ${{ matrix.platform == 'Ubuntu-22.04' || matrix.platform == 'Ubuntu-24.04' }}
+        if: runner.os == 'Linux'
         run: |
           sudo apt-get update
           sudo apt-get install -y libegl-dev
@@ -112,7 +118,7 @@ jobs:
 
       - name: Run executable. Attempt to run the executable, waits 15 seconds, then kills it.
         run: |
-          if [[ ${{ matrix.platform }} == "Ubuntu-22.04" || ${{ matrix.platform }} == "Ubuntu-24.04" ]]; then
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
             export QT_QPA_PLATFORM=offscreen
           fi
           timeout 10 ${{ steps.find.outputs.FOUND }} || EXIT_CODE="$?"

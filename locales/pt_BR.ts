@@ -421,8 +421,8 @@ A tabela abaixo mostra os mods duplicados agrupados por ID de pacote. Selecione 
         <translation>Ocorreu um erro durante a pesquisa.</translation>
     </message>
     <message>
-        <source>Search failed: {error_msg[:100]}...</source>
-        <translation>Pesquisa falhou: {error_msg[:100]}...</translation>
+        <source>Search failed: {error_msg}...</source>
+        <translation>Pesquisa falhou: {error_msg}...</translation>
     </message>
     <message>
         <source>Filter: {visible_rows} of {rowCount} results visible</source>
@@ -2444,10 +2444,6 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
     <message>
         <source>{count} mod(s) were auto-updated.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;The updated versions won't appear until you refresh. Refresh now?</source>
         <translation>{count} mod(s) foram atualizados automaticamente.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;As versões atualizadas não aparecerão até que você atualize. Atualizar agora?</translation>
-    </message>
-    <message>
-        <source>Errors occurred while checking for updates:&lt;br&gt;{errors}</source>
-        <translation>Ocorreram erros durante a verificação de atualizações:&lt;br&gt;{errors}</translation>
     </message>
     <message>
         <source>Successful updates:&lt;br&gt;</source>

@@ -744,14 +744,17 @@ class InstanceService:
                         f"Copying steam folder from {steam_install_path}"
                         f" to {target_steam_install_path}"
                     )
+                    # The link to the local mods folder is recreated below. copytree
+                    # would follow it on Windows and copy every mod.
+                    workshop_content_path = (
+                        Path(steam_install_path) / "steamapps" / "workshop" / "content"
+                    )
                     copytree(
                         steam_install_path,
                         target_steam_install_path,
                         symlinks=True,
                         ignore=lambda d, names: (
-                            ["steamapps/workshop/content/294100"]
-                            if d == steam_install_path
-                            else []
+                            ["294100"] if Path(d) == workshop_content_path else []
                         ),
                     )
                     link_path = str(

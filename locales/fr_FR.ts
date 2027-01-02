@@ -425,8 +425,8 @@ Le tableau suivant affiche les doublons de mods regroupés par ID de package. S�
         <translation>{error_msg}&lt;br&gt;&lt;br&gt;Veuillez vérifier vos paramètres et réessayer.</translation>
     </message>
     <message>
-        <source>Search failed: {error_msg[:100]}...</source>
-        <translation>Échec de la recherche : {error_msg[:100]}...</translation>
+        <source>Search failed: {error_msg}...</source>
+        <translation>Échec de la recherche:  ... {error_msg}</translation>
     </message>
     <message>
         <source>Filter: {visible_rows} of {rowCount} results visible</source>
@@ -2444,10 +2444,6 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     <message>
         <source>{count} mod(s) were auto-updated.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;The updated versions won't appear until you refresh. Refresh now?</source>
         <translation>{count} mod(s) ont été mis à jour automatiquement.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;Les versions mises à jour n'apparaîtront qu'après un rafraîchissement. Rafraîchir maintenant ?</translation>
-    </message>
-    <message>
-        <source>Errors occurred while checking for updates:&lt;br&gt;{errors}</source>
-        <translation>Des erreurs se sont produites lors de la vérification des mises à jour :&lt;br&gt;{errors}</translation>
     </message>
     <message>
         <source>Successful updates:&lt;br&gt;</source>
