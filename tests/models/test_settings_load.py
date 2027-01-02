@@ -162,3 +162,45 @@ def test_load_tolerates_read_only_settings_file(tmp_path: Path) -> None:
     settings.load()
 
     assert json.loads(settings_file.read_text(encoding="utf-8"))["instances"]
+
+
+def test_non_ascii_settings_round_trip_as_ascii_file(tmp_path: Path) -> None:
+    """The file stays ASCII, as older versions read it with the locale encoding."""
+    settings_file = tmp_path / "settings.json"
+    settings = _make_settings(settings_file)
+    settings.text_editor_location = "C:/Users/José/编辑器.exe"
+    settings.save()
+
+    assert settings_file.read_bytes().isascii()
+    loaded = _make_settings(settings_file)
+    loaded.load()
+    assert loaded.text_editor_location == "C:/Users/José/编辑器.exe"
+
+
+def test_load_reads_utf8_settings(tmp_path: Path) -> None:
+    settings_file = tmp_path / "settings.json"
+    settings = _make_settings(settings_file)
+    settings.save()
+    data = json.loads(settings_file.read_text(encoding="utf-8"))
+    data["text_editor_location"] = "C:/Users/José/editor.exe"
+    settings_file.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+
+    settings.load()
+
+    assert settings.text_editor_location == "C:/Users/José/editor.exe"
+
+
+def test_load_treats_undecodable_settings_as_corrupted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings_file = tmp_path / "settings.json"
+    settings_file.write_bytes('{"text_editor_location": "José"}'.encode("cp1252"))
+    settings = _make_settings(settings_file)
+    handled: list[bool] = []
+    monkeypatch.setattr(
+        Settings, "handle_corrupted_settings", lambda _self: handled.append(True)
+    )
+
+    settings.load()
+
+    assert handled == [True]

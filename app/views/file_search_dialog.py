@@ -811,7 +811,6 @@ class FileSearchDialog(QDialog):
             atomic_json_dump(
                 self._recent_searches,
                 str(recent_searches_file),
-                ensure_ascii=False,
                 indent=4,
             )
         except Exception as e:
