@@ -1,9 +1,8 @@
 from collections.abc import Mapping
 
-import networkx as nx
 from loguru import logger
 from PySide6.QtCore import QCoreApplication
-from toposort import CircularDependencyError, toposort
+from rimsort_native.sort import CircularDependencyError, find_cycles, topo_levels
 
 from app.models.metadata.metadata_structure import AboutXmlMod, ListedMod
 from app.views.dialogue import show_warning
@@ -27,7 +26,7 @@ def do_topo_sort(
     logger.info(f"Initializing toposort for {len(dependency_graph)} mods")
 
     try:
-        sorted_dependencies = list(toposort(dependency_graph))
+        sorted_dependencies = topo_levels(dependency_graph)
     except CircularDependencyError:
         find_circular_dependencies(dependency_graph)
         raise
@@ -69,8 +68,7 @@ def do_topo_sort(
 
 
 def find_circular_dependencies(dependency_graph: dict[str, set[str]]) -> None:
-    graph = nx.DiGraph(dependency_graph)  # type: ignore
-    cycles = list(nx.simple_cycles(graph))
+    cycles = find_cycles(dependency_graph)
 
     cycle_strings = []
     if cycles:
@@ -81,6 +79,15 @@ def find_circular_dependencies(dependency_graph: dict[str, set[str]]) -> None:
             cycle_strings.append(loop)
     else:
         logger.info("No circular dependencies found.")
+    if cycle_strings:
+        cycle_strings.append(
+            QCoreApplication.translate(
+                "find_circular_dependencies",
+                "Only one loop is shown for each group of mods that depend on "
+                "each other. More loops may remain among the same mods after "
+                "you break these.",
+            )
+        )
 
     show_warning(
         title=QCoreApplication.translate(

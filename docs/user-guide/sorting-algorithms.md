@@ -83,7 +83,7 @@ Default (v1.0.10)
 
 The second algorithm, "Topological", sorts mods with [Topological sorting](https://en.wikipedia.org/wiki/Topological_sorting).
 
-The Toposort algorithm uses the [Toposort](https://pypi.org/project/toposort/) module to mathematically sort the mod list into "topological levels": mods in the first "topolevel" contains no dependencies to any other mod; once mods in the first topolevel are removed from consideration, mods in the second topolevel now contain no dependencies to other mods; once mods in the second topolevel are removed from consideration, mods in the third topolevel now contain no dependencies to other mods, and so on. This is a mathematical solution to a linear ordering of a directed graph (a directed graph is essentially what mods and their `loadAfter`s and `loadBefore`s entail).
+The Toposort algorithm uses [topological sorting](https://en.wikipedia.org/wiki/Topological_sorting) to mathematically sort the mod list into "topological levels": mods in the first "topolevel" contains no dependencies to any other mod; once mods in the first topolevel are removed from consideration, mods in the second topolevel now contain no dependencies to other mods; once mods in the second topolevel are removed from consideration, mods in the third topolevel now contain no dependencies to other mods, and so on. This is a mathematical solution to a linear ordering of a directed graph (a directed graph is essentially what mods and their `loadAfter`s and `loadBefore`s entail).
 
 The order of mods within topolevels does not matter at all. However, RimSort's implementation of Toposort will sort the mods alphabetically within their topolevels before appending the topolevel to the final mod load order.
 
