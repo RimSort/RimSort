@@ -1,8 +1,8 @@
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Slot
 from PySide6.QtGui import QIntValidator, QShowEvent
 from PySide6.QtWidgets import (
-    QApplication,
     QBoxLayout,
+    QButtonGroup,
     QCheckBox,
     QComboBox,
     QDialog,
@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QRadioButton,
     QScrollArea,
     QSizePolicy,
+    QSlider,
     QSpinBox,
     QTabWidget,
     QToolButton,
@@ -25,7 +26,22 @@ from PySide6.QtWidgets import (
 
 from app.controllers.theme_controller import ThemeController
 from app.models.settings import Settings
+from app.utils.color_vision import DEFICIENCIES, shown_stylesheet
+from app.utils.constants import PROFILE_FORMATS
 from app.utils.gui_info import GUIInfo
+from app.utils.mod_marks import SORTING_METHODS
+from app.utils.modern_columns import SLOTS
+from app.utils.modern_settings import (
+    ACTIVE_MOD_STYLES,
+    CATEGORY_ALIGNS,
+    CATEGORY_STYLES,
+    COLUMN_PRESETS,
+    COLUMN_SIZES,
+    PANEL_WIDTHS,
+    ROW_STYLES,
+)
+from app.utils.sounds import SOUND_SETS, WINDOWS_DEFAULT, SoundPreview
+from app.views.font_family_delegate import FontFamilyDelegate
 
 
 class SettingsDialog(QDialog):
@@ -79,6 +95,7 @@ class SettingsDialog(QDialog):
                 QComboBox,
                 QLineEdit,
                 QSpinBox,
+                QSlider,
             )
             for widget in self.tab_widget.findChildren(control_type)
             if widget is not self.disable_save_button_blinking_checkbox
@@ -92,6 +109,14 @@ class SettingsDialog(QDialog):
         layout.addWidget(group_box)
         group_layout = QVBoxLayout(group_box)
         return group_box, group_layout
+
+    def _add_identified_items(
+        self, combobox: QComboBox, items: tuple[tuple[str, str], ...]
+    ) -> None:
+        """Fill a combobox with translated labels that each carry their
+        stable identifier as item data."""
+        for label, identifier in items:
+            combobox.addItem(self.tr(label), identifier)
 
     @staticmethod
     def _style_line_edit(edit: QLineEdit) -> QLineEdit:
@@ -118,6 +143,7 @@ class SettingsDialog(QDialog):
         self._do_internal_tools_tab()
         self._do_external_tools_tab()
         self._do_appearance_tab()
+        self._do_accessibility_tab()
         self._do_advanced_tab()
 
     def _do_locations_tab(self) -> None:
@@ -794,7 +820,9 @@ This basically preserves your mod coloring, user notes etc. for this many second
         )
         alphabetical_layout.addWidget(self.sorting_alphabetical_radio)
         alphabetical_warning = QLabel(self.tr("(Deprecated — use Topological instead)"))
-        alphabetical_warning.setStyleSheet("color: #e8a838; font-style: italic;")
+        alphabetical_warning.setStyleSheet(
+            shown_stylesheet("color: #e8a838; font-style: italic;")
+        )
         alphabetical_layout.addWidget(alphabetical_warning)
         alphabetical_layout.addStretch()
         sort_group_box_layout.addLayout(alphabetical_layout)
@@ -1350,33 +1378,73 @@ This basically preserves your mod coloring, user notes etc. for this many second
         checked = self.launch_via_steam_protocol_checkbox.isChecked()
         self.run_args_group.setEnabled(not checked)
 
-    def _do_appearance_tab(self) -> None:
+    def _add_scroll_tab(self, title: str) -> QVBoxLayout:
+        """A tab whose contents scroll when they outgrow the dialog. The
+        layout the contents go in is handed back."""
         scroll_area = QScrollArea()
         scroll_area.setWidgetResizable(True)
         scroll_area.setFrameShape(QScrollArea.Shape.NoFrame)
-        self.tab_widget.addTab(scroll_area, self.tr("Appearance"))
+        self.tab_widget.addTab(scroll_area, title)
 
         tab = QWidget()
         scroll_area.setWidget(tab)
         tab.setAutoFillBackground(False)
         scroll_area.viewport().setAutoFillBackground(False)
+        return QVBoxLayout(tab)
 
-        tab_layout = QVBoxLayout(tab)
+    def _do_appearance_tab(self) -> None:
+        tab_layout = self._add_scroll_tab(self.tr("Appearance"))
 
-        self.disable_save_button_blinking_checkbox = QCheckBox(
-            self.tr("Disable Save button blinking")
+        # Profile settings group
+        profile_group_label = self._make_section_label(self.tr("Profile Settings"))
+        tab_layout.addWidget(profile_group_label)
+
+        _, profile_group_layout = self._add_group_box(tab_layout)
+
+        profile_format_layout = QHBoxLayout()
+        profile_group_layout.addLayout(profile_format_layout)
+
+        profile_format_label = QLabel(self.tr("Profile Format"))
+        profile_format_layout.addWidget(profile_format_label)
+        profile_format_layout.addStretch()
+
+        self.profile_format_combobox = QComboBox()
+        self.profile_format_combobox.setSizePolicy(
+            QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred
         )
-        tab_layout.addWidget(self.disable_save_button_blinking_checkbox)
+        # The label is translated and the item data keeps the identifier, so no label gets saved
+        for label, identifier in PROFILE_FORMATS:
+            self.profile_format_combobox.addItem(self.tr(label), identifier)
+        self.profile_format_combobox.setToolTip(
+            self.tr(
+                "How RimSort's main window is laid out. The Modern UI shows "
+                "every mod in one table grouped by category."
+            )
+        )
+        profile_format_layout.addWidget(self.profile_format_combobox)
 
-        # === Theme settings group ===
-        theme_group_label = self._make_section_label(self.tr("Theme Settings"))
-        tab_layout.addWidget(theme_group_label)
+        self.profile_apply_note = QLabel(
+            self.tr(
+                "The profile format takes effect after RimSort restarts. "
+                "OK offers the restart when it changed."
+            )
+        )
+        self.profile_apply_note.setStyleSheet("font-style: italic;")
+        self.profile_apply_note.setWordWrap(True)
+        profile_group_layout.addWidget(self.profile_apply_note)
 
-        theme_group_box = QGroupBox()
-        tab_layout.addWidget(theme_group_box)
+        # The profile's options, with no scroll area of their own: the tab's scroll covers them
+        profile_options_layout = QVBoxLayout()
+        profile_options_layout.setContentsMargins(4, 4, 4, 4)
+        profile_group_layout.addLayout(profile_options_layout)
+
+        # The theme serves both profiles, so it stands outside the options of either
+        theme_settings_label = QLabel(self.tr("Theme Settings"))
+        theme_settings_label.setStyleSheet("font-style: italic;")
+        profile_options_layout.addWidget(theme_settings_label)
 
         theme_layout = QHBoxLayout()
-        theme_group_box.setLayout(theme_layout)
+        profile_options_layout.addLayout(theme_layout)
 
         self.enable_themes_checkbox = QCheckBox(
             self.tr("Enable to use theme / stylesheet instead of system Theme")
@@ -1405,76 +1473,224 @@ This basically preserves your mod coloring, user notes etc. for this many second
         self.theme_location_open_button.setText(self.tr("Open Theme Location"))
         theme_layout.addWidget(self.theme_location_open_button)
 
-        # === Font settings group ===
-        font_group_label = self._make_section_label(self.tr("Font Settings"))
-        tab_layout.addWidget(font_group_label)
+        # One theme serves both profiles: the Modern UI paints with the colors selected here
+        self.theme_note = QLabel(
+            self.tr("The RimSort - Modern UI profile uses this theme's colors as well.")
+        )
+        self.theme_note.setStyleSheet("font-style: italic;")
+        self.theme_note.setWordWrap(True)
+        profile_options_layout.addWidget(self.theme_note)
 
-        _, font_layout = self._add_group_box(tab_layout)
+        # The profile format box alone switches the profile, and the group is its title
+        self.modern_profile_group_box = QGroupBox(
+            self.tr("RimSort - Modern UI profile")
+        )
+        self.modern_profile_group_box.setVisible(False)
+        modern_group_layout = QVBoxLayout()
+        modern_group_layout.setContentsMargins(4, 4, 4, 4)
+        self.modern_profile_group_box.setLayout(modern_group_layout)
+        profile_group_layout.addWidget(self.modern_profile_group_box)
 
-        font_family_layout = QHBoxLayout()
-        font_layout.addLayout(font_family_layout)
+        active_columns_label = QLabel(self.tr("Active Columns (6 slots)"))
+        active_columns_label.setStyleSheet("font-style: italic;")
+        active_columns_label.setToolTip(
+            self.tr(
+                "What each column of the mods table shows, from left to right. "
+                "A preset fills the slots with its own columns, and the slots "
+                "you then set are kept as that preset's."
+            )
+        )
+        modern_group_layout.addWidget(active_columns_label)
 
-        font_family_label = QLabel(self.tr("Font Family"))
-        font_family_layout.addWidget(font_family_label)
+        # Three presets above the slots, a click filling the slots with a preset's columns
+        self.column_preset_buttons: dict[str, QPushButton] = {}
+        self.column_preset_notes: dict[str, QLabel] = {}
+        self.column_preset_group = QButtonGroup(self)
+        presets_row = QHBoxLayout()
+        modern_group_layout.addLayout(presets_row)
+        for preset in COLUMN_PRESETS:
+            preset_layout = QVBoxLayout()
+            presets_row.addLayout(preset_layout, 1)
+            button = QPushButton(self.tr(preset.label))
+            button.setCheckable(True)
+            button.setToolTip(self.tr("Fill the slots below with these columns"))
+            self.column_preset_group.addButton(button)
+            self.column_preset_buttons[preset.identifier] = button
+            preset_layout.addWidget(button)
+            note = QLabel(self.tr(preset.description))
+            note.setWordWrap(True)
+            note.setStyleSheet("font-size: small;")
+            self.column_preset_notes[preset.identifier] = note
+            preset_layout.addWidget(note)
 
-        self.font_family_combobox = QFontComboBox()
-        self.font_family_combobox.setSizePolicy(
+        self.active_columns_comboboxes: list[QComboBox] = []
+        for slot in range(6):
+            slot_layout = QHBoxLayout()
+            modern_group_layout.addLayout(slot_layout)
+            slot_label = QLabel(self.tr("Slot {number}").format(number=slot + 1))
+            slot_layout.addWidget(slot_label)
+            slot_layout.addStretch()
+            slot_combobox = QComboBox()
+            slot_combobox.setSizePolicy(
+                QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred
+            )
+            # The columns a slot can be set to; the data keeps the identifier the table matches on
+            for column, label in SLOTS:
+                slot_combobox.addItem(self.tr(label), column)
+            slot_combobox.setToolTip(self.tr("The column shown in this slot"))
+            slot_layout.addWidget(slot_combobox)
+            self.active_columns_comboboxes.append(slot_combobox)
+
+        categories_label = QLabel(self.tr("Categories (collapsible mod groups)"))
+        categories_label.setStyleSheet("font-style: italic;")
+        modern_group_layout.addWidget(categories_label)
+
+        categories_file_layout = QHBoxLayout()
+        modern_group_layout.addLayout(categories_file_layout)
+
+        categories_file_path_label = QLabel(self.tr("Categories file"))
+        categories_file_layout.addWidget(categories_file_path_label)
+
+        self.categories_file_input = QLineEdit()
+        self._style_line_edit(self.categories_file_input)
+        # The file has one fixed place, shared by every window that lists categories
+        self.categories_file_input.setReadOnly(True)
+        self.categories_file_input.setToolTip(
+            self.tr(
+                "The file that lists your categories and the mods in them. "
+                "It lives beside RimSort's other databases, in one place for every profile."
+            )
+        )
+        categories_file_layout.addWidget(self.categories_file_input, 1)
+
+        # Open shows the folder that holds it; there is no other file to choose
+        self.categories_file_open_button = QToolButton()
+        self.categories_file_open_button.setText(self.tr("Open…"))
+        self.categories_file_open_button.setToolTip(
+            self.tr("Open the folder that holds this file")
+        )
+        categories_file_layout.addWidget(self.categories_file_open_button)
+
+        # Modern UI list styles: the rows, the category dividers and the mark of an active mod
+        list_styles_label = QLabel(self.tr("List Styles"))
+        list_styles_label.setStyleSheet("font-style: italic;")
+        list_styles_label.setToolTip(
+            self.tr(
+                "How the Modern UI draws the rows of its lists, the category dividers and their "
+                "text, and the mark of an active mod. The colors come from the theme chosen "
+                "under Theme Settings."
+            )
+        )
+        modern_group_layout.addWidget(list_styles_label)
+
+        row_style_layout = QHBoxLayout()
+        modern_group_layout.addLayout(row_style_layout)
+        row_style_text_label = QLabel(self.tr("Mod list row background"))
+        row_style_layout.addWidget(row_style_text_label)
+        row_style_layout.addStretch()
+        self.modern_row_style_combobox = QComboBox()
+        self.modern_row_style_combobox.setSizePolicy(
             QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred
         )
-        font_family_layout.addWidget(self.font_family_combobox)
+        self._add_identified_items(self.modern_row_style_combobox, ROW_STYLES)
+        self.modern_row_style_combobox.setToolTip(
+            self.tr("How the rows of the mods table are told apart.")
+        )
+        row_style_layout.addWidget(self.modern_row_style_combobox)
 
-        font_size_layout = QHBoxLayout()
-        font_layout.addLayout(font_size_layout)
-
-        font_size_label = QLabel(self.tr("Font Size"))
-        font_size_layout.addWidget(font_size_label)
-
-        self.font_size_spinbox = QSpinBox()
-        self.font_size_spinbox.setRange(8, 20)
-        self.font_size_spinbox.setValue(12)
-        self.font_size_spinbox.setSizePolicy(
+        # Category divider style: Neon, a gradient band ending in a slash, or Solid, a flat block
+        category_style_layout = QHBoxLayout()
+        modern_group_layout.addLayout(category_style_layout)
+        category_style_label = QLabel(self.tr("Category divider style"))
+        category_style_layout.addWidget(category_style_label)
+        category_style_layout.addStretch()
+        self.modern_category_style_combobox = QComboBox()
+        self.modern_category_style_combobox.setSizePolicy(
             QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred
         )
-        font_size_layout.addWidget(self.font_size_spinbox)
+        self._add_identified_items(self.modern_category_style_combobox, CATEGORY_STYLES)
+        self.modern_category_style_combobox.setToolTip(
+            self.tr(
+                "How a category's divider is drawn: a flat block of the category's color, or a neon gradient band."
+            )
+        )
+        category_style_layout.addWidget(self.modern_category_style_combobox)
 
-        reset_button = QPushButton(self.tr("Reset"))
-        reset_button.setSizePolicy(
+        # Category text alignment inside the divider
+        category_align_layout = QHBoxLayout()
+        modern_group_layout.addLayout(category_align_layout)
+        category_align_label = QLabel(self.tr("Category text format"))
+        category_align_layout.addWidget(category_align_label)
+        category_align_layout.addStretch()
+        self.modern_category_align_combobox = QComboBox()
+        self.modern_category_align_combobox.setSizePolicy(
             QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred
         )
+        self._add_identified_items(self.modern_category_align_combobox, CATEGORY_ALIGNS)
+        self.modern_category_align_combobox.setToolTip(
+            self.tr("Where a category's name sits in its divider.")
+        )
+        category_align_layout.addWidget(self.modern_category_align_combobox)
 
-        reset_button_layout = QHBoxLayout()
-        reset_button_layout.addStretch(1)
-        reset_button_layout.addWidget(reset_button)
-        font_layout.addLayout(reset_button_layout)
-        reset_button.clicked.connect(self.reset_font_settings)
+        # Active mod coloring style on the right panel
+        active_style_layout = QHBoxLayout()
+        modern_group_layout.addLayout(active_style_layout)
+        active_style_label = QLabel(self.tr("Active mod style"))
+        active_style_layout.addWidget(active_style_label)
+        active_style_layout.addStretch()
+        self.modern_active_style_combobox = QComboBox()
+        self.modern_active_style_combobox.setSizePolicy(
+            QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred
+        )
+        self._add_identified_items(self.modern_active_style_combobox, ACTIVE_MOD_STYLES)
+        self.modern_active_style_combobox.setToolTip(
+            self.tr("How active mods are marked in the list on the right.")
+        )
+        active_style_layout.addWidget(self.modern_active_style_combobox)
+
+        # Panel Customization: how the center panel meets a narrow window, and who sizes its columns
+        panel_customization_label = QLabel(self.tr("Panel Customization"))
+        panel_customization_label.setStyleSheet("font-style: italic;")
+        modern_group_layout.addWidget(panel_customization_label)
+
+        panel_width_layout = QHBoxLayout()
+        modern_group_layout.addLayout(panel_width_layout)
+        panel_width_label = QLabel(self.tr("Panel Width"))
+        panel_width_layout.addWidget(panel_width_label)
+        panel_width_layout.addStretch()
+        self.modern_panel_width_combobox = QComboBox()
+        self.modern_panel_width_combobox.setSizePolicy(
+            QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred
+        )
+        self._add_identified_items(self.modern_panel_width_combobox, PANEL_WIDTHS)
+        self.modern_panel_width_combobox.setToolTip(
+            self.tr(
+                "What the center panel does when the window leaves it too little room: "
+                "keep its width, scroll sideways, or both."
+            )
+        )
+        panel_width_layout.addWidget(self.modern_panel_width_combobox)
+
+        column_sizes_layout = QHBoxLayout()
+        modern_group_layout.addLayout(column_sizes_layout)
+        column_sizes_label = QLabel(self.tr("Column Sizes"))
+        column_sizes_layout.addWidget(column_sizes_label)
+        column_sizes_layout.addStretch()
+        self.modern_column_sizes_combobox = QComboBox()
+        self.modern_column_sizes_combobox.setSizePolicy(
+            QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred
+        )
+        self._add_identified_items(self.modern_column_sizes_combobox, COLUMN_SIZES)
+        self.modern_column_sizes_combobox.setToolTip(
+            self.tr(
+                "Automatic sizes the columns for you; Manual lets you drag their edges in the header."
+            )
+        )
+        column_sizes_layout.addWidget(self.modern_column_sizes_combobox)
 
         self.enable_themes_checkbox.stateChanged.connect(
             self.connect_populate_themes_combobox
         )
-
-        # === Language setting group ===
-        language_group_label = self._make_section_label(self.tr("Language Setting"))
-        tab_layout.addWidget(language_group_label)
-
-        language_group_box = QGroupBox()
-        tab_layout.addWidget(language_group_box)
-
-        language_group_layout = QHBoxLayout()
-        language_group_box.setLayout(language_group_layout)
-
-        language_label = QLabel(
-            self.tr("Select Language (Restart required to apply changes)")
-        )
-        language_group_layout.addWidget(language_label)
-
-        self.language_combobox = QComboBox()
-        self.language_combobox.setSizePolicy(
-            QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred
-        )
-
-        language_group_layout.addWidget(self.language_combobox)
-
-        self.connect_populate_languages_combobox()
 
         # === Launch state group ===
         _, group_layout = self._add_group_box(tab_layout)
@@ -1581,6 +1797,209 @@ This basically preserves your mod coloring, user notes etc. for this many second
 
         tab_layout.addStretch()
 
+    def _do_accessibility_tab(self) -> None:
+        tab_layout = self._add_scroll_tab(self.tr("Accessibility"))
+
+        # === Font settings group ===
+        tab_layout.addWidget(self._make_section_label(self.tr("Font Settings")))
+        _, font_layout = self._add_group_box(tab_layout)
+
+        font_family_layout = QHBoxLayout()
+        font_layout.addLayout(font_family_layout)
+
+        font_family_label = QLabel(self.tr("Font Family"))
+        font_family_layout.addWidget(font_family_label)
+
+        self.font_family_combobox = QFontComboBox()
+        # Qt's own rows set the same font-format symbol before every name
+        self.font_family_combobox.view().setItemDelegate(
+            FontFamilyDelegate(self.font_family_combobox)
+        )
+        self.font_family_combobox.setSizePolicy(
+            QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred
+        )
+        self.font_family_combobox.setToolTip(
+            self.tr("The font RimSort's text is drawn in.")
+        )
+        font_family_layout.addWidget(self.font_family_combobox)
+
+        font_size_layout = QHBoxLayout()
+        font_layout.addLayout(font_size_layout)
+
+        font_size_label = QLabel(self.tr("Font Size"))
+        font_size_layout.addWidget(font_size_label)
+
+        self.font_size_spinbox = QSpinBox()
+        self.font_size_spinbox.setRange(8, 20)
+        self.font_size_spinbox.setValue(12)
+        self.font_size_spinbox.setSizePolicy(
+            QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred
+        )
+        self.font_size_spinbox.setToolTip(
+            self.tr("The size RimSort's text is drawn in, in points.")
+        )
+        font_size_layout.addWidget(self.font_size_spinbox)
+
+        # Color vision group
+        tab_layout.addWidget(self._make_section_label(self.tr("Color Vision")))
+        _, color_layout = self._add_group_box(tab_layout)
+
+        color_vision_layout = QHBoxLayout()
+        color_layout.addLayout(color_vision_layout)
+        color_vision_label = QLabel(self.tr("Color blindness"))
+        color_vision_layout.addWidget(color_vision_label)
+        color_vision_layout.addStretch()
+        self.color_vision_combobox = QComboBox()
+        self.color_vision_combobox.setSizePolicy(
+            QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred
+        )
+        self._add_identified_items(self.color_vision_combobox, DEFICIENCIES)
+        self.color_vision_combobox.setToolTip(
+            self.tr(
+                "Correct RimSort's colors for this kind of color vision "
+                "deficiency, so that colors stay apart."
+            )
+        )
+        color_vision_layout.addWidget(self.color_vision_combobox)
+
+        sorting_method_layout = QHBoxLayout()
+        color_layout.addLayout(sorting_method_layout)
+        sorting_method_label = QLabel(self.tr("Sorting Method"))
+        sorting_method_layout.addWidget(sorting_method_label)
+        sorting_method_layout.addStretch()
+        self.sorting_method_combobox = QComboBox()
+        self.sorting_method_combobox.setSizePolicy(
+            QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred
+        )
+        self._add_identified_items(self.sorting_method_combobox, SORTING_METHODS)
+        self.sorting_method_combobox.setToolTip(
+            self.tr(
+                "Which of a mod's marks the lists draw: its color, its symbol, or both."
+            )
+        )
+        sorting_method_layout.addWidget(self.sorting_method_combobox)
+
+        self.colored_symbols_checkbox = QCheckBox(self.tr("Colored Symbols"))
+        self.colored_symbols_checkbox.setToolTip(
+            self.tr(
+                "Draw a mod's symbol in the mod's color instead of the color of its name."
+            )
+        )
+        color_layout.addWidget(self.colored_symbols_checkbox)
+
+        # The Modern UI hides a color the user picked for a mod until this shows it
+        self.classic_color_visibility_checkbox = QCheckBox(
+            self.tr("Classic Color Visibility")
+        )
+        self.classic_color_visibility_checkbox.setToolTip(
+            self.tr(
+                "Show the colors you picked for mods yourself in the Modern UI's lists. "
+                "Unticked they are kept but hidden, so the lists stay easy to read."
+            )
+        )
+        color_layout.addWidget(self.classic_color_visibility_checkbox)
+
+        # Animation reductions group
+        tab_layout.addWidget(self._make_section_label(self.tr("Animation Reductions")))
+        _, animation_layout = self._add_group_box(tab_layout)
+
+        self.disable_save_button_blinking_checkbox = QCheckBox(
+            self.tr("Disable Save button blinking")
+        )
+        self.disable_save_button_blinking_checkbox.setToolTip(
+            self.tr(
+                "Keep the Save button from blinking while there are changes to save."
+            )
+        )
+        animation_layout.addWidget(self.disable_save_button_blinking_checkbox)
+
+        # Sounds and Language sit under Accessibility, in sections of this tab
+        self._do_sounds_section(tab_layout)
+        self._do_language_section(tab_layout)
+
+        tab_layout.addStretch()
+
+    def _do_sounds_section(self, tab_layout: QVBoxLayout) -> None:
+        # Alert sounds group
+        tab_layout.addWidget(self._make_section_label(self.tr("Alert Sounds")))
+        _, sound_layout = self._add_group_box(tab_layout)
+
+        sound_set_layout = QHBoxLayout()
+        sound_layout.addLayout(sound_set_layout)
+        sound_set_label = QLabel(self.tr("Alert sounds"))
+        sound_set_layout.addWidget(sound_set_label)
+        sound_set_layout.addStretch()
+        self.sound_set_combobox = QComboBox()
+        self.sound_set_combobox.setSizePolicy(
+            QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred
+        )
+        self._add_identified_items(self.sound_set_combobox, SOUND_SETS)
+        self.sound_set_combobox.setToolTip(
+            self.tr(
+                "The sound RimSort plays when a message box appears. System "
+                "default leaves it to the operating system, at the system's volume. "
+                "Each of RimSort's sets has tones of its own."
+            )
+        )
+        sound_set_layout.addWidget(self.sound_set_combobox)
+
+        sound_volume_layout = QHBoxLayout()
+        sound_layout.addLayout(sound_volume_layout)
+        sound_volume_label = QLabel(self.tr("Volume"))
+        sound_volume_layout.addWidget(sound_volume_label)
+        self.sound_volume_slider = QSlider(Qt.Orientation.Horizontal)
+        self.sound_volume_slider.setRange(0, 100)
+        self.sound_volume_slider.setSingleStep(5)
+        self.sound_volume_slider.setPageStep(25)
+        self.sound_volume_slider.setTickPosition(QSlider.TickPosition.TicksBelow)
+        self.sound_volume_slider.setTickInterval(25)
+        self.sound_volume_slider.setToolTip(
+            self.tr("How loud RimSort's own alert sounds play.")
+        )
+        sound_volume_layout.addWidget(self.sound_volume_slider, 1)
+        self.sound_volume_value_label = QLabel("0")
+        sound_volume_layout.addWidget(self.sound_volume_value_label)
+        self.sound_volume_slider.valueChanged.connect(self.show_sound_volume)
+        self.sound_set_combobox.currentIndexChanged.connect(
+            self.sync_sound_volume_enabled
+        )
+
+        # The preview plays what the next message box would
+        self._sound_preview = SoundPreview(self)
+        sound_preview_layout = QHBoxLayout()
+        sound_preview_layout.addStretch()
+        self.sound_preview_button = QPushButton(self.tr("Preview"))
+        self.sound_preview_button.setToolTip(
+            self.tr("Play the chosen alert sound once.")
+        )
+        self.sound_preview_button.clicked.connect(self.preview_sound)
+        sound_preview_layout.addWidget(self.sound_preview_button)
+        sound_layout.addLayout(sound_preview_layout)
+        self.sync_sound_volume_enabled()
+
+    def _do_language_section(self, tab_layout: QVBoxLayout) -> None:
+        # === Language setting group ===
+        tab_layout.addWidget(self._make_section_label(self.tr("Language Setting")))
+        _, language_layout = self._add_group_box(tab_layout)
+
+        language_row = QHBoxLayout()
+        language_layout.addLayout(language_row)
+
+        language_label = QLabel(
+            self.tr("Select Language (Restart required to apply changes)")
+        )
+        language_row.addWidget(language_label)
+
+        self.language_combobox = QComboBox()
+        self.language_combobox.setSizePolicy(
+            QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred
+        )
+        self.language_combobox.setToolTip(language_label.text())
+
+        language_row.addWidget(self.language_combobox)
+
+        self.connect_populate_languages_combobox()
+
     def disable_main_custom_size_spinboxes(self) -> None:
         """Disable main window custom size spinboxes when 'Maximized' or 'Normal' radio buttons are checked"""
         self.main_custom_width_spinbox.setEnabled(False)
@@ -1601,10 +2020,27 @@ This basically preserves your mod coloring, user notes etc. for this many second
         self.browser_custom_width_spinbox.setEnabled(True)
         self.browser_custom_height_spinbox.setEnabled(True)
 
-    def reset_font_settings(self) -> None:
-        default_font = QApplication.font()
-        self.font_family_combobox.setCurrentFont(default_font)
-        self.font_size_spinbox.setValue(12)
+    def show_sound_volume(self, value: int) -> None:
+        """Keep the number beside the volume bar in step with it."""
+        self.sound_volume_value_label.setText(str(value))
+
+    def sync_sound_volume_enabled(self) -> None:
+        """The volume bar governs RimSort's own sounds, so it rests while
+        the system's sound is chosen. The preview rests only where the
+        chosen sound cannot be played by itself."""
+        is_rimsort_set = self.sound_set_combobox.currentData() != WINDOWS_DEFAULT
+        self.sound_volume_slider.setEnabled(is_rimsort_set)
+        self.sound_preview_button.setEnabled(
+            SoundPreview.can_play(str(self.sound_set_combobox.currentData()))
+        )
+
+    @Slot()
+    def preview_sound(self) -> None:
+        """Play the chosen alert sound once, at the chosen volume."""
+        self._sound_preview.play(
+            str(self.sound_set_combobox.currentData()),
+            self.sound_volume_slider.value(),
+        )
 
     def enable_aux_db_time_limit_line_edit(self) -> None:
         """Enables/Disables aux DB time limit line edit based on the checkbox state."""

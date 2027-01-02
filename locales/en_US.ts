@@ -3244,6 +3244,14 @@ Please select your preferred mod variant in the table below. You can also open e
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Change mod symbol</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset mod symbol</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Add new tags...</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3321,6 +3329,14 @@ Please select your preferred mod variant in the table below. You can also open e
     </message>
     <message>
         <source>Open folder(s)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change mod symbols</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset mod symbols</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3461,6 +3477,14 @@ Waylith provides compatibility stubs for 1.6</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Change mod colors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset mod colors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&lt;br&gt;This operation will recursively delete all mod files, except for .dds textures found, and attempt to re-download the mods via SteamCMD. Do you want to proceed?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -3583,6 +3607,160 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Open folder(s) in text editor</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ModernModInfoPanel</name>
+    <message>
+        <source>No incompatibilities detected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Incompatible with: {names}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Declared incompatible by other mods: {names}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mod Information</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>URL:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click to open: {link}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Incompatibilities</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ModernModsTable</name>
+    <message>
+        <source>All Mods</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>RimSort&apos;s bundled warnings, incompatibilities and errors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The game versions a mod was made for, newest first, with RimSort&apos;s warning where this game is not among them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uncategorized</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Symbol: {name}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Category: {name}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Version mismatch detected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Supported Versions: {versions}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not specified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mod:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Supported Versions:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>{active} active of {total}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add category divider</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change category divider color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Match colors to categories</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change category symbol</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Match symbols to categories</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ignore an issue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Categories</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add mod to category</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Category name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Version mismatch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Missing dependencies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Incompatibilities</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Load order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this instead</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -4569,6 +4747,57 @@ Alternative Dependencies:</source>
     </message>
 </context>
 <context>
+    <name>SearchGuide</name>
+    <message>
+        <source>The mod&apos;s name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mod&apos;s package id</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The tags you gave the mod</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mod&apos;s authors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mod&apos;s Workshop id</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mod&apos;s own version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The game versions the mod supports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The notes you wrote for the mod</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search guide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A word finds a mod whose name holds it, and every term has to hold. A word with a prefix searches that field instead. Quotes keep a phrase together, and a term forgives a typo or letters skipped in order.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Examples:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How to search</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>SearchWorker</name>
     <message>
         <source>Searching in: {root_path}</source>
@@ -4761,6 +4990,30 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Protanopia</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Protanomaly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deuteranopia</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deuteranomaly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tritanopia</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tritanomaly</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5111,6 +5364,14 @@ This may potentially prevent some issues with downloading mods such as download 
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Profile Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profile Format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Theme Settings</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5137,7 +5398,87 @@ Name of folder will be used as name of the theme and any invalid theme will be i
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Font Settings</source>
+        <source>The RimSort - Modern UI profile uses this theme&apos;s colors as well.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>RimSort - Modern UI profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Active Columns (6 slots)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What each column of the mods table shows, from left to right. A preset fills the slots with its own columns, and the slots you then set are kept as that preset&apos;s.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fill the slots below with these columns</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slot {number}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Categories (collapsible mod groups)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Categories file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file that lists your categories and the mods in them. It lives beside RimSort&apos;s other databases, in one place for every profile.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mod list row background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How the rows of the mods table are told apart.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Category divider style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How a category&apos;s divider is drawn: a flat block of the category&apos;s color, or a neon gradient band.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Category text format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Where a category&apos;s name sits in its divider.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Active mod style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Panel Customization</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Panel Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What the center panel does when the window leaves it too little room: keep its width, scroll sideways, or both.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Column Sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic sizes the columns for you; Manual lets you drag their edges in the header.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5149,11 +5490,11 @@ Name of folder will be used as name of the theme and any invalid theme will be i
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Reset</source>
+        <source>Classic Color Visibility</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Language Setting</source>
+        <source>Show the colors you picked for mods yourself in the Modern UI&apos;s lists. Unticked they are kept but hidden, so the lists stay easy to read.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5162,6 +5503,10 @@ Name of folder will be used as name of the theme and any invalid theme will be i
     </message>
     <message>
         <source>RimSort restart required for some settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How active mods are marked in the list on the right.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5186,6 +5531,58 @@ Name of folder will be used as name of the theme and any invalid theme will be i
     </message>
     <message>
         <source>Custom Height:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Accessibility</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Font Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The font RimSort&apos;s text is drawn in.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The size RimSort&apos;s text is drawn in, in points.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Correct RimSort&apos;s colors for this kind of color vision deficiency, so that colors stay apart.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Which of a mod&apos;s marks the lists draw: its color, its symbol, or both.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw a mod&apos;s symbol in the mod&apos;s color instead of the color of its name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep the Save button from blinking while there are changes to save.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Alert Sounds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How loud RimSort&apos;s own alert sounds play.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Play the chosen alert sound once.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Language Setting</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -5347,6 +5744,58 @@ Name of folder will be used as name of the theme and any invalid theme will be i
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>How RimSort&apos;s main window is laid out. The Modern UI shows every mod in one table grouped by category.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The profile format takes effect after RimSort restarts. OK offers the restart when it changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The column shown in this slot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the folder that holds this file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>List Styles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How the Modern UI draws the rows of its lists, the category dividers and their text, and the mark of an active mod. The colors come from the theme chosen under Theme Settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Alert sounds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sound RimSort plays when a message box appears. System default leaves it to the operating system, at the system&apos;s volume. Each of RimSort&apos;s sets has tones of its own.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Animation Reductions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color Vision</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color blindness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colored Symbols</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Min is {MIN_SIZE} and Max is {MAX_SIZE}. Values outside this range will be reset to defaults.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -5435,6 +5884,154 @@ E.g., &apos;oels.vehiclemapframework&apos;, alternatives: &apos;oels.vehiclemapf
     </message>
     <message>
         <source>Maximum number of backups to keep:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Restart Needed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Some of the saved settings take effect after a restart. Restart RimSort now to apply them?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Symbols</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Both</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>System default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chimes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Melodic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Softer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Alerts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Category</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mod Version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Game Version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Author</source>
+        <translation type="unfinished">Author</translation>
+    </message>
+    <message>
+        <source>Modified Time</source>
+        <translation type="unfinished">Modified Time</translation>
+    </message>
+    <message>
+        <source>Workshop Updated</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Folder Size</source>
+        <translation type="unfinished">Folder Size</translation>
+    </message>
+    <message>
+        <source>PackageId</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Striped</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Neon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Center</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Double Gradient</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fixed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Horizontal Scrollbar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The everyday set: the alerts, the mod&apos;s version, its author, when it changed and its size.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Versions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For keeping mods current: both versions beside the alerts, with wide names.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Full</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every detail at once in six columns, for a wide window.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -5679,6 +6276,168 @@ Please choose one of the following options to proceed.</source>
     </message>
     <message>
         <source>Snap Steam is sandboxed and incompatible with Steamworks API</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>SymbolDialog</name>
+    <message>
+        <source>Select Symbol</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom symbols</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import symbol...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove symbol</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No symbol</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import a symbol into slot {number}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Selected: {name}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import symbol</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Images</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That file could not be read as an image.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All sixteen custom slots hold a symbol. Remove one first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Symbols</name>
+    <message>
+        <source>Circle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Triangle outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diamond outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Star</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Star outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sun</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bolt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cross</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leaf</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Arrow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hexagon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clover</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Anchor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Letter {letter}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Digit {digit}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom symbol {number}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No symbol</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -6249,8 +7008,8 @@ Please reach out to us for support at: {support_url}</source>
         <translation>Backing up files: {current} / {total}</translation>
     </message>
     <message>
-        <source>No compatible update download was found. Your installation has not been changed.&lt;br&gt;&lt;br&gt;Check &lt;a href="https://github.com/RimSort/RimSort/releases"&gt;RimSort releases&lt;/a&gt; for a download matching your operating system and CPU architecture.</source>
-        <translation>No compatible update download was found. Your installation has not been changed.&lt;br&gt;&lt;br&gt;Check &lt;a href="https://github.com/RimSort/RimSort/releases"&gt;RimSort releases&lt;/a&gt; for a download matching your operating system and CPU architecture.</translation>
+        <source>No compatible update download was found. Your installation has not been changed.&lt;br&gt;&lt;br&gt;Check &lt;a href=&quot;https://github.com/RimSort/RimSort/releases&quot;&gt;RimSort releases&lt;/a&gt; for a download matching your operating system and CPU architecture.</source>
+        <translation>No compatible update download was found. Your installation has not been changed.&lt;br&gt;&lt;br&gt;Check &lt;a href=&quot;https://github.com/RimSort/RimSort/releases&quot;&gt;RimSort releases&lt;/a&gt; for a download matching your operating system and CPU architecture.</translation>
     </message>
     <message>
         <source>&lt;br&gt;&lt;br&gt;AppImage installations require a compatible AppImage download.</source>
@@ -6458,6 +7217,17 @@ The following table displays Workshop mods available for update from Steam.</sou
     </message>
 </context>
 <context>
+    <name>platform_specific_open</name>
+    <message>
+        <source>Path not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The selected path does not exist.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>rmtree</name>
     <message>
         <source>Failed to remove directory</source>
@@ -6515,19 +7285,6 @@ The following table displays Workshop mods available for update from Steam.</sou
     </message>
     <message>
         <source>RimSort was unable to read the supplied mods list because it may be invalid or missing.</source>
-        <translation type="unfinished"></translation>
-    </message>
-</context>
-<context>
-    <name>platform_specific_open</name>
-    <message>
-        <location filename="../app/utils/generic.py" line="484"/>
-        <source>Path not found</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../app/utils/generic.py" line="485"/>
-        <source>The selected path does not exist.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>

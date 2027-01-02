@@ -10,11 +10,14 @@
 # nuitka-project: --include-package=steamworks
 # nuitka-project: --user-package-configuration-file={MAIN_DIRECTORY}/../rimsort.nuitka-package.config.yml
 # nuitka-project: --include-data-file={MAIN_DIRECTORY}/../steam_appid.txt=steam_appid.txt
+# nuitka-project: --include-data-file={MAIN_DIRECTORY}/views/modern/modern.qss=app/views/modern/modern.qss
 # nuitka-project: --windows-icon-from-ico={MAIN_DIRECTORY}/../themes/default-icons/AppIcon_alt.ico
 # nuitka-project: --python-flag=no_asserts,no_docstrings
 
 # The PySide6 plugin covers qt-plugins
 # nuitka-project: --enable-plugin=pyside6
+# QtMultimedia plays RimSort's own alert tones
+# nuitka-project: --include-qt-plugins=sensible,multimedia
 
 # OS-Specific options
 # nuitka-project-if: {OS} == "Darwin":
@@ -33,6 +36,27 @@ import traceback
 from logging import WARNING, getLogger
 from multiprocessing import freeze_support
 from types import TracebackType
+
+# Handle --dev before any app import, or the storage singleton is fixed before it is read
+if "--dev" in sys.argv:
+    os.environ["RIMSORT_DEV"] = "1"
+
+# --restart-helper runs before the app's imports: a helper needs the standard library alone
+if "--restart-helper" in sys.argv:
+    import subprocess
+    import time
+    from pathlib import Path
+
+    helper_index = sys.argv.index("--restart-helper")
+    lock_path = sys.argv[helper_index + 1]
+    command = sys.argv[helper_index + 2 :]
+    for _ in range(50):
+        if not Path(lock_path).exists():
+            break
+        time.sleep(0.2)
+    # Ten seconds on, the command starts anyway: the lock may be one an exit left behind
+    subprocess.Popen(command)
+    sys.exit(0)
 
 from loguru import logger
 
@@ -92,10 +116,6 @@ def handle_exception(
 # through the function above
 sys.excepthook = handle_exception
 
-
-# Process --dev flag if present (before any other initialization)
-if "--dev" in sys.argv:
-    os.environ["RIMSORT_DEV"] = "1"
 
 # Process --disable-updater flag if present (before any other initialization)
 if "--disable-updater" in sys.argv:

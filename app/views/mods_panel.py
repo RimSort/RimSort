@@ -1,8 +1,10 @@
 import os
 from collections.abc import Sequence
 from copy import deepcopy
+from dataclasses import dataclass, field
 from datetime import datetime
 from difflib import SequenceMatcher
+from enum import StrEnum
 from functools import partial
 from pathlib import Path
 from shutil import copy2, copytree
@@ -38,6 +40,7 @@ from PySide6.QtGui import (
     QImage,
     QKeyEvent,
     QKeySequence,
+    QPalette,
     QPixmap,
     QResizeEvent,
 )
@@ -78,6 +81,7 @@ from app.sort.mod_sorting import (
     ModsPanelSortKey,
     sort_paths,
 )
+from app.utils import mod_marks
 from app.utils.acf_utils import steamcmd_purge_mods
 from app.utils.app_info import AppInfo
 from app.utils.aux_db_utils import (
@@ -88,13 +92,21 @@ from app.utils.aux_db_utils import (
     auxdb_remove_mod_tags,
     auxdb_replace_mod_tags,
     auxdb_update_all_mod_colors,
+    auxdb_update_ignored_issues,
     auxdb_update_mod_color,
+    auxdb_update_mod_symbols,
 )
+from app.utils.color_vision import shown_color, shown_icon, shown_stylesheet
 from app.utils.constants import (
     KNOWN_MOD_REPLACEMENTS,
+    MODERN_PROFILE,
 )
 from app.utils.custom_list_widget_item import CustomListWidgetItem
-from app.utils.custom_list_widget_item_metadata import CustomListWidgetItemMetadata
+from app.utils.custom_list_widget_item_metadata import (
+    CustomListWidgetItemMetadata,
+    _category_color_for,
+    _category_symbol_for,
+)
 from app.utils.custom_qlabels import AdvancedClickableQLabel, ClickableQLabel
 from app.utils.event_bus import EventBus
 from app.utils.generic import (
@@ -107,6 +119,8 @@ from app.utils.generic import (
     platform_specific_open,
     sanitize_filename,
 )
+from app.utils.mod_issues import ISSUE_KINDS, VERSION_ISSUE
+from app.utils.mod_search import NotesLookup, parse_search, terms_match, texts_of
 from app.utils.startup_impact import (
     IMPACT_HIGH_THRESHOLD_S,
     IMPACT_WARN_THRESHOLD_S,
@@ -115,6 +129,7 @@ from app.utils.startup_impact import (
     format_impact,
     load_startup_impact_report,
 )
+from app.utils.symbols import symbol_icon, symbol_label
 from app.utils.xml import extract_xml_package_ids, fast_rimworld_xml_save_validation
 from app.views.deletion_menu import ModDeletionMenu
 from app.views.dialogue import (
@@ -123,6 +138,7 @@ from app.views.dialogue import (
 )
 from app.views.divider_widget import DividerItemInner
 from app.views.filter_panel import FilterButton
+from app.views.symbol_dialog import SymbolDialog
 
 
 class ModListItemInner(QWidget):
@@ -197,6 +213,10 @@ class ModListItemInner(QWidget):
         self.show_tags = show_tags
         # Cache the mod color
         self.mod_color: QColor | None = mod_color
+        # Cache which warning icon the row shows
+        self._soft_warning = soft_warning
+        # The symbol the row is showing, for the color it is drawn in
+        self._symbol: str | None = None
 
         # All data, including name, author, package id, dependencies,
         # whether the mod is a workshop mod or expansion, etc is encapsulated
@@ -226,21 +246,21 @@ class ModListItemInner(QWidget):
             if mod is not None and mod.c_sharp_mod:
                 self.csharp_icon = QLabel()
                 self.csharp_icon.setPixmap(
-                    ModListIcons.csharp_icon().pixmap(QSize(20, 20))
+                    _indicator_pixmap(ModListIcons.csharp_icon())
                 )
                 self.csharp_icon.setToolTip(
                     self.tr("Contains custom C# assemblies (custom code)")
                 )
             else:
                 self.xml_icon = QLabel()
-                self.xml_icon.setPixmap(ModListIcons.xml_icon().pixmap(QSize(20, 20)))
+                self.xml_icon.setPixmap(_indicator_pixmap(ModListIcons.xml_icon()))
                 self.xml_icon.setToolTip(
                     self.tr("Contains custom content (textures / XML)")
                 )
         self.git_icon = None
         if mod is not None and mod.mod_type == ModType.GIT:
             self.git_icon = QLabel()
-            self.git_icon.setPixmap(ModListIcons.git_icon().pixmap(QSize(20, 20)))
+            self.git_icon.setPixmap(_indicator_pixmap(ModListIcons.git_icon()))
             self.git_icon.setToolTip(
                 self.tr("Local mod that contains a git repository")
             )
@@ -248,7 +268,7 @@ class ModListItemInner(QWidget):
         if mod is not None and mod.mod_type == ModType.STEAM_CMD:
             self.steamcmd_icon = QLabel()
             self.steamcmd_icon.setPixmap(
-                ModListIcons.steamcmd_icon().pixmap(QSize(20, 20))
+                _indicator_pixmap(ModListIcons.steamcmd_icon())
             )
             self.steamcmd_icon.setToolTip(
                 self.tr("Local mod that can be used with SteamCMD")
@@ -257,28 +277,26 @@ class ModListItemInner(QWidget):
         self.warning_icon_label = ClickableQLabel()
         self.warning_icon_label.clicked.connect(self.__on_warning_icon_clicked)
         self.warning_icon_label.setPixmap(
-            self._warning_icon_for(soft_warning).pixmap(QSize(20, 20))
+            _indicator_pixmap(self._warning_icon_for(soft_warning))
         )
         # Default to hidden to avoid showing early
         self.warning_icon_label.setHidden(True)
         # New icon hidden by default
         self.new_icon_label = QLabel()
-        self.new_icon_label.setPixmap(ModListIcons.new_icon().pixmap(QSize(20, 20)))
+        self.new_icon_label.setPixmap(_indicator_pixmap(ModListIcons.new_icon()))
         self.new_icon_label.setToolTip(self.tr("Not in latest save"))
         # Default to hidden to avoid showing early
         self.new_icon_label.setHidden(True)
         # In-save icon (for inactive list items): hidden by default
         self.in_save_icon_label = QLabel()
-        self.in_save_icon_label.setPixmap(
-            ModListIcons.clear_icon().pixmap(QSize(20, 20))
-        )
+        self.in_save_icon_label.setPixmap(_indicator_pixmap(ModListIcons.clear_icon()))
         self.in_save_icon_label.setToolTip(self.tr("In latest save"))
         self.in_save_icon_label.setHidden(True)
         # Recently-updated icon (clickable), hidden by default; opt-in via settings
         self.updated_icon_label = ClickableQLabel()
         self.updated_icon_label.clicked.connect(self.__on_updated_icon_clicked)
         self.updated_icon_label.setPixmap(
-            ModListIcons.updated_icon().pixmap(QSize(20, 20))
+            _indicator_pixmap(ModListIcons.updated_icon())
         )
         self.updated_icon_label.setHidden(True)
         # Startup impact (load time) text label, hidden by default; opt-in via settings
@@ -288,7 +306,7 @@ class ModListItemInner(QWidget):
         # Error icon hidden by default
         self.error_icon_label = ClickableQLabel()
         self.error_icon_label.clicked.connect(self.__on_error_icon_clicked)
-        self.error_icon_label.setPixmap(ModListIcons.error_icon().pixmap(QSize(20, 20)))
+        self.error_icon_label.setPixmap(_indicator_pixmap(ModListIcons.error_icon()))
         # Default to hidden to avoid showing early
         self.error_icon_label.setHidden(True)
         # Translation status label
@@ -298,7 +316,7 @@ class ModListItemInner(QWidget):
         self.mod_source_icon = None
         if not self.git_icon and not self.steamcmd_icon:
             self.mod_source_icon = QLabel()
-            self.mod_source_icon.setPixmap(self.get_icon().pixmap(QSize(20, 20)))
+            self.mod_source_icon.setPixmap(_indicator_pixmap(self.get_icon()))
             # Set tooltip based on mod source
             if mod is not None:
                 mod_type = mod.mod_type
@@ -376,6 +394,16 @@ class ModListItemInner(QWidget):
                 self.startup_impact_label, Qt.AlignmentFlag.AlignRight
             )
         self.main_item_layout.addStretch()
+        # The mod's place in the active order stands last in the row, shown by the Modern UI alone
+        self.order_label = QLabel()
+        self.order_label.setObjectName("listItemOrder")
+        self.order_label.setHidden(True)
+        self.main_item_layout.addWidget(self.order_label, Qt.AlignmentFlag.AlignRight)
+        # The mod's symbol, when it carries one, leads the row
+        self.symbol_label = QLabel()
+        self.symbol_label.setObjectName("listItemSymbol")
+        self.symbol_label.setHidden(True)
+        self.main_item_layout.insertWidget(0, self.symbol_label)
         self.setLayout(self.main_item_layout)
         self.update_tags_label()
 
@@ -404,6 +432,25 @@ class ModListItemInner(QWidget):
             return ModListIcons.soft_warning_icon()
         return ModListIcons.warning_icon()
 
+    def refresh_indicator_icons(self) -> None:
+        """Repaint every status icon the row carries, so a changed color
+        vision setting reaches rows that already exist."""
+        icons = (
+            (self.csharp_icon, ModListIcons.csharp_icon()),
+            (self.xml_icon, ModListIcons.xml_icon()),
+            (self.git_icon, ModListIcons.git_icon()),
+            (self.steamcmd_icon, ModListIcons.steamcmd_icon()),
+            (self.mod_source_icon, self.get_icon()),
+            (self.warning_icon_label, self._warning_icon_for(self._soft_warning)),
+            (self.new_icon_label, ModListIcons.new_icon()),
+            (self.in_save_icon_label, ModListIcons.clear_icon()),
+            (self.updated_icon_label, ModListIcons.updated_icon()),
+            (self.error_icon_label, ModListIcons.error_icon()),
+        )
+        for label, icon in icons:
+            if label is not None:
+                label.setPixmap(_indicator_pixmap(icon))
+
     def __on_warning_icon_clicked(self) -> None:
         mod = self.metadata_controller.get_mod(self.path)
         package_id = str(mod.package_id) if isinstance(mod, AboutXmlMod) else ""
@@ -423,6 +470,13 @@ class ModListItemInner(QWidget):
     def _resize_text_after_icon_toggle(self, icon_count: int = -1) -> None:
         event = QResizeEvent(self.size(), self.size())
         self.resizeEvent(event, icon_count=icon_count)
+
+    def show_order(self, place: int | None) -> None:
+        """Show the mod's place in the active order at the end of the row,
+        or hide it where the row is given none."""
+        self.order_label.setText("" if place is None else str(place))
+        self.order_label.setHidden(place is None)
+        self._resize_text_after_icon_toggle()
 
     def update_translation_status(self, is_translated: bool) -> None:
         if is_translated:
@@ -606,6 +660,9 @@ class ModListItemInner(QWidget):
                 .width()
                 + 6
             )
+        if not self.order_label.isHidden():
+            # The place in the order stands at the row's end, so the name leaves it its room
+            icon_width += self.order_label.sizeHint().width() + 6
 
         # If only 2 icons (On the left, eg. c#/xml/steam/local etc.) No need for padding.
         padding = 6 if icon_count > 2 else 0
@@ -675,10 +732,7 @@ class ModListItemInner(QWidget):
             self.error_icon_label.setHidden(True)
             self.error_icon_label.setToolTip("")
         if warning_tooltip:
-            soft_warning = bool(item_data.__dict__.get("soft_warning", False))
-            self.warning_icon_label.setPixmap(
-                self._warning_icon_for(soft_warning).pixmap(QSize(20, 20))
-            )
+            self._soft_warning = bool(item_data.__dict__.get("soft_warning", False))
             self.warning_icon_label.setHidden(False)
             self.warning_icon_label.setToolTip(warning_tooltip)
         else:  # Hide the warning icon if no warning tool tip text
@@ -726,11 +780,17 @@ class ModListItemInner(QWidget):
         if self.settings.mod_list_startup_impact and startup_impact_s is not None:
             self.startup_impact_label.setText(format_impact(startup_impact_s))
             if startup_impact_s >= IMPACT_HIGH_THRESHOLD_S:
-                self.startup_impact_label.setStyleSheet("color: #d9534f;")
+                self.startup_impact_label.setStyleSheet(
+                    shown_stylesheet("color: #d9534f;")
+                )
             elif startup_impact_s >= IMPACT_WARN_THRESHOLD_S:
-                self.startup_impact_label.setStyleSheet("color: #f0ad4e;")
+                self.startup_impact_label.setStyleSheet(
+                    shown_stylesheet("color: #f0ad4e;")
+                )
             else:
-                self.startup_impact_label.setStyleSheet("color: #5cb85c;")
+                self.startup_impact_label.setStyleSheet(
+                    shown_stylesheet("color: #5cb85c;")
+                )
             self.startup_impact_label.setToolTip(
                 item_data.__dict__.get("startup_impact_tooltip", "")
             )
@@ -748,7 +808,7 @@ class ModListItemInner(QWidget):
             self._resize_text_after_icon_toggle()
         # Recalculate the widget label's styling based on item data
         widget_object_name = self.main_label.objectName()
-        if item_data["mod_color"] is not None:
+        if mod_marks.color_of_the_row(self.settings, item_data) is not None:
             self.handle_mod_color_change(item)
             new_widget_object_name = "ListItemLabelCustomColor"
         elif item_data["filtered"]:
@@ -770,10 +830,39 @@ class ModListItemInner(QWidget):
             self.main_label.style().unpolish(self.main_label)
             self.main_label.style().polish(self.main_label)
 
+        self.show_symbol(getattr(item_data, "mod_symbol", None))
+        self.refresh_indicator_icons()
         new_icon_count = self.count_icons(self)
         if new_icon_count != self._last_icon_count:
             self._resize_text_after_icon_toggle(icon_count=new_icon_count)
             self._last_icon_count = new_icon_count
+
+    def show_mod_color(
+        self,
+        color: QColor | None,
+        has_symbol: bool = False,
+        stylesheet: str | None = None,
+    ) -> None:
+        """Record the mod's color and paint it on the row, unless the
+        settings keep a color off the row. `stylesheet` paints what the
+        plain text and background forms cannot, such as a gradient."""
+        self.mod_color = color
+        if color is None or not mod_marks.color_stays_on_the_row(
+            self.settings, has_symbol
+        ):
+            # A color was painted with a stylesheet, so it is cleared the same way
+            self.setStyleSheet("")
+            return
+        if stylesheet is None:
+            name = shown_color(color).name()
+            if self.settings.color_background_instead_of_text_toggle:
+                stylesheet = f"background: {name};"
+            else:
+                stylesheet = f"color: {name};"
+        else:
+            # A stylesheet built elsewhere carries stored colors too, so it is corrected as well
+            stylesheet = shown_stylesheet(stylesheet)
+        self.setStyleSheet(stylesheet)
 
     def handle_mod_color_change(
         self, item: CustomListWidgetItem | None = None, init: bool = False
@@ -786,43 +875,59 @@ class ModListItemInner(QWidget):
         :param init: bool, if running inside __init__ method, uses class attribute.
 
         """
-        new_mod_color_name: str | None = None
-        if self.settings.color_background_instead_of_text_toggle:
-            # Color background
-            if init:
-                if self.mod_color:
-                    new_mod_color_name = self.mod_color.name()
-                    self.setStyleSheet(f"background: {new_mod_color_name};")
-            elif item:
-                item_data = item.data(Qt.ItemDataRole.UserRole)
-                new_mod_color_name = item_data["mod_color"].name()
-                self.mod_color = item_data[
-                    "mod_color"
-                ]  # Update mod color in ModListItemInner
-                self.setStyleSheet(f"background: {new_mod_color_name};")
-        else:
-            # Color text
-            if init:
-                if self.mod_color:
-                    new_mod_color_name = self.mod_color.name()
-                    self.setStyleSheet(f"color: {new_mod_color_name};")
-            elif item:
-                item_data = item.data(Qt.ItemDataRole.UserRole)
-                new_mod_color_name = item_data["mod_color"].name()
-                self.mod_color = item_data[
-                    "mod_color"
-                ]  # Update mod color in ModListItemInner
-                self.setStyleSheet(f"color: {new_mod_color_name};")
+        if init:
+            self.show_mod_color(self.mod_color, has_symbol=self._symbol is not None)
+        elif item is not None:
+            item_data = item.data(Qt.ItemDataRole.UserRole)
+            has_symbol = bool(getattr(item_data, "mod_symbol", None))
+            color = mod_marks.color_of_the_row(self.settings, item_data)
+            if mod_marks.color_moves_to_the_symbol(self.settings, has_symbol):
+                color = mod_marks.color_on_the_symbol(self.settings, item_data)
+            self.show_mod_color(color, has_symbol=has_symbol)
 
     def handle_mod_color_reset(self) -> None:
         """
         Reset mod color to default (Background or Text) for *ModListItemInner*.
         """
-        # Need to reset custom colors this way because the color is set using setStyleSheet
-        # After reseting, the behavior for unpolish() and polish() works as expected
-        self.setStyleSheet("")
-        # Update ModListItemInner color
-        self.mod_color = None
+        self.show_mod_color(None)
+
+    def show_symbol(self, symbol: str | None) -> None:
+        """Show the mod's symbol before its name, in the color of the
+        name or, with Colored Symbols, in the mod's own color. Hide it
+        when the mod carries none or the Sorting Method hides symbols."""
+        self._symbol = symbol or None
+        if not symbol or not mod_marks.symbols_are_shown(self.settings):
+            self.symbol_label.setHidden(True)
+            return
+        icon = symbol_icon(symbol, self._symbol_color(), 20)
+        if icon is None:
+            self.symbol_label.setHidden(True)
+            return
+        self.symbol_label.setPixmap(icon.pixmap(QSize(20, 20)))
+        self.symbol_label.setToolTip(symbol_label(symbol or ""))
+        self.symbol_label.setHidden(False)
+
+    def _symbol_color(self) -> QColor:
+        """The color the row's symbol is drawn in: the mod's own color
+        where it colors the name or has moved onto the symbol, else the
+        color of the name."""
+        color = self.mod_color
+        has_symbol = self._symbol is not None
+        # A gradient paints a background, no color of its own, so a symbol never takes its color
+        if (
+            color is not None
+            and color.alpha() > 0
+            and (
+                mod_marks.color_moves_to_the_symbol(self.settings, has_symbol)
+                or (
+                    mod_marks.color_stays_on_the_row(self.settings, has_symbol)
+                    and not self.settings.color_background_instead_of_text_toggle
+                )
+            )
+        ):
+            return shown_color(QColor(color))
+        self.main_label.ensurePolished()
+        return self.main_label.palette().color(QPalette.ColorRole.WindowText)
 
     def update_tags_label(self, tags: list[str] | None = None) -> None:
         if tags is None:
@@ -1196,6 +1301,21 @@ class ModListIcons:
         return cls._clear_icon
 
 
+# Every status icon at the size a row shows it, corrected and scaled once
+_INDICATORS: dict[int, QPixmap] = {}
+
+
+def _indicator_pixmap(icon: QIcon) -> QPixmap:
+    """A status icon at the size a row shows it, its colors corrected for
+    the color vision deficiency in effect."""
+    shown = shown_icon(icon)
+    pixmap = _INDICATORS.get(shown.cacheKey())
+    if pixmap is None:
+        pixmap = shown.pixmap(QSize(20, 20))
+        _INDICATORS[shown.cacheKey()] = pixmap
+    return pixmap
+
+
 class ModListMimeData(QMimeData):
     """Drag payload holding the dragged items' UserRole data as Python objects.
 
@@ -1206,6 +1326,86 @@ class ModListMimeData(QMimeData):
     def __init__(self, item_data: list[Any]) -> None:
         super().__init__()
         self.item_data = item_data
+
+
+# A deletion action's id is this prefix and the name of the function that runs it
+DELETION_ACTION_PREFIX = "delete."
+
+# The answer of an action nobody has asked about yet
+_NOT_ASKED: Any = object()
+
+
+class ContextAction(StrEnum):
+    """The context menu's actions, each known by an id that is the same in
+    every language."""
+
+    OPEN_FOLDER = "open_folder"
+    OPEN_FOLDER_IN_TEXT_EDITOR = "open_folder_in_text_editor"
+    CHANGE_COLOR = "change_color"
+    RESET_COLOR = "reset_color"
+    CHANGE_SYMBOL = "change_symbol"
+    RESET_SYMBOL = "reset_symbol"
+    ADD_TAGS = "add_tags"
+    REPLACE_TAGS = "replace_tags"
+    REMOVE_TAGS = "remove_tags"
+    OPEN_URL = "open_url"
+    OPEN_IN_STEAM = "open_in_steam"
+    FIND_TRANSLATIONS = "find_translations"
+    TOGGLE_WARNING = "toggle_warning"
+    COPY_PACKAGE_ID = "copy_package_id"
+    COPY_URL = "copy_url"
+    EDIT_RULES = "edit_rules"
+    UPDATE_WITH_GIT = "update_with_git"
+    CONVERT_LOCAL_TO_STEAMCMD = "convert_local_to_steamcmd"
+    CONVERT_STEAMCMD_TO_LOCAL = "convert_steamcmd_to_local"
+    CONVERT_WORKSHOP_TO_LOCAL = "convert_workshop_to_local"
+    REDOWNLOAD_WITH_STEAMCMD = "redownload_with_steamcmd"
+    RESUBSCRIBE_WITH_STEAM = "resubscribe_with_steam"
+    UNSUBSCRIBE_WITH_STEAM = "unsubscribe_with_steam"
+    ADD_TO_STEAMDB_BLACKLIST = "add_to_steamdb_blacklist"
+    REMOVE_FROM_STEAMDB_BLACKLIST = "remove_from_steamdb_blacklist"
+    ADD_DIVIDER = "add_divider"
+
+
+@dataclass
+class ContextTargets:
+    """What the context menu and its actions need to know about the mods
+    they are offered for."""
+
+    items: list[CustomListWidgetItem] = field(default_factory=list)
+    # Each item's uuid, in step with the items
+    uuids: list[str] = field(default_factory=list)
+    # The one mod's metadata while exactly one is selected
+    single: dict[str, Any] | None = None
+    # Whether every selected mod has its warning toggled off
+    warnings_toggled: bool = True
+    has_url: bool = False
+    git_paths: list[str] = field(default_factory=list)
+    # A local mod's folder name by the publishedfileid SteamCMD knows it under
+    local_to_steamcmd: dict[str, str] = field(default_factory=dict)
+    steamcmd_mod_paths: list[str] = field(default_factory=list)
+    steamcmd_publishedfileid_to_name: dict[str, str] = field(default_factory=dict)
+    steam_mod_paths: list[str] = field(default_factory=list)
+    steam_publishedfileid_to_name: dict[str, str] = field(default_factory=dict)
+    steamdb_add_blacklist: str | None = None
+    steamdb_remove_blacklist: str | None = None
+
+    @property
+    def multiple(self) -> bool:
+        """Whether more than one mod is selected."""
+        return len(self.items) > 1
+
+    def warnings_to_toggle(self) -> frozenset[str]:
+        """The mods whose warning a toggle flips: when every selected mod
+        has its warning off they all flip back on, otherwise the ones still
+        on flip off."""
+        if not self.multiple or self.warnings_toggled:
+            return frozenset(self.uuids)
+        return frozenset(
+            uuid
+            for item, uuid in zip(self.items, self.uuids)
+            if not item.data(Qt.ItemDataRole.UserRole)["warning_toggled"]
+        )
 
 
 class ModListWidget(QListWidget):
@@ -1237,6 +1437,8 @@ class ModListWidget(QListWidget):
     key_press_signal = Signal(str)
     list_update_signal = Signal(str)
     mod_info_signal = Signal(str, CustomListWidgetItem)
+    # Carries the item whose row widget the list has just made
+    widget_made = Signal(CustomListWidgetItem)
     recalculate_warnings_signal = Signal()
     refresh_signal = Signal()
     # jscpd:ignore-end
@@ -1771,8 +1973,8 @@ class ModListWidget(QListWidget):
         """
         https://doc.qt.io/qtforpython/overviews/eventsandfilters.html
 
-        Takes source object and filters an event at the ListWidget level, executes
-        an action based on a per-mod_list_item contextMenu
+        Takes source object and filters an event at the ListWidget level, shows
+        the context menu of the selected mods and runs the action chosen in it
 
         :param object: the source object returned from the event
         :param event: the QEvent type
@@ -1793,1022 +1995,856 @@ class ModListWidget(QListWidget):
             if getattr(item_data, "is_divider", False):
                 return self._show_divider_context_menu(item, item_data, pos_local)
 
-            # Otherwise, begin calculation
+            # Otherwise, show the menu of the selected mods
             logger.info("USER ACTION: Open right-click mod_list_item contextMenu")
-
-            # GIT MOD PATHS
-            # A list of git mod paths to update
-            git_paths = []
-
-            # LOCAL MOD CONVERSIONS
-            # A dict to track local mod folder name -> publishedfileid
-            local_steamcmd_name_to_publishedfileid = {}
-
-            # STEAMCMD MOD PFIDS
-            # A set to track any SteamCMD pfids to purge from acf data
-            steamcmd_acf_pfid_purge: set[str] = set()
-            # A list to track any SteamCMD mod paths
-            steamcmd_mod_paths = []
-            # A dict to track any SteamCMD mod publishedfileids -> name
-            steamcmd_publishedfileid_to_name = {}
-
-            # STEAM SUBSCRIBE/UNSUBSCRIBE
-            # A list to track any workshop mod paths
-            steam_mod_paths = []
-            # A list to track any workshop mod publishedfileids
-            steam_publishedfileid_to_name = {}
-
-            # STEAMDB BLACKLIST
-            # A list to track any publishedfileids we want to blacklist / remove from blacklist
-            steamdb_add_blacklist = None
-            steamdb_remove_blacklist = None
-
-            # Define our QMenu & QActions
-            context_menu = QMenu()
-            # Open folder action
-            open_folder_action = None
-            # Open folder in text editor action
-            open_folder_text_editor_action = None
-            # Open URL in browser action
-            open_url_browser_action = None
-            # Open URL in Steam
-            open_mod_steam_action = None
-            # Copy to clipboard actions
-            copy_packageid_to_clipboard_action = None
-            copy_url_to_clipboard_action = None
-            # Edit mod rules
-            edit_mod_rules_action = None
-            # Toggle warning action
-            toggle_warning_action = None
-            # Blacklist SteamDB options
-            add_to_steamdb_blacklist_action = None
-            remove_from_steamdb_blacklist_action = None
-            # Convert SteamCMD -> local
-            convert_steamcmd_local_action = None
-            # Convert local -> SteamCMD
-            convert_local_steamcmd_action = None
-            # Convert Workshop -> local
-            convert_workshop_local_action = None
-            # Update/Re-download/re-subscribe git/steamcmd/steam mods
-            re_git_action = None
-            re_steamcmd_action = None
-            re_steam_action = None
-            # Unsubscribe mod
-            unsubscribe_mod_steam_action = None
-            # Change mod color
-            change_mod_color_action = None
-            # Reset mod color
-            reset_mod_color_action = None
-            # Tags
-            add_mod_tags_action = None
-            replace_mod_tags_action = None
-            remove_mod_tags_action = None
-            # Find translation mods
-            find_translation_action = None
-            # Disable all warnings by default
-            all_warnings_toggled = False
-            # Get all selected CustomListWidgetItems
-            selected_items = self.selectedItems()
-            # Track all paths selected
-            all_selected_paths: dict[int, str] = {}
-            # Single item selected
-            if len(selected_items) == 1:
-                logger.debug(f"{len(selected_items)} items selected")
-                source_item = selected_items[0]
-                if type(source_item) is CustomListWidgetItem:
-                    item_data = source_item.data(Qt.ItemDataRole.UserRole)
-                    uuid = item_data["path"]
-                    all_selected_paths[0] = uuid
-                    # Retrieve metadata
-                    mod = self.metadata_controller.get_mod(uuid)
-                    if mod is None:
-                        return False
-                    mod_metadata = self._mod_to_context_dict(mod)
-                    mod_data_source = mod_metadata.get("data_source")
-                    # Open folder action text
-                    open_folder_action = QAction()
-                    open_folder_action.setText(self.tr("Open folder"))
-                    # Open folder in text editor text
-                    if self.settings.text_editor_location:
-                        open_folder_text_editor_action = QAction()
-                        open_folder_text_editor_action.setText(
-                            self.tr("Open folder in text editor")
-                        )
-                    # Change mod color action
-                    change_mod_color_action = QAction()
-                    change_mod_color_action.setText(self.tr("Change mod color"))
-                    reset_mod_color_action = QAction()
-                    reset_mod_color_action.setText(self.tr("Reset mod color"))
-
-                    add_mod_tags_action = QAction()
-                    add_mod_tags_action.setText(self.tr("Add new tags..."))
-                    replace_mod_tags_action = QAction()
-                    replace_mod_tags_action.setText(self.tr("Replace all tags..."))
-                    remove_mod_tags_action = QAction()
-                    remove_mod_tags_action.setText(self.tr("Remove all tags"))
-
-                    # If we have a "url" or "steam_url"
-                    if mod_metadata.get("url") or mod_metadata.get("steam_url"):
-                        open_url_browser_action = QAction()
-                        # jscpd:ignore-start
-                        open_url_browser_action.setText(self.tr("Open URL in browser"))
-                        copy_url_to_clipboard_action = QAction()
-                        copy_url_to_clipboard_action.setText(
-                            self.tr("Copy URL to clipboard")
-                        )
-                    # If we have a "steam_uri"
-                    if (
-                        mod_metadata.get("steam_uri")
-                        and self.settings.instances[
-                            self.settings.current_instance
-                        ].steam_client_integration
-                    ):
-                        open_mod_steam_action = QAction()
-                        # jscpd:ignore-end
-                        open_mod_steam_action.setText(self.tr("Open mod in Steam"))
-                    # Conversion options (SteamCMD <-> local) + re-download (local mods found in SteamDB and SteamCMD)
-                    if mod_data_source == "local":
-                        mod_name = mod_metadata.get("name")
-                        mod_folder_name = mod_metadata["folder"]
-                        mod_folder_path = mod_metadata["path"]
-                        publishedfileid = mod_metadata.get("publishedfileid", "")
-                        if not isinstance(publishedfileid, str):
-                            logger.error(
-                                f"Invalid publishedfileid type: {publishedfileid} for {mod_name}"
-                            )
-                            publishedfileid = ""
-
-                        _steam_db = self.metadata_controller.steam_db
-                        _steam_db_db = _steam_db.database if _steam_db else {}
-                        if not mod_metadata.get("steamcmd") and (
-                            _steam_db_db
-                            and publishedfileid
-                            and publishedfileid in _steam_db_db
-                        ):
-                            local_steamcmd_name_to_publishedfileid[mod_folder_name] = (
-                                publishedfileid
-                            )
-                            # Convert local mods -> steamcmd
-                            convert_local_steamcmd_action = QAction()
-                            convert_local_steamcmd_action.setText(
-                                self.tr("Convert local mod to SteamCMD")
-                            )
-                        if mod_metadata.get("steamcmd"):
-                            steamcmd_mod_paths.append(mod_folder_path)
-                            steamcmd_publishedfileid_to_name[publishedfileid] = mod_name
-                            # Convert steamcmd mods -> local
-                            convert_steamcmd_local_action = QAction()
-                            convert_steamcmd_local_action.setText(
-                                self.tr("Convert SteamCMD mod to local")
-                            )
-                            # Re-download steamcmd mods
-                            re_steamcmd_action = QAction()
-                            re_steamcmd_action.setText(
-                                self.tr("Re-download mod with SteamCMD")
-                            )
-                        # Update local mods that contain git repos that are not steamcmd mods
-                        if not mod_metadata.get("steamcmd") and mod_metadata.get(
-                            "git_repo"
-                        ):
-                            git_paths.append(mod_folder_path)
-                            re_git_action = QAction()
-                            re_git_action.setText(self.tr("Update mod with git"))
-                    # If Workshop, and pfid, allow Steam actions
-                    if mod_data_source == "workshop" and mod_metadata.get(
-                        "publishedfileid"
-                    ):
-                        mod_name = mod_metadata.get("name")
-                        mod_folder_path = mod_metadata["path"]
-                        publishedfileid = mod_metadata["publishedfileid"]
-                        steam_mod_paths.append(mod_folder_path)
-                        steam_publishedfileid_to_name[publishedfileid] = mod_name
-                        # Convert steam mods -> local
-                        convert_workshop_local_action = QAction()
-                        convert_workshop_local_action.setText(
-                            self.tr("Convert Steam mod to local")
-                        )
-                        # Only enable subscription actions if user has enabled Steam client integration
-                        if self.settings.instances[
-                            self.settings.current_instance
-                        ].steam_client_integration:
-                            # Re-subscribe steam mods
-                            re_steam_action = QAction()
-                            re_steam_action.setText(
-                                self.tr("Re-subscribe mod with Steam")
-                            )
-                            # Unsubscribe steam mods
-                            unsubscribe_mod_steam_action = QAction()
-                            unsubscribe_mod_steam_action.setText(
-                                self.tr("Unsubscribe mod with Steam")
-                            )
-                    # SteamDB blacklist options
-                    steam_db = self.metadata_controller.steam_db
-                    steam_db_database = steam_db.database if steam_db else {}
-                    if steam_db_database and mod_metadata.get("publishedfileid"):
-                        publishedfileid = mod_metadata["publishedfileid"]
-                        steam_entry = steam_db_database.get(publishedfileid)
-                        if steam_entry and steam_entry.blacklist:
-                            steamdb_remove_blacklist = publishedfileid
-                            remove_from_steamdb_blacklist_action = QAction()
-                            remove_from_steamdb_blacklist_action.setText(
-                                self.tr("Remove mod from SteamDB blacklist")
-                            )
-                        else:
-                            steamdb_add_blacklist = publishedfileid
-                            add_to_steamdb_blacklist_action = QAction()
-                            add_to_steamdb_blacklist_action.setText(
-                                self.tr("Add mod to SteamDB blacklist")
-                            )
-                    # Copy packageId to clipboard
-                    copy_packageid_to_clipboard_action = QAction()
-                    copy_packageid_to_clipboard_action.setText(
-                        self.tr("Copy packageId to clipboard")
-                    )
-                    # Edit mod rules with Rule Editor (only for individual mods)
-                    edit_mod_rules_action = QAction()
-                    edit_mod_rules_action.setText(self.tr("Edit mod with Rule Editor"))
-                    # Ignore error action
-                    toggle_warning_action = QAction()
-                    toggle_warning_action.setText(self.tr("Toggle warning"))
-                    package_id = mod_metadata.get("packageid")
-                    if package_id and item_data["warning_toggled"]:
-                        toggle_warning_action.setCheckable(True)
-                        toggle_warning_action.setChecked(True)
-                    # Find translation action (only for single mod selection)
-                    if package_id:
-                        find_translation_action = QAction()
-                        find_translation_action.setText(self.tr("Find translations"))
-            # Multiple items selected
-            elif len(selected_items) > 1:  # Multiple items selected
-                all_warnings_toggled = True
-                for item_idx, source_item in enumerate(selected_items):
-                    if type(source_item) is CustomListWidgetItem:
-                        item_data = source_item.data(Qt.ItemDataRole.UserRole)
-                        if getattr(item_data, "is_divider", False):
-                            continue
-                        uuid = item_data["path"]
-                        all_selected_paths[item_idx] = uuid
-                        # Retrieve metadata
-                        mod = self.metadata_controller.get_mod(uuid)
-                        if mod is None:
-                            continue
-                        mod_metadata = self._mod_to_context_dict(mod)
-                        if all_warnings_toggled:
-                            package_id = mod_metadata.get("packageid")
-                            if package_id and not item_data["warning_toggled"]:
-                                all_warnings_toggled = False
-                        mod_data_source = mod_metadata.get("data_source")
-                        # Open folder action text
-                        open_folder_action = QAction()
-                        open_folder_action.setText(self.tr("Open folder(s)"))
-                        if self.settings.text_editor_location:
-                            open_folder_text_editor_action = QAction()
-                            open_folder_text_editor_action.setText(
-                                self.tr("Open folder(s) in text editor")
-                            )
-                        # Change mod color action
-                        change_mod_color_action = QAction()
-                        change_mod_color_action.setText("Change mod colors")
-                        reset_mod_color_action = QAction()
-                        # jscpd:ignore-start
-                        reset_mod_color_action.setText("Reset mod colors")
-
-                        add_mod_tags_action = QAction()
-                        add_mod_tags_action.setText(self.tr("Add new tags..."))
-                        replace_mod_tags_action = QAction()
-                        replace_mod_tags_action.setText(self.tr("Replace all tags..."))
-                        remove_mod_tags_action = QAction()
-                        remove_mod_tags_action.setText(self.tr("Remove all tags"))
-
-                        # If we have a "url" or "steam_url"
-                        if mod_metadata.get("url") or mod_metadata.get("steam_url"):
-                            open_url_browser_action = QAction()
-                            # jscpd:ignore-end
-                            open_url_browser_action.setText(
-                                self.tr("Open URL(s) in browser")
-                            )
-                        # Conversion options (local <-> SteamCMD)
-                        if mod_data_source == "local":
-                            mod_name = mod_metadata.get("name")
-                            mod_folder_name = mod_metadata["folder"]
-                            mod_folder_path = mod_metadata["path"]
-                            publishedfileid = mod_metadata.get("publishedfileid")
-                            _steam_db_m = self.metadata_controller.steam_db
-                            _steam_db_db_m = _steam_db_m.database if _steam_db_m else {}
-                            if not mod_metadata.get("steamcmd") and (
-                                _steam_db_db_m
-                                and publishedfileid
-                                and publishedfileid in _steam_db_db_m
-                            ):
-                                local_steamcmd_name_to_publishedfileid[
-                                    mod_folder_name
-                                ] = publishedfileid
-                                # Convert local mods -> steamcmd
-                                if not convert_local_steamcmd_action:
-                                    convert_local_steamcmd_action = QAction()
-                                    convert_local_steamcmd_action.setText(
-                                        self.tr("Convert local mod(s) to SteamCMD")
-                                    )
-                            if mod_metadata.get("steamcmd"):
-                                steamcmd_mod_paths.append(mod_folder_path)
-                                steamcmd_publishedfileid_to_name[publishedfileid] = (
-                                    mod_name
-                                )
-                                # Convert steamcmd mods -> local
-                                if not convert_steamcmd_local_action:
-                                    convert_steamcmd_local_action = QAction()
-                                    convert_steamcmd_local_action.setText(
-                                        self.tr("Convert SteamCMD mod(s) to local")
-                                    )
-                                # Re-download steamcmd mods
-                                if not re_steamcmd_action:
-                                    re_steamcmd_action = QAction()
-                                    re_steamcmd_action.setText(
-                                        self.tr("Re-download mod(s) with SteamCMD")
-                                    )
-                            # Update git mods if local mod with git repo, but not steamcmd
-                            if not mod_metadata.get("steamcmd") and mod_metadata.get(
-                                "git_repo"
-                            ):
-                                git_paths.append(mod_folder_path)
-                                if not re_git_action:
-                                    re_git_action = QAction()
-                                    re_git_action.setText(
-                                        self.tr("Update mod(s) with git")
-                                    )
-                        # No "Edit mod rules" when multiple selected
-                        # Toggle warning
-                        if item_idx == len(selected_items) - 1:
-                            toggle_warning_action = QAction()
-                            toggle_warning_action.setText(self.tr("Toggle warning(s)"))
-                            toggle_warning_action.setCheckable(True)
-                            toggle_warning_action.setChecked(all_warnings_toggled)
-                        # If Workshop, and pfid, allow Steam actions
-                        if mod_data_source == "workshop" and mod_metadata.get(
-                            "publishedfileid"
-                        ):
-                            mod_name = mod_metadata.get("name")
-                            mod_folder_path = mod_metadata["path"]
-                            publishedfileid = mod_metadata["publishedfileid"]
-                            steam_mod_paths.append(mod_folder_path)
-                            steam_publishedfileid_to_name[publishedfileid] = mod_name
-                            # Convert steam mods -> local
-                            if not convert_workshop_local_action:
-                                convert_workshop_local_action = QAction()
-                                convert_workshop_local_action.setText(
-                                    self.tr("Convert Steam mod(s) to local")
-                                )
-                            # Only enable subscription actions if user has enabled Steam client integration
-                            if self.settings.instances[
-                                self.settings.current_instance
-                            ].steam_client_integration:
-                                # Re-subscribe steam mods
-                                if not re_steam_action:
-                                    re_steam_action = QAction()
-                                    re_steam_action.setText(
-                                        self.tr("Re-subscribe mod(s) with Steam")
-                                    )
-                                # Unsubscribe steam mods
-                                if not unsubscribe_mod_steam_action:
-                                    unsubscribe_mod_steam_action = QAction()
-                                    unsubscribe_mod_steam_action.setText(
-                                        self.tr("Unsubscribe mod(s) with Steam")
-                                    )
-                        # No SteamDB blacklist options when multiple selected
-            # Put together our contextMenu
-            if open_folder_action:
-                context_menu.addAction(open_folder_action)
-            if open_folder_text_editor_action:
-                context_menu.addAction(open_folder_text_editor_action)
-            if change_mod_color_action:
-                context_menu.addAction(change_mod_color_action)
-            if reset_mod_color_action:
-                context_menu.addAction(reset_mod_color_action)
-
-            if add_mod_tags_action or replace_mod_tags_action or remove_mod_tags_action:
-                tags_menu = QMenu(title=self.tr("Tags"))
-                if add_mod_tags_action:
-                    tags_menu.addAction(add_mod_tags_action)
-                if replace_mod_tags_action:
-                    tags_menu.addAction(replace_mod_tags_action)
-                if remove_mod_tags_action:
-                    tags_menu.addAction(remove_mod_tags_action)
-                context_menu.addMenu(tags_menu)
-
-            if open_url_browser_action:
-                context_menu.addAction(open_url_browser_action)
-            if open_mod_steam_action:
-                context_menu.addAction(open_mod_steam_action)
-            if find_translation_action:
-                context_menu.addAction(find_translation_action)
-            if toggle_warning_action:
-                context_menu.addAction(toggle_warning_action)
-
-            context_menu.addMenu(self.deletion_sub_menu)
-            context_menu.addSeparator()
-            if (
-                copy_packageid_to_clipboard_action
-                or copy_url_to_clipboard_action
-                or edit_mod_rules_action
-                or re_git_action
-            ):
-                misc_options_menu = QMenu(title=self.tr("Miscellaneous options"))
-                if copy_packageid_to_clipboard_action:
-                    clipboard_options_menu = QMenu(title=self.tr("Clipboard options"))
-                    clipboard_options_menu.addAction(copy_packageid_to_clipboard_action)
-                    if copy_url_to_clipboard_action:
-                        clipboard_options_menu.addAction(copy_url_to_clipboard_action)
-                    misc_options_menu.addMenu(clipboard_options_menu)
-                if edit_mod_rules_action:
-                    misc_options_menu.addAction(edit_mod_rules_action)
-                if re_git_action:
-                    misc_options_menu.addAction(re_git_action)
-                context_menu.addMenu(misc_options_menu)
-            if (
-                convert_local_steamcmd_action
-                or convert_steamcmd_local_action
-                or convert_workshop_local_action
-                or re_steamcmd_action
-                or re_steam_action
-                or unsubscribe_mod_steam_action
-                or add_to_steamdb_blacklist_action
-                or remove_from_steamdb_blacklist_action
-            ):
-                local_folder = self.settings.instances[
-                    self.settings.current_instance
-                ].local_folder
-                workshop_actions_menu = QMenu(title=self.tr("Workshop mods options"))
-                if local_folder and convert_local_steamcmd_action:
-                    workshop_actions_menu.addAction(convert_local_steamcmd_action)
-                if local_folder and convert_steamcmd_local_action:
-                    workshop_actions_menu.addAction(convert_steamcmd_local_action)
-                if local_folder and convert_workshop_local_action:
-                    workshop_actions_menu.addAction(convert_workshop_local_action)
-                if re_steamcmd_action:
-                    workshop_actions_menu.addAction(re_steamcmd_action)
-                if re_steam_action:
-                    workshop_actions_menu.addAction(re_steam_action)
-                if unsubscribe_mod_steam_action:
-                    workshop_actions_menu.addAction(unsubscribe_mod_steam_action)
-                if (
-                    add_to_steamdb_blacklist_action
-                    or remove_from_steamdb_blacklist_action
-                ):
-                    workshop_actions_menu.addSeparator()
-                if add_to_steamdb_blacklist_action:
-                    workshop_actions_menu.addAction(add_to_steamdb_blacklist_action)
-                if remove_from_steamdb_blacklist_action:
-                    workshop_actions_menu.addAction(
-                        remove_from_steamdb_blacklist_action
-                    )
-                context_menu.addMenu(workshop_actions_menu)
-            # Divider option (active list only)
-            add_divider_action = None
-            if self.list_type == "Active":
-                context_menu.addSeparator()
-                add_divider_action = QAction()
-                add_divider_action.setText(self.tr("Add divider here"))
-                context_menu.addAction(add_divider_action)
-            # Execute QMenu and return it's ACTION
-            action = context_menu.exec_(self.mapToGlobal(pos_local))
-            if action:  # Handle the action for all selected items
-                if action == add_divider_action:
-                    row = self.row(item)
-                    name, ok = QInputDialog.getText(
-                        self,
-                        self.tr("Add Divider"),
-                        self.tr("Divider name:"),
-                    )
-                    if ok and name.strip():
-                        self.add_divider(row, name.strip())
-                    return True
-                if (  # ACTION: Update git mod(s)
-                    action == re_git_action and len(git_paths) > 0
-                ):
-                    # Prompt user
-                    answer = show_dialogue_conditional(
-                        title=self.tr("Are you sure?"),
-                        text=self.tr(
-                            "You have selected {len} git mods to be updated."
-                        ).format(len=len(git_paths)),
-                        information=self.tr("Do you want to proceed?"),
-                    )
-                    if answer == QMessageBox.StandardButton.Yes:
-                        logger.debug(f"Updating {len(git_paths)} git mod(s)")
-                        self.update_git_mods_signal.emit(git_paths)
-                    return True
-                elif (  # ACTION: Convert local mod(s) -> SteamCMD
-                    action == convert_local_steamcmd_action
-                    and len(local_steamcmd_name_to_publishedfileid) > 0
-                ):
-                    local_folder = self.settings.instances[
-                        self.settings.current_instance
-                    ].local_folder
-                    for (
-                        folder_name,
-                        publishedfileid,
-                    ) in local_steamcmd_name_to_publishedfileid.items():
-                        original_mod_path = str(Path(local_folder) / folder_name)
-                        renamed_mod_path = str(Path(local_folder) / publishedfileid)
-                        if os.path.exists(original_mod_path):
-                            if not os.path.exists(renamed_mod_path):
-                                try:
-                                    os.rename(original_mod_path, renamed_mod_path)
-                                    logger.debug(
-                                        f'Successfully "converted" local mod -> SteamCMD by renaming from {folder_name} -> {publishedfileid}'
-                                    )
-                                except Exception as e:
-                                    stacktrace = format_exc()
-                                    logger.error(
-                                        f"Failed to convert mod: {original_mod_path} - {e}"
-                                    )
-                                    logger.error(stacktrace)
-                            else:
-                                logger.warning(
-                                    f"Failed to convert mod! Destination already exists: {renamed_mod_path}"
-                                )
-                    return self._schedule_deferred_refresh()
-                elif (  # ACTION: Convert SteamCMD mod(s) -> local
-                    action == convert_steamcmd_local_action
-                    and len(steamcmd_publishedfileid_to_name) > 0
-                ):
-                    local_folder = self.settings.instances[
-                        self.settings.current_instance
-                    ].local_folder
-                    for (
-                        publishedfileid,
-                        mod_name,
-                    ) in steamcmd_publishedfileid_to_name.items():
-                        mod_name = (
-                            sanitize_filename(mod_name)
-                            if mod_name
-                            else f"{publishedfileid}_local"
-                        )
-                        original_mod_path = str(Path(local_folder) / publishedfileid)
-                        renamed_mod_path = str(Path(local_folder) / mod_name)
-                        if os.path.exists(original_mod_path):
-                            if not os.path.exists(renamed_mod_path):
-                                try:
-                                    os.rename(original_mod_path, renamed_mod_path)
-                                    logger.debug(
-                                        f'Successfully "converted" SteamCMD mod by renaming from {publishedfileid} -> {mod_name}'
-                                    )
-                                except Exception as e:
-                                    stacktrace = format_exc()
-                                    logger.error(
-                                        f"Failed to convert mod: {original_mod_path} - {e}"
-                                    )
-                                    logger.error(stacktrace)
-                            else:
-                                logger.warning(
-                                    f"Failed to convert mod! Destination already exists: {renamed_mod_path}"
-                                )
-                    return self._schedule_deferred_refresh()
-                elif (  # ACTION: Re-download SteamCMD mod(s)
-                    action == re_steamcmd_action
-                    and len(steamcmd_publishedfileid_to_name.keys()) > 0
-                ):
-                    logger.debug(
-                        f"Selected mods for deleting + redownloading: {steamcmd_publishedfileid_to_name}"
-                    )
-                    steamcmd_publishedfileid_to_redownload = (
-                        steamcmd_publishedfileid_to_name.keys()
-                    )
-                    logger.debug(
-                        f"Selected publishedfileid for deleting + redownloading: {steamcmd_publishedfileid_to_redownload}"
-                    )
-                    # Prompt user
-                    answer = show_dialogue_conditional(
-                        title=self.tr("Are you sure?"),
-                        text=self.tr(
-                            "You have selected {len} mods for deletion + re-download."
-                        ).format(len=len(steamcmd_publishedfileid_to_redownload)),
-                        information=self.tr(
-                            "<br>This operation will recursively delete all mod files, except for .dds textures found, "
-                            + "and attempt to re-download the mods via SteamCMD. Do you want to proceed?"
-                        ),
-                    )
-                    if answer == QMessageBox.StandardButton.Yes:
-                        logger.debug(
-                            f"Deleting + redownloading {len(steamcmd_publishedfileid_to_redownload)} SteamCMD mod(s)"
-                        )
-                        for path in steamcmd_mod_paths:
-                            # Delete all files except .dds
-                            delete_files_except_extension(
-                                directory=path, extension=".dds"
-                            )
-                            # Calculate SteamCMD mod publishedfileids to purge from acf metadata
-                            steamcmd_acf_pfid_purge = set(
-                                steamcmd_publishedfileid_to_redownload
-                            )
-                        # Purge any deleted SteamCMD mods from acf metadata (only if auto-clear depot cache is enabled)
-                        if steamcmd_acf_pfid_purge:
-                            steamcmd_purge_mods(
-                                metadata_controller=self.metadata_controller,
-                                publishedfileids=steamcmd_acf_pfid_purge,
-                                auto_clear_enabled=self.settings.instances[
-                                    self.settings.current_instance
-                                ].steamcmd_auto_clear_depot_cache,
-                            )
-                        # Emit signal to steamcmd downloader to re-download
-                        logger.debug(
-                            f"Emitting do_steamcmd_download for {list(steamcmd_publishedfileid_to_redownload)}"
-                        )
-                        EventBus().do_steamcmd_download.emit(
-                            list(steamcmd_publishedfileid_to_redownload)
-                        )
-                    return True
-                elif (  # ACTION: Convert Steam mod(s) -> local
-                    action == convert_workshop_local_action
-                    and len(steam_mod_paths) > 0
-                    and len(steam_publishedfileid_to_name) > 0
-                ):
-                    for path in steam_mod_paths:
-                        publishedfileid_from_folder_name = os.path.split(path)[1]
-                        mod_name = steam_publishedfileid_to_name.get(
-                            publishedfileid_from_folder_name
-                        )
-                        if mod_name:
-                            mod_name = sanitize_filename(mod_name)
-                        renamed_mod_path = str(
-                            Path(
-                                self.settings.instances[
-                                    self.settings.current_instance
-                                ].local_folder
-                            )
-                            / (
-                                mod_name
-                                if mod_name
-                                else publishedfileid_from_folder_name
-                            )
-                        )
-                        if os.path.exists(path):
-                            try:
-                                if os.path.exists(renamed_mod_path):
-                                    logger.warning(
-                                        "Destination exists. Removing all files except for .dds textures first..."
-                                    )
-                                    delete_files_except_extension(
-                                        directory=renamed_mod_path, extension=".dds"
-                                    )
-                                try:
-                                    copytree(path, renamed_mod_path)
-                                except FileExistsError:
-                                    for root, dirs, files in os.walk(path):
-                                        dest_dir = root.replace(path, renamed_mod_path)
-                                        if not os.path.isdir(dest_dir):
-                                            os.makedirs(dest_dir)
-                                        for file in files:
-                                            src_file = os.path.join(root, file)
-                                            dst_file = os.path.join(dest_dir, file)
-                                            copy2(src_file, dst_file)
-                                logger.debug(
-                                    f'Successfully "converted" Steam mod by copying {publishedfileid_from_folder_name} -> {mod_name} and migrating mod to local mods directory'
-                                )
-                            except Exception as e:
-                                stacktrace = format_exc()
-                                logger.error(f"Failed to convert mod: {path} - {e}")
-                                logger.error(stacktrace)
-                    return self._schedule_deferred_refresh()
-                elif (  # ACTION: Re-subscribe to mod(s) with Steam
-                    action == re_steam_action and len(steam_publishedfileid_to_name) > 0
-                ):
-                    publishedfileids = steam_publishedfileid_to_name.keys()
-                    # Prompt user
-                    answer = show_dialogue_conditional(
-                        title=self.tr("Are you sure?"),
-                        text=self.tr(
-                            "You have selected {len} mods for resubscribe:(unsubscribe + subscribe)."
-                        ).format(len=len(publishedfileids)),
-                        information=self.tr(
-                            "<br>This operation will potentially delete .dds textures leftover. Steam is unreliable for this. Do you want to proceed?"
-                        ),
-                    )
-                    if answer == QMessageBox.StandardButton.Yes:
-                        logger.warning(
-                            f"re-subscribing: (Unsubscribing + subscribing) to {len(publishedfileids)} mod(s)"
-                        )
-                        for path in steam_mod_paths:
-                            delete_files_except_extension(
-                                directory=path, extension=".dds"
-                            )
-                        EventBus().do_steamworks_api_call.emit(
-                            [
-                                "resubscribe",
-                                [int(str_pfid) for str_pfid in publishedfileids],
-                            ]
-                        )
-                    return True
-                elif (  # ACTION: Unsubscribe mod(s) with steam
-                    action == unsubscribe_mod_steam_action
-                    and len(steam_publishedfileid_to_name) > 0
-                ):
-                    publishedfileids = steam_publishedfileid_to_name.keys()
-                    # Prompt user
-                    answer = show_dialogue_conditional(
-                        title=self.tr("Are you sure?"),
-                        text=self.tr(
-                            "You have selected {len} mods for unsubscribe."
-                        ).format(len=len(publishedfileids)),
-                        information=self.tr("<br>Do you want to proceed?"),
-                    )
-                    if answer == QMessageBox.StandardButton.Yes:
-                        logger.debug(
-                            f"Unsubscribing from {len(publishedfileids)} mod(s)"
-                        )
-                        EventBus().do_steamworks_api_call.emit(
-                            [
-                                "unsubscribe",
-                                [int(str_pfid) for str_pfid in publishedfileids],
-                            ]
-                        )
-                    return True
-                elif (
-                    action == add_to_steamdb_blacklist_action
-                ):  # ACTION: Blacklist workshop mod in SteamDB
-                    _sdb_add = self.metadata_controller.steam_db
-                    if _sdb_add is None or steamdb_add_blacklist is None:
-                        logger.error(
-                            f"Unable to add mod to SteamDB blacklist: {steamdb_remove_blacklist}"
-                        )
-                        show_warning(
-                            "Warning",
-                            "Unable to add mod to SteamDB blacklist",
-                            "Metadata controller steam_db or steamdb_add_blacklist was None type",
-                            parent=self,
-                        )
-                        return False
-
-                    _bl_entry = _sdb_add.database.get(steamdb_add_blacklist)
-                    _bl_name = (
-                        _bl_entry.steamName if _bl_entry else steamdb_add_blacklist
-                    )
-                    args, ok = QInputDialog.getText(
-                        self,
-                        self.tr("Add comment"),
-                        self.tr(
-                            "Enter a comment providing your reasoning for wanting to blacklist this mod: "
-                        )
-                        + f"{_bl_name}",
-                    )
-                    if ok:
-                        self.steamdb_blacklist_signal.emit(
-                            [steamdb_add_blacklist, True, args]
-                        )
-                    else:
-                        show_warning(
-                            title=self.tr("Unable to add to blacklist"),
-                            text=self.tr(
-                                "Comment was not provided or entry was cancelled. Comments are REQUIRED for this action!"
-                            ),
-                        )
-                    return True
-                elif (
-                    action == remove_from_steamdb_blacklist_action
-                ):  # ACTION: Blacklist workshop mod in SteamDB
-                    _sdb_rm = self.metadata_controller.steam_db
-                    if _sdb_rm is None or steamdb_remove_blacklist is None:
-                        logger.error(
-                            f"Unable to remove mod from SteamDB blacklist: {steamdb_remove_blacklist}"
-                        )
-                        show_warning(
-                            "Warning",
-                            "Unable to remove mod from SteamDB blacklist",
-                            "Metadata controller steam_db or steamdb_remove_blacklist was None type",
-                            parent=self,
-                        )
-                        return False
-
-                    _rm_entry = _sdb_rm.database.get(steamdb_remove_blacklist)
-                    _rm_name = (
-                        _rm_entry.steamName if _rm_entry else steamdb_remove_blacklist
-                    )
-                    answer = show_dialogue_conditional(
-                        title=self.tr("Are you sure?"),
-                        text=self.tr("This will remove the selected mod, ")
-                        + f"{_rm_name}, "
-                        + "from your configured Steam DB blacklist."
-                        + "<br>Do you want to proceed?",
-                    )
-                    if answer == QMessageBox.StandardButton.Yes:
-                        self.steamdb_blacklist_signal.emit(
-                            [steamdb_remove_blacklist, False]
-                        )
-                    return True
-
-                if action in [add_mod_tags_action, replace_mod_tags_action]:
-                    selected_uuids = list(all_selected_paths.values())
-                    existing_selected_tags = self.get_common_selected_tags(
-                        selected_uuids
-                    )
-
-                    tag_dialog = TagEditDialog(
-                        settings=self.settings,
-                        title=(
-                            self.tr("Replace tags")
-                            if action == replace_mod_tags_action
-                            else self.tr("Add tags")
-                        ),
-                        existing_selected_tags=existing_selected_tags,
-                        parent=self,
-                    )
-
-                    if tag_dialog.exec() == QDialog.DialogCode.Accepted:
-                        tags = tag_dialog.selected_tags()
-
-                        for selected_uuid in selected_uuids:
-                            if action == replace_mod_tags_action:
-                                auxdb_replace_mod_tags(
-                                    self.settings,
-                                    selected_uuid,
-                                    tags,
-                                )
-                            else:
-                                auxdb_add_mod_tags(
-                                    self.settings,
-                                    selected_uuid,
-                                    tags,
-                                )
-
-                            self.refresh_mod_tags_for_uuid(selected_uuid)
-
-                        if action == replace_mod_tags_action:
-                            auxdb_cleanup_unused_tags(self.settings)
-
-                        self.tags_changed_signal.emit()
-                        return True
-                    return True
-
-                if action == remove_mod_tags_action:
-                    selected_uuids = list(all_selected_paths.values())
-                    for selected_uuid in selected_uuids:
-                        auxdb_remove_mod_tags(self.settings, selected_uuid)
-                        self.refresh_mod_tags_for_uuid(selected_uuid)
-                    auxdb_cleanup_unused_tags(self.settings)
-                    self.tags_changed_signal.emit()
-                    return True
-                # If user is changing mod color, display color picker once no matter how many mods are selected
-                invalid_color = True
-                new_color = QColor()
-                if action == change_mod_color_action:
-                    color_dlg = QColorDialog(
-                        options=QColorDialog.ColorDialogOption.DontUseNativeDialog
-                    )
-                    self.SetUserCustomColors(color_dlg)
-                    new_color = color_dlg.getColor()
-                    self.SaveUserCustomColors(color_dlg)
-                    invalid_color = not new_color.isValid()
-                if action in self.deletion_sub_menu.actions():
-                    # Deletion menu handles whatever action it was, exit now
-                    return True
-                # Execute action for each selected mod
-                for item_idx, source_item in enumerate(selected_items):
-                    if type(source_item) is CustomListWidgetItem:
-                        item_data = source_item.data(Qt.ItemDataRole.UserRole)
-                        if getattr(item_data, "is_divider", False):
-                            continue
-                        uuid = all_selected_paths[item_idx]
-                        # Retrieve metadata
-                        mod_obj = self.metadata_controller.get_mod(uuid)
-                        if mod_obj is None:
-                            continue
-                        mod_metadata = self._mod_to_context_dict(mod_obj)
-                        mod_data_source = mod_metadata.get("data_source")
-                        mod_path = mod_metadata["path"]
-                        # Toggle warning action
-                        if action == toggle_warning_action:
-                            if len(selected_items) > 1:
-                                # If toggling multiple items, if all of them are already toggled off then toggle back on.
-                                # Otherwise if they are all off or a mix, toggled them all on.
-                                if all_warnings_toggled:
-                                    self.toggle_warning(mod_metadata["packageid"], uuid)
-                                else:
-                                    if not item_data["warning_toggled"]:
-                                        self.toggle_warning(
-                                            mod_metadata["packageid"], uuid
-                                        )
-                            else:
-                                self.toggle_warning(mod_metadata["packageid"], uuid)
-                        elif action == change_mod_color_action and not invalid_color:
-                            if (
-                                len(selected_items) > 1
-                                and item_idx == len(selected_items) - 1
-                            ):
-                                self.change_all_mod_colors(
-                                    list(all_selected_paths.values()), new_color
-                                )
-                            elif len(selected_items) == 1:
-                                self.change_mod_color(uuid, new_color)
-                        elif action == reset_mod_color_action:
-                            if (
-                                len(selected_items) > 1
-                                and item_idx == len(selected_items) - 1
-                            ):
-                                self.reset_all_mod_colors(
-                                    list(all_selected_paths.values())
-                                )
-                            elif len(selected_items) == 1:
-                                self.reset_mod_color(uuid)
-                        # Open folder action
-                        elif action == open_folder_action:  # ACTION: Open folder
-                            if os.path.exists(mod_path):  # If the path actually exists
-                                logger.info(f"Opening folder: {mod_path}")
-                                platform_specific_open(mod_path)
-                        elif (
-                            action == open_folder_text_editor_action
-                        ):  # ACTION: Open folder in text editor
-                            if os.path.exists(mod_path):
-                                logger.info(
-                                    f"Opening folder in text editor: {mod_path}"
-                                )
-                                launch_process(
-                                    self.settings.text_editor_location,
-                                    self.settings.text_editor_folder_arg.split(" ")
-                                    + [mod_path],
-                                    str(AppInfo().application_folder),
-                                )
-
-                        # Open url action
-                        elif (
-                            action == open_url_browser_action
-                        ):  # ACTION: Open URL in browser
-                            if mod_metadata.get("url") or mod_metadata.get(
-                                "steam_url"
-                            ):  # If we have some form of "url" to work with...
-                                url = None
-                                if (
-                                    mod_data_source == "expansion"
-                                    or mod_metadata.get("steamcmd")
-                                    or mod_data_source == "workshop"
-                                ):
-                                    url = mod_metadata.get(
-                                        "steam_url", mod_metadata.get("url")
-                                    )
-                                # jscpd:ignore-start
-                                elif (
-                                    mod_data_source == "local"
-                                    and not mod_metadata.get("steamcmd")
-                                ):
-                                    url = mod_metadata.get(
-                                        "url", mod_metadata.get("steam_url")
-                                    )
-                                if url:
-                                    logger.info(f"Opening url in browser: {url}")
-                                    open_url_browser(url)
-                        # Open Steam URI with Steam action
-                        elif (
-                            action == open_mod_steam_action
-                        ):  # ACTION: Open steam:// uri in Steam
-                            if mod_metadata.get("steam_uri"):  # If we have steam_uri
-                                platform_specific_open(mod_metadata["steam_uri"])
-                        # Find translation mods action
-                        elif (
-                            action == find_translation_action
-                        ):  # ACTION: Find translation mods
-                            # jscpd:ignore-end
-                            package_id = mod_metadata.get("packageid")
-                            if package_id:
-                                self._find_and_open_translations(
-                                    package_id, mod_metadata
-                                )
-                        # Copy to clipboard actions
-                        elif (
-                            action == copy_packageid_to_clipboard_action
-                        ):  # ACTION: Copy packageId to clipboard
-                            copy_to_clipboard_safely(mod_metadata["packageid"])
-                        elif (
-                            action == copy_url_to_clipboard_action
-                        ):  # ACTION: Copy URL to clipboard
-                            # jscpd:ignore-start
-                            if mod_metadata.get("url") or mod_metadata.get(
-                                "steam_url"
-                            ):  # If we have some form of "url" to work with...
-                                url = None
-                                if (
-                                    mod_data_source == "expansion"
-                                    or mod_metadata.get("steamcmd")
-                                    or mod_data_source == "workshop"
-                                ):
-                                    url = mod_metadata.get(
-                                        "steam_url", mod_metadata.get("url")
-                                    )
-                                # jscpd:ignore-end
-                                elif (
-                                    mod_data_source == "local"
-                                    and not mod_metadata.get("steamcmd")
-                                ):
-                                    url = mod_metadata.get(
-                                        "url", mod_metadata.get("steam_url")
-                                    )
-                                if url:
-                                    copy_to_clipboard_safely(url)
-                        # Edit mod rules action
-                        elif action == edit_mod_rules_action:
-                            self.edit_rules_signal.emit(
-                                True, "user_rules", mod_metadata["packageid"]
-                            )
+            menu, action_ids = self.build_context_menu(self.selectedItems())
+            if not action_ids:
+                return False
+            action = menu.exec(self.mapToGlobal(pos_local))
+            if action is not None:
+                self.run_context_action(
+                    action_ids[action], self.selectedItems(), clicked=item
+                )
             return True
         return super().eventFilter(object, event)
+
+    def _context_targets(self, items: Sequence[QListWidgetItem]) -> ContextTargets:
+        """
+        Gather what the context menu and its actions need to know about the
+        given mods. Dividers and mods without metadata are left out.
+
+        :param items: the selected list items
+        """
+        targets = ContextTargets()
+        steam_db = self.metadata_controller.steam_db
+        database = steam_db.database if steam_db else {}
+        for item in items:
+            if not isinstance(item, CustomListWidgetItem):
+                continue
+            item_data = item.data(Qt.ItemDataRole.UserRole)
+            if getattr(item_data, "is_divider", False):
+                continue
+            uuid = item_data["path"]
+            mod = self.metadata_controller.get_mod(uuid)
+            if mod is None:
+                continue
+            mod_metadata = self._mod_to_context_dict(mod)
+            publishedfileid = mod_metadata.get("publishedfileid") or ""
+            targets.items.append(item)
+            targets.uuids.append(uuid)
+            targets.warnings_toggled = targets.warnings_toggled and bool(
+                item_data["warning_toggled"]
+            )
+            targets.has_url = targets.has_url or bool(
+                mod_metadata.get("url") or mod_metadata.get("steam_url")
+            )
+            targets.single = mod_metadata
+            mod_name = str(mod_metadata.get("name") or "")
+            if mod_metadata.get("data_source") == "local":
+                mod_folder_path = mod_metadata["path"]
+                if mod_metadata.get("steamcmd"):
+                    targets.steamcmd_mod_paths.append(mod_folder_path)
+                    targets.steamcmd_publishedfileid_to_name[publishedfileid] = mod_name
+                else:
+                    if database and publishedfileid and publishedfileid in database:
+                        targets.local_to_steamcmd[mod_metadata["folder"]] = (
+                            publishedfileid
+                        )
+                    if mod_metadata.get("git_repo"):
+                        targets.git_paths.append(mod_folder_path)
+            elif mod_metadata.get("data_source") == "workshop" and publishedfileid:
+                targets.steam_mod_paths.append(mod_metadata["path"])
+                targets.steam_publishedfileid_to_name[publishedfileid] = mod_name
+        single = targets.single if len(targets.items) == 1 else None
+        targets.single = single
+        if single is not None and single.get("publishedfileid"):
+            publishedfileid = single["publishedfileid"]
+            steam_entry = database.get(publishedfileid)
+            if steam_entry and steam_entry.blacklist:
+                targets.steamdb_remove_blacklist = publishedfileid
+            else:
+                targets.steamdb_add_blacklist = publishedfileid
+        return targets
+
+    def build_context_menu(
+        self, items: Sequence[QListWidgetItem]
+    ) -> tuple[QMenu, dict[QAction, str]]:
+        """
+        The context menu of the selected mods, with the id of each of its
+        actions. Another view can show the menu as it is or with entries of
+        its own, and hand the id of the chosen action to run_context_action.
+
+        :param items: the selected list items
+        """
+        targets = self._context_targets(items)
+        menu = QMenu()
+        action_ids: dict[QAction, str] = {}
+        if not targets.items:
+            return menu, action_ids
+        single, multiple = targets.single, targets.multiple
+
+        def offer(text: str, action_id: str) -> QAction:
+            action = QAction(text)
+            action_ids[action] = action_id
+            return action
+
+        def steam_client_integration() -> bool:
+            return bool(
+                self.settings.instances[
+                    self.settings.current_instance
+                ].steam_client_integration
+            )
+
+        open_folder_action = offer(
+            self.tr("Open folder(s)") if multiple else self.tr("Open folder"),
+            ContextAction.OPEN_FOLDER,
+        )
+        open_folder_text_editor_action = (
+            offer(
+                (
+                    self.tr("Open folder(s) in text editor")
+                    if multiple
+                    else self.tr("Open folder in text editor")
+                ),
+                ContextAction.OPEN_FOLDER_IN_TEXT_EDITOR,
+            )
+            if self.settings.text_editor_location
+            else None
+        )
+        change_mod_color_action = offer(
+            self.tr("Change mod colors") if multiple else self.tr("Change mod color"),
+            ContextAction.CHANGE_COLOR,
+        )
+        reset_mod_color_action = offer(
+            self.tr("Reset mod colors") if multiple else self.tr("Reset mod color"),
+            ContextAction.RESET_COLOR,
+        )
+        change_mod_symbol_action = offer(
+            (
+                self.tr("Change mod symbols")
+                if multiple
+                else self.tr("Change mod symbol")
+            ),
+            ContextAction.CHANGE_SYMBOL,
+        )
+        reset_mod_symbol_action = offer(
+            (self.tr("Reset mod symbols") if multiple else self.tr("Reset mod symbol")),
+            ContextAction.RESET_SYMBOL,
+        )
+        add_mod_tags_action = offer(self.tr("Add new tags..."), ContextAction.ADD_TAGS)
+        replace_mod_tags_action = offer(
+            self.tr("Replace all tags..."), ContextAction.REPLACE_TAGS
+        )
+        remove_mod_tags_action = offer(
+            self.tr("Remove all tags"), ContextAction.REMOVE_TAGS
+        )
+        open_url_browser_action = None
+        if multiple and targets.has_url:
+            open_url_browser_action = offer(
+                self.tr("Open URL(s) in browser"), ContextAction.OPEN_URL
+            )
+        elif single is not None and (single.get("url") or single.get("steam_url")):
+            open_url_browser_action = offer(
+                self.tr("Open URL in browser"), ContextAction.OPEN_URL
+            )
+        open_mod_steam_action = None
+        if (
+            single is not None
+            and single.get("steam_uri")
+            and steam_client_integration()
+        ):
+            open_mod_steam_action = offer(
+                self.tr("Open mod in Steam"), ContextAction.OPEN_IN_STEAM
+            )
+        find_translation_action = None
+        if single is not None and single.get("packageid"):
+            find_translation_action = offer(
+                self.tr("Find translations"), ContextAction.FIND_TRANSLATIONS
+            )
+        toggle_warning_action = offer(
+            self.tr("Toggle warning(s)") if multiple else self.tr("Toggle warning"),
+            ContextAction.TOGGLE_WARNING,
+        )
+        if multiple or (single is not None and single.get("packageid")):
+            toggle_warning_action.setCheckable(True)
+            toggle_warning_action.setChecked(targets.warnings_toggled)
+        copy_packageid_to_clipboard_action = None
+        copy_url_to_clipboard_action = None
+        edit_mod_rules_action = None
+        if single is not None:
+            copy_packageid_to_clipboard_action = offer(
+                self.tr("Copy packageId to clipboard"), ContextAction.COPY_PACKAGE_ID
+            )
+            if single.get("url") or single.get("steam_url"):
+                copy_url_to_clipboard_action = offer(
+                    self.tr("Copy URL to clipboard"), ContextAction.COPY_URL
+                )
+            edit_mod_rules_action = offer(
+                self.tr("Edit mod with Rule Editor"), ContextAction.EDIT_RULES
+            )
+        re_git_action = None
+        if targets.git_paths:
+            re_git_action = offer(
+                self.tr("Update mod(s) with git")
+                if multiple
+                else self.tr("Update mod with git"),
+                ContextAction.UPDATE_WITH_GIT,
+            )
+        convert_local_steamcmd_action = None
+        convert_steamcmd_local_action = None
+        convert_workshop_local_action = None
+        re_steamcmd_action = None
+        re_steam_action = None
+        unsubscribe_mod_steam_action = None
+        if targets.local_to_steamcmd:
+            convert_local_steamcmd_action = offer(
+                (
+                    self.tr("Convert local mod(s) to SteamCMD")
+                    if multiple
+                    else self.tr("Convert local mod to SteamCMD")
+                ),
+                ContextAction.CONVERT_LOCAL_TO_STEAMCMD,
+            )
+        if targets.steamcmd_publishedfileid_to_name:
+            convert_steamcmd_local_action = offer(
+                (
+                    self.tr("Convert SteamCMD mod(s) to local")
+                    if multiple
+                    else self.tr("Convert SteamCMD mod to local")
+                ),
+                ContextAction.CONVERT_STEAMCMD_TO_LOCAL,
+            )
+            re_steamcmd_action = offer(
+                (
+                    self.tr("Re-download mod(s) with SteamCMD")
+                    if multiple
+                    else self.tr("Re-download mod with SteamCMD")
+                ),
+                ContextAction.REDOWNLOAD_WITH_STEAMCMD,
+            )
+        if targets.steam_publishedfileid_to_name:
+            convert_workshop_local_action = offer(
+                (
+                    self.tr("Convert Steam mod(s) to local")
+                    if multiple
+                    else self.tr("Convert Steam mod to local")
+                ),
+                ContextAction.CONVERT_WORKSHOP_TO_LOCAL,
+            )
+            if steam_client_integration():
+                re_steam_action = offer(
+                    (
+                        self.tr("Re-subscribe mod(s) with Steam")
+                        if multiple
+                        else self.tr("Re-subscribe mod with Steam")
+                    ),
+                    ContextAction.RESUBSCRIBE_WITH_STEAM,
+                )
+                unsubscribe_mod_steam_action = offer(
+                    (
+                        self.tr("Unsubscribe mod(s) with Steam")
+                        if multiple
+                        else self.tr("Unsubscribe mod with Steam")
+                    ),
+                    ContextAction.UNSUBSCRIBE_WITH_STEAM,
+                )
+        add_to_steamdb_blacklist_action = None
+        remove_from_steamdb_blacklist_action = None
+        if single is not None and targets.steamdb_add_blacklist is not None:
+            add_to_steamdb_blacklist_action = offer(
+                self.tr("Add mod to SteamDB blacklist"),
+                ContextAction.ADD_TO_STEAMDB_BLACKLIST,
+            )
+        if single is not None and targets.steamdb_remove_blacklist is not None:
+            remove_from_steamdb_blacklist_action = offer(
+                self.tr("Remove mod from SteamDB blacklist"),
+                ContextAction.REMOVE_FROM_STEAMDB_BLACKLIST,
+            )
+        add_divider_action = None
+        if self.list_type == "Active":
+            add_divider_action = offer(
+                self.tr("Add divider here"), ContextAction.ADD_DIVIDER
+            )
+
+        # Put together our contextMenu
+        menu.addAction(open_folder_action)
+        if open_folder_text_editor_action:
+            menu.addAction(open_folder_text_editor_action)
+        menu.addAction(change_mod_color_action)
+        menu.addAction(reset_mod_color_action)
+        menu.addAction(change_mod_symbol_action)
+        menu.addAction(reset_mod_symbol_action)
+        tags_menu = QMenu(title=self.tr("Tags"))
+        tags_menu.addAction(add_mod_tags_action)
+        tags_menu.addAction(replace_mod_tags_action)
+        tags_menu.addAction(remove_mod_tags_action)
+        menu.addMenu(tags_menu)
+        if open_url_browser_action:
+            menu.addAction(open_url_browser_action)
+        if open_mod_steam_action:
+            menu.addAction(open_mod_steam_action)
+        if find_translation_action:
+            menu.addAction(find_translation_action)
+        menu.addAction(toggle_warning_action)
+        for deletion_action, run in self.deletion_sub_menu.delete_actions:
+            action_ids[deletion_action] = f"{DELETION_ACTION_PREFIX}{run.__name__}"
+        menu.addMenu(self.deletion_sub_menu)
+        menu.addSeparator()
+        if (
+            copy_packageid_to_clipboard_action
+            or copy_url_to_clipboard_action
+            or edit_mod_rules_action
+            or re_git_action
+        ):
+            misc_options_menu = QMenu(title=self.tr("Miscellaneous options"))
+            if copy_packageid_to_clipboard_action:
+                clipboard_options_menu = QMenu(title=self.tr("Clipboard options"))
+                clipboard_options_menu.addAction(copy_packageid_to_clipboard_action)
+                if copy_url_to_clipboard_action:
+                    clipboard_options_menu.addAction(copy_url_to_clipboard_action)
+                misc_options_menu.addMenu(clipboard_options_menu)
+            if edit_mod_rules_action:
+                misc_options_menu.addAction(edit_mod_rules_action)
+            if re_git_action:
+                misc_options_menu.addAction(re_git_action)
+            menu.addMenu(misc_options_menu)
+        if (
+            convert_local_steamcmd_action
+            or convert_steamcmd_local_action
+            or convert_workshop_local_action
+            or re_steamcmd_action
+            or re_steam_action
+            or unsubscribe_mod_steam_action
+            or add_to_steamdb_blacklist_action
+            or remove_from_steamdb_blacklist_action
+        ):
+            local_folder = self.settings.instances[
+                self.settings.current_instance
+            ].local_folder
+            workshop_actions_menu = QMenu(title=self.tr("Workshop mods options"))
+            if local_folder and convert_local_steamcmd_action:
+                workshop_actions_menu.addAction(convert_local_steamcmd_action)
+            if local_folder and convert_steamcmd_local_action:
+                workshop_actions_menu.addAction(convert_steamcmd_local_action)
+            if local_folder and convert_workshop_local_action:
+                workshop_actions_menu.addAction(convert_workshop_local_action)
+            if re_steamcmd_action:
+                workshop_actions_menu.addAction(re_steamcmd_action)
+            if re_steam_action:
+                workshop_actions_menu.addAction(re_steam_action)
+            if unsubscribe_mod_steam_action:
+                workshop_actions_menu.addAction(unsubscribe_mod_steam_action)
+            if add_to_steamdb_blacklist_action or remove_from_steamdb_blacklist_action:
+                workshop_actions_menu.addSeparator()
+            if add_to_steamdb_blacklist_action:
+                workshop_actions_menu.addAction(add_to_steamdb_blacklist_action)
+            if remove_from_steamdb_blacklist_action:
+                workshop_actions_menu.addAction(remove_from_steamdb_blacklist_action)
+            menu.addMenu(workshop_actions_menu)
+        # Divider option (active list only)
+        if add_divider_action:
+            menu.addSeparator()
+            menu.addAction(add_divider_action)
+        return menu, action_ids
+
+    def ask_context_action(
+        self, action_id: str, items: Sequence[QListWidgetItem]
+    ) -> object:
+        """
+        Ask the user what an action needs before it can run: a color, a symbol,
+        the tags, a confirmation, a comment, or which mods a toggle flips.
+
+        :param action_id: the action's id, as build_context_menu gives it
+        :param items: the selected list items
+        :return: the answer, or None when the action needs none
+        """
+        return self._ask_context_action(action_id, self._context_targets(items))
+
+    def _ask_context_action(self, action_id: str, targets: ContextTargets) -> object:
+        if action_id == ContextAction.CHANGE_COLOR:
+            color_dlg = QColorDialog(
+                options=QColorDialog.ColorDialogOption.DontUseNativeDialog
+            )
+            self.SetUserCustomColors(color_dlg)
+            color = color_dlg.getColor()
+            self.SaveUserCustomColors(color_dlg)
+            return color
+        if action_id == ContextAction.CHANGE_SYMBOL:
+            first_data = (
+                targets.items[0].data(Qt.ItemDataRole.UserRole)
+                if not targets.multiple
+                else None
+            )
+            return SymbolDialog.get_symbol(
+                parent=self,
+                current=getattr(first_data, "mod_symbol", None) or "",
+            )
+        if action_id in (ContextAction.ADD_TAGS, ContextAction.REPLACE_TAGS):
+            tag_dialog = TagEditDialog(
+                settings=self.settings,
+                title=(
+                    self.tr("Replace tags")
+                    if action_id == ContextAction.REPLACE_TAGS
+                    else self.tr("Add tags")
+                ),
+                existing_selected_tags=self.get_common_selected_tags(targets.uuids),
+                parent=self,
+            )
+            if tag_dialog.exec() == QDialog.DialogCode.Accepted:
+                return tag_dialog.selected_tags()
+            return None
+        if action_id == ContextAction.TOGGLE_WARNING:
+            return targets.warnings_to_toggle()
+        if action_id == ContextAction.UPDATE_WITH_GIT:
+            return self._confirm_context_action(
+                self.tr("You have selected {len} git mods to be updated.").format(
+                    len=len(targets.git_paths)
+                ),
+                self.tr("Do you want to proceed?"),
+            )
+        if action_id == ContextAction.REDOWNLOAD_WITH_STEAMCMD:
+            return self._confirm_context_action(
+                self.tr(
+                    "You have selected {len} mods for deletion + re-download."
+                ).format(len=len(targets.steamcmd_publishedfileid_to_name)),
+                self.tr(
+                    "<br>This operation will recursively delete all mod files, except for .dds textures found, "
+                    + "and attempt to re-download the mods via SteamCMD. Do you want to proceed?"
+                ),
+            )
+        if action_id == ContextAction.RESUBSCRIBE_WITH_STEAM:
+            return self._confirm_context_action(
+                self.tr(
+                    "You have selected {len} mods for resubscribe:(unsubscribe + subscribe)."
+                ).format(len=len(targets.steam_publishedfileid_to_name)),
+                self.tr(
+                    "<br>This operation will potentially delete .dds textures leftover. Steam is unreliable for this. Do you want to proceed?"
+                ),
+            )
+        if action_id == ContextAction.UNSUBSCRIBE_WITH_STEAM:
+            return self._confirm_context_action(
+                self.tr("You have selected {len} mods for unsubscribe.").format(
+                    len=len(targets.steam_publishedfileid_to_name)
+                ),
+                self.tr("<br>Do you want to proceed?"),
+            )
+        if action_id == ContextAction.ADD_TO_STEAMDB_BLACKLIST:
+            name = targets.steamdb_add_blacklist or ""
+            entry = self._steamdb_entry(name)
+            shown_name = entry.steamName if entry else name
+            comment, ok = QInputDialog.getText(
+                self,
+                self.tr("Add comment"),
+                self.tr(
+                    "Enter a comment providing your reasoning for wanting to blacklist this mod: "
+                )
+                + f"{shown_name}",
+            )
+            return comment if ok else None
+        if action_id == ContextAction.REMOVE_FROM_STEAMDB_BLACKLIST:
+            name = targets.steamdb_remove_blacklist or ""
+            entry = self._steamdb_entry(name)
+            shown_name = entry.steamName if entry else name
+            return self._confirm_context_action(
+                self.tr("This will remove the selected mod, ")
+                + f"{shown_name}, "
+                + "from your configured Steam DB blacklist."
+                + "<br>Do you want to proceed?",
+                None,
+            )
+        return None
+
+    def _confirm_context_action(self, text: str, information: str | None) -> bool:
+        answer = show_dialogue_conditional(
+            title=self.tr("Are you sure?"),
+            text=text,
+            information=information,
+        )
+        return answer == QMessageBox.StandardButton.Yes
+
+    def _steamdb_entry(self, publishedfileid: str) -> Any:
+        """The SteamDB entry of a publishedfileid, or None without a database."""
+        steam_db = self.metadata_controller.steam_db
+        return steam_db.database.get(publishedfileid) if steam_db else None
+
+    def run_context_action(
+        self,
+        action_id: str,
+        items: Sequence[QListWidgetItem],
+        answer: object = _NOT_ASKED,
+        clicked: CustomListWidgetItem | None = None,
+    ) -> bool:
+        """
+        Run one context menu action on the selected mods. An answer the caller
+        already has is used as it is, so one dialog can serve many lists;
+        without one the user is asked here.
+
+        :param action_id: the action's id, as build_context_menu gives it
+        :param items: the selected list items
+        :param answer: what ask_context_action returned for this action
+        :param clicked: the item under the cursor when the menu was opened
+        :return: True when the action ran
+        """
+        targets = self._context_targets(items)
+        if not targets.items:
+            return False
+        if action_id == ContextAction.ADD_DIVIDER:
+            name, ok = QInputDialog.getText(
+                self, self.tr("Add Divider"), self.tr("Divider name:")
+            )
+            if ok and name.strip() and clicked is not None:
+                self.add_divider(self.row(clicked), name.strip())
+            return True
+        if action_id.startswith(DELETION_ACTION_PREFIX):
+            # The deletion menu confirms by itself and reads this list's selection
+            function_name = action_id.removeprefix(DELETION_ACTION_PREFIX)
+            for _deletion_action, run in self.deletion_sub_menu.delete_actions:
+                if run.__name__ == function_name:
+                    run()
+                    return True
+            return False
+        if answer is _NOT_ASKED:
+            answer = self._ask_context_action(action_id, targets)
+        multiple = targets.multiple
+        all_uuids = list(targets.uuids)
+
+        if action_id == ContextAction.UPDATE_WITH_GIT:
+            if answer and targets.git_paths:
+                logger.debug(f"Updating {len(targets.git_paths)} git mod(s)")
+                self.update_git_mods_signal.emit(targets.git_paths)
+            return True
+        if action_id == ContextAction.CONVERT_LOCAL_TO_STEAMCMD:
+            local_folder = self.settings.instances[
+                self.settings.current_instance
+            ].local_folder
+            for folder_name, publishedfileid in targets.local_to_steamcmd.items():
+                original_mod_path = str(Path(local_folder) / folder_name)
+                renamed_mod_path = str(Path(local_folder) / publishedfileid)
+                if os.path.exists(original_mod_path):
+                    if not os.path.exists(renamed_mod_path):
+                        try:
+                            os.rename(original_mod_path, renamed_mod_path)
+                            logger.debug(
+                                f'Successfully "converted" local mod -> SteamCMD by renaming from {folder_name} -> {publishedfileid}'
+                            )
+                        except Exception as e:
+                            stacktrace = format_exc()
+                            logger.error(
+                                f"Failed to convert mod: {original_mod_path} - {e}"
+                            )
+                            logger.error(stacktrace)
+                    else:
+                        logger.warning(
+                            f"Failed to convert mod! Destination already exists: {renamed_mod_path}"
+                        )
+            return self._schedule_deferred_refresh()
+        if action_id == ContextAction.CONVERT_STEAMCMD_TO_LOCAL:
+            local_folder = self.settings.instances[
+                self.settings.current_instance
+            ].local_folder
+            for (
+                publishedfileid,
+                mod_name,
+            ) in targets.steamcmd_publishedfileid_to_name.items():
+                mod_name = (
+                    sanitize_filename(mod_name)
+                    if mod_name
+                    else f"{publishedfileid}_local"
+                )
+                original_mod_path = str(Path(local_folder) / publishedfileid)
+                renamed_mod_path = str(Path(local_folder) / mod_name)
+                if os.path.exists(original_mod_path):
+                    if not os.path.exists(renamed_mod_path):
+                        try:
+                            os.rename(original_mod_path, renamed_mod_path)
+                            logger.debug(
+                                f'Successfully "converted" SteamCMD mod by renaming from {publishedfileid} -> {mod_name}'
+                            )
+                        except Exception as e:
+                            stacktrace = format_exc()
+                            logger.error(
+                                f"Failed to convert mod: {original_mod_path} - {e}"
+                            )
+                            logger.error(stacktrace)
+                    else:
+                        logger.warning(
+                            f"Failed to convert mod! Destination already exists: {renamed_mod_path}"
+                        )
+            return self._schedule_deferred_refresh()
+        if action_id == ContextAction.REDOWNLOAD_WITH_STEAMCMD:
+            if answer and targets.steamcmd_publishedfileid_to_name:
+                steamcmd_publishedfileid_to_redownload = (
+                    targets.steamcmd_publishedfileid_to_name.keys()
+                )
+                logger.debug(
+                    f"Selected mods for deleting + redownloading: {targets.steamcmd_publishedfileid_to_name}"
+                )
+                logger.debug(
+                    f"Selected publishedfileid for deleting + redownloading: {steamcmd_publishedfileid_to_redownload}"
+                )
+                for path in targets.steamcmd_mod_paths:
+                    # Delete all files except .dds
+                    delete_files_except_extension(directory=path, extension=".dds")
+                # Purge any deleted SteamCMD mods from acf metadata (only if auto-clear depot cache is enabled)
+                steamcmd_purge_mods(
+                    metadata_controller=self.metadata_controller,
+                    publishedfileids=set(steamcmd_publishedfileid_to_redownload),
+                    auto_clear_enabled=self.settings.instances[
+                        self.settings.current_instance
+                    ].steamcmd_auto_clear_depot_cache,
+                )
+                # Emit signal to steamcmd downloader to re-download
+                logger.debug(
+                    f"Emitting do_steamcmd_download for {list(steamcmd_publishedfileid_to_redownload)}"
+                )
+                EventBus().do_steamcmd_download.emit(
+                    list(steamcmd_publishedfileid_to_redownload)
+                )
+            return True
+        if action_id == ContextAction.CONVERT_WORKSHOP_TO_LOCAL:
+            for path in targets.steam_mod_paths:
+                publishedfileid_from_folder_name = os.path.split(path)[1]
+                known_name = targets.steam_publishedfileid_to_name.get(
+                    publishedfileid_from_folder_name
+                )
+                # The folder takes the mod's name where the database has one
+                folder_name = (
+                    sanitize_filename(known_name)
+                    if known_name
+                    else publishedfileid_from_folder_name
+                )
+                renamed_mod_path = str(
+                    Path(
+                        self.settings.instances[
+                            self.settings.current_instance
+                        ].local_folder
+                    )
+                    / folder_name
+                )
+                if os.path.exists(path):
+                    try:
+                        if os.path.exists(renamed_mod_path):
+                            logger.warning(
+                                "Destination exists. Removing all files except for .dds textures first..."
+                            )
+                            delete_files_except_extension(
+                                directory=renamed_mod_path, extension=".dds"
+                            )
+                        try:
+                            copytree(path, renamed_mod_path)
+                        except FileExistsError:
+                            for root, dirs, files in os.walk(path):
+                                dest_dir = root.replace(path, renamed_mod_path)
+                                if not os.path.isdir(dest_dir):
+                                    os.makedirs(dest_dir)
+                                for file in files:
+                                    src_file = os.path.join(root, file)
+                                    dst_file = os.path.join(dest_dir, file)
+                                    copy2(src_file, dst_file)
+                        logger.debug(
+                            f'Successfully "converted" Steam mod by copying {publishedfileid_from_folder_name} -> {folder_name} and migrating mod to local mods directory'
+                        )
+                    except Exception as e:
+                        stacktrace = format_exc()
+                        logger.error(f"Failed to convert mod: {path} - {e}")
+                        logger.error(stacktrace)
+            return self._schedule_deferred_refresh()
+        if action_id == ContextAction.RESUBSCRIBE_WITH_STEAM:
+            if answer and targets.steam_publishedfileid_to_name:
+                publishedfileids = targets.steam_publishedfileid_to_name.keys()
+                logger.warning(
+                    f"re-subscribing: (Unsubscribing + subscribing) to {len(publishedfileids)} mod(s)"
+                )
+                for path in targets.steam_mod_paths:
+                    delete_files_except_extension(directory=path, extension=".dds")
+                EventBus().do_steamworks_api_call.emit(
+                    ["resubscribe", [int(str_pfid) for str_pfid in publishedfileids]]
+                )
+            return True
+        if action_id == ContextAction.UNSUBSCRIBE_WITH_STEAM:
+            if answer and targets.steam_publishedfileid_to_name:
+                publishedfileids = targets.steam_publishedfileid_to_name.keys()
+                logger.debug(f"Unsubscribing from {len(publishedfileids)} mod(s)")
+                EventBus().do_steamworks_api_call.emit(
+                    ["unsubscribe", [int(str_pfid) for str_pfid in publishedfileids]]
+                )
+            return True
+        if action_id == ContextAction.ADD_TO_STEAMDB_BLACKLIST:
+            steam_db = self.metadata_controller.steam_db
+            if steam_db is None or targets.steamdb_add_blacklist is None:
+                logger.error(
+                    f"Unable to add mod to SteamDB blacklist: {targets.steamdb_remove_blacklist}"
+                )
+                show_warning(
+                    "Warning",
+                    "Unable to add mod to SteamDB blacklist",
+                    "Metadata controller steam_db or steamdb_add_blacklist was None type",
+                    parent=self,
+                )
+                return False
+            if not isinstance(answer, str):
+                show_warning(
+                    title=self.tr("Unable to add to blacklist"),
+                    text=self.tr(
+                        "Comment was not provided or entry was cancelled. Comments are REQUIRED for this action!"
+                    ),
+                )
+            else:
+                self.steamdb_blacklist_signal.emit(
+                    [targets.steamdb_add_blacklist, True, answer]
+                )
+            return True
+        if action_id == ContextAction.REMOVE_FROM_STEAMDB_BLACKLIST:
+            steam_db = self.metadata_controller.steam_db
+            if steam_db is None or targets.steamdb_remove_blacklist is None:
+                logger.error(
+                    f"Unable to remove mod from SteamDB blacklist: {targets.steamdb_remove_blacklist}"
+                )
+                show_warning(
+                    "Warning",
+                    "Unable to remove mod from SteamDB blacklist",
+                    "Metadata controller steam_db or steamdb_remove_blacklist was None type",
+                    parent=self,
+                )
+                return False
+            if answer:
+                self.steamdb_blacklist_signal.emit(
+                    [targets.steamdb_remove_blacklist, False]
+                )
+            return True
+        if action_id in (ContextAction.ADD_TAGS, ContextAction.REPLACE_TAGS):
+            if isinstance(answer, list):
+                for selected_uuid in all_uuids:
+                    if action_id == ContextAction.REPLACE_TAGS:
+                        auxdb_replace_mod_tags(self.settings, selected_uuid, answer)
+                    else:
+                        auxdb_add_mod_tags(self.settings, selected_uuid, answer)
+                    self.refresh_mod_tags_for_uuid(selected_uuid)
+                if action_id == ContextAction.REPLACE_TAGS:
+                    auxdb_cleanup_unused_tags(self.settings)
+                self.tags_changed_signal.emit()
+            return True
+        if action_id == ContextAction.REMOVE_TAGS:
+            for selected_uuid in all_uuids:
+                auxdb_remove_mod_tags(self.settings, selected_uuid)
+                self.refresh_mod_tags_for_uuid(selected_uuid)
+            auxdb_cleanup_unused_tags(self.settings)
+            self.tags_changed_signal.emit()
+            return True
+        if action_id == ContextAction.CHANGE_SYMBOL:
+            if isinstance(answer, str):
+                self.change_all_mod_symbols(all_uuids, answer)
+            return True
+        if action_id == ContextAction.RESET_SYMBOL:
+            self.reset_all_mod_symbols(all_uuids)
+            return True
+        new_color = answer if action_id == ContextAction.CHANGE_COLOR else None
+        if action_id == ContextAction.CHANGE_COLOR:
+            color = new_color if isinstance(new_color, QColor) else QColor()
+            if color.isValid():
+                if multiple:
+                    self.change_all_mod_colors(all_uuids, color)
+                else:
+                    self.change_mod_color(all_uuids[0], color)
+            return True
+        if action_id == ContextAction.RESET_COLOR:
+            if multiple:
+                self.reset_all_mod_colors(all_uuids)
+            else:
+                self.reset_mod_color(all_uuids[0])
+            return True
+        toggled = (
+            answer if isinstance(answer, frozenset) else targets.warnings_to_toggle()
+        )
+        # Execute action for each selected mod
+        for source_item, uuid in zip(targets.items, targets.uuids):
+            if type(source_item) is CustomListWidgetItem:
+                item_data = source_item.data(Qt.ItemDataRole.UserRole)
+                if getattr(item_data, "is_divider", False):
+                    continue
+                # Retrieve metadata
+                mod_obj = self.metadata_controller.get_mod(uuid)
+                if mod_obj is None:
+                    continue
+                mod_metadata = self._mod_to_context_dict(mod_obj)
+                mod_data_source = mod_metadata.get("data_source")
+                mod_path = mod_metadata["path"]
+                # Toggle warning action
+                if action_id == ContextAction.TOGGLE_WARNING:
+                    if uuid in toggled:
+                        self.toggle_warning(mod_metadata["packageid"], uuid)
+                # Open folder action
+                elif action_id == ContextAction.OPEN_FOLDER:
+                    if os.path.exists(mod_path):  # If the path actually exists
+                        logger.info(f"Opening folder: {mod_path}")
+                        platform_specific_open(mod_path)
+                elif action_id == ContextAction.OPEN_FOLDER_IN_TEXT_EDITOR:
+                    if os.path.exists(mod_path):
+                        logger.info(f"Opening folder in text editor: {mod_path}")
+                        launch_process(
+                            self.settings.text_editor_location,
+                            self.settings.text_editor_folder_arg.split(" ")
+                            + [mod_path],
+                            str(AppInfo().application_folder),
+                        )
+                # Open url action
+                elif action_id == ContextAction.OPEN_URL:
+                    if mod_metadata.get("url") or mod_metadata.get(
+                        "steam_url"
+                    ):  # If we have some form of "url" to work with...
+                        url = None
+                        if (
+                            mod_data_source == "expansion"
+                            or mod_metadata.get("steamcmd")
+                            or mod_data_source == "workshop"
+                        ):
+                            url = mod_metadata.get("steam_url", mod_metadata.get("url"))
+                        # jscpd:ignore-start
+                        elif mod_data_source == "local" and not mod_metadata.get(
+                            "steamcmd"
+                        ):
+                            url = mod_metadata.get("url", mod_metadata.get("steam_url"))
+                        if url:
+                            logger.info(f"Opening url in browser: {url}")
+                            open_url_browser(url)
+                # Open Steam URI with Steam action
+                elif action_id == ContextAction.OPEN_IN_STEAM:
+                    if mod_metadata.get("steam_uri"):  # If we have steam_uri
+                        platform_specific_open(mod_metadata["steam_uri"])
+                # Find translation mods action
+                elif action_id == ContextAction.FIND_TRANSLATIONS:
+                    # jscpd:ignore-end
+                    package_id = mod_metadata.get("packageid")
+                    if package_id:
+                        self._find_and_open_translations(package_id, mod_metadata)
+                # Copy to clipboard actions
+                elif action_id == ContextAction.COPY_PACKAGE_ID:
+                    copy_to_clipboard_safely(mod_metadata["packageid"])
+                elif action_id == ContextAction.COPY_URL:
+                    # jscpd:ignore-start
+                    if mod_metadata.get("url") or mod_metadata.get(
+                        "steam_url"
+                    ):  # If we have some form of "url" to work with...
+                        url = None
+                        if (
+                            mod_data_source == "expansion"
+                            or mod_metadata.get("steamcmd")
+                            or mod_data_source == "workshop"
+                        ):
+                            url = mod_metadata.get("steam_url", mod_metadata.get("url"))
+                        # jscpd:ignore-end
+                        elif mod_data_source == "local" and not mod_metadata.get(
+                            "steamcmd"
+                        ):
+                            url = mod_metadata.get("url", mod_metadata.get("steam_url"))
+                        if url:
+                            copy_to_clipboard_safely(url)
+                # Edit mod rules action
+                elif action_id == ContextAction.EDIT_RULES:
+                    self.edit_rules_signal.emit(
+                        True, "user_rules", mod_metadata["packageid"]
+                    )
+        return True
 
     def focusOutEvent(self, event: QFocusEvent) -> None:
         """
@@ -3034,6 +3070,7 @@ class ModListWidget(QListWidget):
             widget.toggle_warning_signal.connect(self.toggle_warning)
             widget.toggle_error_signal.connect(self.toggle_warning)
             item.setSizeHint(widget.sizeHint())
+            # Placed on the Name column: on column 0 the widget's overflow covered the row checkbox
             self.setItemWidget(item, widget)
 
             # Apply translation status if enabled
@@ -3047,6 +3084,8 @@ class ModListWidget(QListWidget):
 
             # Ensure initial icon states reflect current item data
             widget.repolish(item)
+            # A profile that paints the rows its own way hears that a row's widget stands
+            self.widget_made.emit(item)
 
     def check_widgets_visible(self) -> None:
         # This function checks the visibility of each item and creates a widget if the item is visible and not already setup.
@@ -3691,7 +3730,14 @@ class ModListWidget(QListWidget):
                 current_item_data.__dict__["startup_impact_s"] = None
                 current_item_data.__dict__["startup_impact_tooltip"] = ""
             # Check mod supportedversions against currently loaded version of game
-            mod_errors["version_mismatch"] = self._check_version_mismatch(uuid)
+            # A mod with that issue ignored carries none
+            version_found = self._check_version_mismatch(uuid)
+            ignored_issues = set(
+                getattr(current_item_data, "ignored_issues", None) or ()
+            )
+            mod_errors["version_mismatch"] = (
+                version_found and VERSION_ISSUE not in ignored_issues
+            )
             # Set an item's validity dynamically based on the version mismatch value
             if (
                 pkg_id_str not in self.ignore_warning_list
@@ -3729,6 +3775,23 @@ class ModListWidget(QListWidget):
                 ) = self._check_load_order_violations(
                     mod_data, packageid_to_uuid, current_mod_index
                 )
+            # The kinds of issue the mod carries are kept for the menu that ignores one of them
+            carried = {
+                kind.identifier
+                for kind in ISSUE_KINDS
+                if any(mod_errors[key] for key in kind.keys)
+            }
+            if version_found:
+                carried.add(VERSION_ISSUE)
+            if self._check_use_this_instead(current_item_data):
+                carried.add("alternative")
+            current_item_data.issues = carried
+            # An ignored kind is left out of the mod's tooltips, its flags and the summaries
+            for kind in ISSUE_KINDS:
+                if kind.identifier in ignored_issues:
+                    for key in kind.keys:
+                        if key != "version_mismatch":
+                            mod_errors[key] = set()
             # Calculate any needed string for errors
             tool_tip_text = ""
             # Build tooltip sections, conditionally include alternatives
@@ -3822,6 +3885,7 @@ class ModListWidget(QListWidget):
             if (
                 self._check_use_this_instead(current_item_data)
                 and pkg_id_str not in self.ignore_warning_list
+                and "alternative" not in ignored_issues
             ):
                 mod_errors["use_this_instead"] = True
                 tool_tip_text += self.tr(
@@ -4137,11 +4201,30 @@ class ModListWidget(QListWidget):
         item.setData(Qt.ItemDataRole.UserRole, item_data)
         self.recalculate_warnings_signal.emit()
 
+    def ignore_issue(self, uuid: str, kind: str, ignored: bool) -> None:
+        """Ignore one issue of a mod from here on, or stop ignoring it: the
+        choice is kept in the aux database, as the toggle of all its
+        issues is."""
+        logger.debug(f"Ignoring issue {kind} for: {uuid}: {ignored}")
+        item = self.item(self.paths.index(uuid))
+        item_data = item.data(Qt.ItemDataRole.UserRole)
+        issues: set[str] = set(getattr(item_data, "ignored_issues", None) or ())
+        if ignored:
+            issues.add(kind)
+        else:
+            issues.discard(kind)
+        item_data.ignored_issues = issues
+        auxdb_update_ignored_issues(self.settings, item_data["path"], issues)
+        item.setData(Qt.ItemDataRole.UserRole, item_data)
+        self.recalculate_warnings_signal.emit()
+
     def change_mod_color(self, uuid: str, new_color: QColor) -> None:
         current_mod_index = self.paths.index(uuid)
         item = self.item(current_mod_index)
         item_data = item.data(Qt.ItemDataRole.UserRole)
         item_data["mod_color"] = new_color
+        # A manual pick outranks a category color; the flag keeps styling from overwriting it
+        item_data["mod_color_hand_picked"] = True
         item.setData(Qt.ItemDataRole.UserRole, item_data)
         auxdb_update_mod_color(self.settings, uuid, new_color)
 
@@ -4152,30 +4235,64 @@ class ModListWidget(QListWidget):
             item = self.item(current_mod_index)
             item_data = item.data(Qt.ItemDataRole.UserRole)
             item_data["mod_color"] = new_color
+            item_data["mod_color_hand_picked"] = True
             item.setData(Qt.ItemDataRole.UserRole, item_data)
             uuid_to_color[uuid] = new_color
         auxdb_update_all_mod_colors(self.settings, uuid_to_color)
 
+    def _return_category_colors(self, uuids: list[str]) -> None:
+        """Give each mod its category's color back in memory and release its
+        hand-picked one, as a reset of the color does."""
+        for uuid in uuids:
+            item = self.item(self.paths.index(uuid))
+            item_data = item.data(Qt.ItemDataRole.UserRole)
+            color = _category_color_for(self.settings, uuid)
+            item_data["mod_color"] = color
+            item_data["mod_color_plain"] = color
+            item_data["mod_color_hand_picked"] = False
+            item.setData(Qt.ItemDataRole.UserRole, item_data)
+
     def reset_mod_color(self, uuid: str) -> None:
-        current_mod_index = self.paths.index(uuid)
-        item = self.item(current_mod_index)
-        item_data = item.data(Qt.ItemDataRole.UserRole)
-        item_data["mod_color"] = None
-        # jscpd:ignore-start
-        item.setData(Qt.ItemDataRole.UserRole, item_data)
+        self._return_category_colors([uuid])
         auxdb_update_mod_color(self.settings, uuid, None)
 
     def reset_all_mod_colors(self, uuids: list[str]) -> None:
-        uuid_to_color: dict[str, QColor | None] = {}
-        for uuid in uuids:
-            current_mod_index = self.paths.index(uuid)
-            # jscpd:ignore-end
-            item = self.item(current_mod_index)
+        self._return_category_colors(uuids)
+        auxdb_update_all_mod_colors(self.settings, {uuid: None for uuid in uuids})
+
+    def change_mod_symbol(self, uuid: str, symbol: str) -> None:
+        self.change_all_mod_symbols([uuid], symbol)
+
+    def change_all_mod_symbols(self, uuids: list[str], symbol: str) -> None:
+        """Give mods a symbol of their own; an empty one leaves them
+        with none."""
+        self._apply_mod_symbols(
+            {uuid: symbol or None for uuid in uuids}, hand_picked=bool(symbol)
+        )
+
+    def reset_mod_symbol(self, uuid: str) -> None:
+        self.reset_all_mod_symbols([uuid])
+
+    def reset_all_mod_symbols(self, uuids: list[str]) -> None:
+        """Drop the mods' own symbols, so that the symbols of their
+        categories, where they have one, return."""
+        self._apply_mod_symbols({uuid: None for uuid in uuids}, hand_picked=False)
+
+    def _apply_mod_symbols(
+        self, symbols: dict[str, str | None], hand_picked: bool
+    ) -> None:
+        """Store each mod's symbol on its row and in the auxiliary
+        database."""
+        for uuid, symbol in symbols.items():
+            item = self.item(self.paths.index(uuid))
             item_data = item.data(Qt.ItemDataRole.UserRole)
-            item_data["mod_color"] = None
+            # A hand-picked symbol outranks its category's, as the color flag does for colors
+            item_data["mod_symbol"] = symbol
+            item_data["mod_symbol_hand_picked"] = hand_picked
+            if not hand_picked:
+                item_data["mod_symbol"] = _category_symbol_for(self.settings, uuid)
             item.setData(Qt.ItemDataRole.UserRole, item_data)
-            uuid_to_color[uuid] = None
-        auxdb_update_all_mod_colors(self.settings, uuid_to_color)
+        auxdb_update_mod_symbols(self.settings, symbols)
 
     def get_common_selected_tags(self, uuids: list[str]) -> set[str]:
         common_tags: set[str] | None = None
@@ -4563,14 +4680,14 @@ class ModsPanel(QWidget):
         self.warnings_errors_layout = QHBoxLayout()
         self.warnings_errors_layout.setSpacing(2)
         self.warnings_icon: QLabel = QLabel()
-        self.warnings_icon.setPixmap(ModListIcons.warning_icon().pixmap(QSize(20, 20)))
+        self.warnings_icon.setPixmap(_indicator_pixmap(ModListIcons.warning_icon()))
         self.warnings_text: AdvancedClickableQLabel = AdvancedClickableQLabel(
             self.tr("0 warnings")
         )
         self.warnings_text.setObjectName("summaryValue")
         self.warnings_text.setToolTip(self.tr("Click to only show mods with warnings"))
         self.errors_icon: QLabel = QLabel()
-        self.errors_icon.setPixmap(ModListIcons.error_icon().pixmap(QSize(20, 20)))
+        self.errors_icon.setPixmap(_indicator_pixmap(ModListIcons.error_icon()))
         self.errors_text: AdvancedClickableQLabel = AdvancedClickableQLabel("0 errors")
         self.errors_text.setObjectName("summaryValue")
         self.errors_text.setToolTip(self.tr("Click to only show mods with errors"))
@@ -4593,9 +4710,9 @@ class ModsPanel(QWidget):
         self.news_layout = QHBoxLayout()
         self.new_icon: QLabel = QLabel()
         self.new_icon.setPixmap(
-            QIcon(
-                str(AppInfo().theme_data_folder / "default-icons" / "new.png")
-            ).pixmap(QSize(20, 20))
+            _indicator_pixmap(
+                QIcon(str(AppInfo().theme_data_folder / "default-icons" / "new.png"))
+            )
         )
         self.new_text: AdvancedClickableQLabel = AdvancedClickableQLabel(
             self.tr("0 new")
@@ -4610,7 +4727,7 @@ class ModsPanel(QWidget):
         # Recently-updated mods label (next to new mods)
         self.updated_layout = QHBoxLayout()
         self.updated_icon: QLabel = QLabel()
-        self.updated_icon.setPixmap(ModListIcons.updated_icon().pixmap(QSize(20, 20)))
+        self.updated_icon.setPixmap(_indicator_pixmap(ModListIcons.updated_icon()))
         self.updated_text: AdvancedClickableQLabel = AdvancedClickableQLabel(
             self.tr("0 updated")
         )
@@ -5309,6 +5426,12 @@ class ModsPanel(QWidget):
             EventBus().filters_changed_in_inactive_modlist.emit()
         self._apply_search_and_filters(list_type, pattern)
 
+    def _search_takes_prefixes(self, list_type: str) -> bool:
+        """Whether a list's search reads a prefix before a word as the
+        field to search, in place of its search-by box: the Modern UI
+        shows the active list without that box."""
+        return list_type == "Active" and self.settings.profile_format == MODERN_PROFILE
+
     def _apply_search_and_filters(self, list_type: str, pattern: str) -> None:
         """Evaluate current filters without notifying the controller of a change."""
         _filter: QComboBox
@@ -5332,22 +5455,26 @@ class ModsPanel(QWidget):
         # Compute whether any filters are active
         filters_active = bool(fs.has_active_filters() or pattern)
 
+        # A search by terms takes its field from a prefix, not from the search-by box
+        search_by_terms = self._search_takes_prefixes(list_type)
+        terms = parse_search(pattern) if search_by_terms else []
         # Evaluate the search filter state for the list
         search_filter = None
-        if _filter.currentText() == self.tr("Name"):
-            search_filter = "name"
-        if _filter.currentText() == self.tr("Notes"):
-            search_filter = "notes"
-        elif _filter.currentText() == self.tr("Tags"):
-            search_filter = "tags"
-        elif _filter.currentText() == self.tr("PackageId"):
-            search_filter = "packageid"
-        elif _filter.currentText() == self.tr("Author(s)"):
-            search_filter = "authors"
-        elif _filter.currentText() == self.tr("PublishedFileId"):
-            search_filter = "publishedfileid"
-        elif _filter.currentText() == self.tr("Version"):
-            search_filter = "version"
+        if not search_by_terms:
+            if _filter.currentText() == self.tr("Name"):
+                search_filter = "name"
+            if _filter.currentText() == self.tr("Notes"):
+                search_filter = "notes"
+            elif _filter.currentText() == self.tr("Tags"):
+                search_filter = "tags"
+            elif _filter.currentText() == self.tr("PackageId"):
+                search_filter = "packageid"
+            elif _filter.currentText() == self.tr("Author(s)"):
+                search_filter = "authors"
+            elif _filter.currentText() == self.tr("PublishedFileId"):
+                search_filter = "publishedfileid"
+            elif _filter.currentText() == self.tr("Version"):
+                search_filter = "version"
         # Filter the list using any search and filter state
         num_filtered = 0
         num_unfiltered = 0
@@ -5361,6 +5488,7 @@ class ModsPanel(QWidget):
             )
         ):
             matches = self.search_mod_notes(pattern)
+        notes = NotesLookup(self.search_mod_notes)
         for idx, uuid in enumerate(uuids):
             item = (
                 self.active_mods_list.item(idx)
@@ -5393,7 +5521,16 @@ class ModsPanel(QWidget):
             item_filtered = False
 
             # Search pattern filtering
-            if search_filter == "version" and pattern:
+            if search_by_terms:
+                # The notes are kept under the mod's path, as the search of the notes returns them
+                _mod_path = str(mod_obj.mod_path) if mod_obj.mod_path else ""
+                item_filtered = not terms_match(
+                    terms,
+                    texts_of(mod_obj, item_data["mod_tags"]),
+                    partial(notes.holds, path=_mod_path),
+                    self.settings.include_mod_notes_in_mod_name_filter,
+                )
+            elif search_filter == "version" and pattern:
                 versions = (
                     sorted(mod_obj.supported_versions)
                     if mod_obj.supported_versions

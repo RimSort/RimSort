@@ -29,6 +29,7 @@ from app.utils.constants import (
 from app.utils.event_bus import EventBus
 from app.utils.generic import handle_remove_read_only
 from app.utils.json_utils import atomic_json_dump
+from app.utils.modern_settings import DEFAULT_COLUMN_PRESET
 from app.views.dialogue import BinaryChoiceDialog, InformationBox
 
 
@@ -178,11 +179,68 @@ class Settings(QObject):
         self.theme_name: str = "RimPy"
         self.disable_save_button_blinking: bool = False
 
+        # Profile (mod-management UI format): "RimSort" is classic, "RimSort - Modern UI" modern
+        self.profile_format: str = "RimSort"
+
+        # Active Columns: six slots naming the columns shown in the Modern UI's center table
+        self.active_columns: list[str] = [
+            "Default",
+            "Mod Version",
+            "Author",
+            "Modified Time",
+            "Folder Size",
+        ]
+
+        # Categories file: empty means the default beside RimSort's other databases
+        self.categories_file: str = ""
+
+        # Modern UI row style: striped (alternating) or plain background
+        self.modern_ui_striped_rows: bool = True
+
+        # Modern UI category divider style: "solid", a flat block, or "neon", a gradient band
+        self.modern_ui_category_style: str = "solid"
+
+        # Modern UI category text alignment: "left", "center", or "right"
+        self.modern_ui_category_text_align: str = "center"
+
+        # Active-mod coloring: "default" as the classic lists paint it, or "double_gradient"
+        self.modern_ui_active_mod_style: str = "double_gradient"
+
+        # Modern UI panel shrunk: "fixed" holds its width, "horizontal_scrollbar" scrolls, "both"
+        self.modern_ui_panel_width: str = "both"
+
+        # Modern UI table columns: "automatic" sizes them, "manual" leaves them to the user
+        self.modern_ui_column_sizes: str = "automatic"
+
+        # The column presets: the slots saved under each one's name, and the one chosen
+        self.modern_ui_column_presets: dict[str, list[str]] = {}
+        self.modern_ui_column_preset: str = DEFAULT_COLUMN_PRESET
+
+        # The left panel's cards by key in the order a user dragged them; empty is the built order
+        self.modern_ui_info_panel_order: list[str] = []
+
+        # The left panel's cards by key: True is open, False folded, as a user left them by hand
+        self.modern_ui_card_states: dict[str, bool] = {}
+
         self.font_family: str = QApplication.font().family()
         self.font_size: int = 12
 
         # Language
         self.language = "en_US"
+
+        # Accessibility
+        #
+        # Alert sounds: "windows_default" keeps the system's sound; a set plays at sound_volume
+        self.sound_set: str = "windows_default"
+        self.sound_volume: int = 70
+        # Color vision: the deficiency the shown colors are corrected for; "none" leaves them
+        self.color_vision_deficiency: str = "none"
+        # Which of a mod's marks tell it apart: "colors", "symbols" or "both"
+        self.sorting_method: str = "both"
+        # A mod's color lives on its symbol alone, where it has one
+        self.colored_symbols: bool = False
+        # The Modern UI's lists show a color the user picked for a mod only when this is on
+        self.modern_ui_classic_color_visibility: bool = False
 
         # Launch state
         # Dialogue positioning

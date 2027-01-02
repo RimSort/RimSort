@@ -330,7 +330,12 @@ class Content(QObject):
         layout = QVBoxLayout(self.panel)
         frame = QWidget()
         layout.addWidget(frame)
-        self.mod_info_panel = SimpleNamespace(info_panel_frame=frame, panel=layout)
+        self.mod_info_panel = SimpleNamespace(
+            info_panel_frame=frame,
+            panel=layout,
+            show_loading=layout.addWidget,
+            hide_loading=layout.removeWidget,
+        )
 content = Content()
 class Window(QMainWindow):
     def closeEvent(self, event):

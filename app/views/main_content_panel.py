@@ -921,7 +921,7 @@ class MainContent(QObject):
             gif_path=gif_path,
             target=target,
         )
-        self.mod_info_panel.panel.addWidget(loading_animation)
+        self.mod_info_panel.show_loading(loading_animation)
         # If any text message specified, pass it to the info panel as well
         loading_animation_text_label = None
         if text:
@@ -929,7 +929,7 @@ class MainContent(QObject):
             loading_animation_text_label.setWordWrap(True)
             loading_animation_text_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             loading_animation_text_label.setObjectName("loadingAnimationString")
-            self.mod_info_panel.panel.addWidget(loading_animation_text_label)
+            self.mod_info_panel.show_loading(loading_animation_text_label)
         loop = QEventLoop()
         loading_animation.finished.connect(loop.quit)
         # Store ref so closeEvent can break out of this loop
@@ -945,9 +945,9 @@ class MainContent(QObject):
         exception = loading_animation.exception
         # Remove text label if it was passed
         if text and loading_animation_text_label is not None:
-            self.mod_info_panel.panel.removeWidget(loading_animation_text_label)
+            self.mod_info_panel.hide_loading(loading_animation_text_label)
             loading_animation_text_label.close()
-        self.mod_info_panel.panel.removeWidget(loading_animation)
+        self.mod_info_panel.hide_loading(loading_animation)
         loading_animation.deleteLater()
         # Enable widgets again after loading
         self.disable_enable_widgets_signal.emit(True)

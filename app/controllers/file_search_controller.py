@@ -16,6 +16,7 @@ from app.controllers.metadata_controller import (
 )
 from app.models.search_result import SearchResult
 from app.models.settings import Settings
+from app.utils.color_vision import shown_stylesheet
 from app.utils.file_search import FileSearch
 from app.utils.generic import format_file_size
 from app.utils.ignore_extensions import IGNORE_EXTENSIONS
@@ -736,11 +737,11 @@ class FileSearchController(QObject):
         self._on_search_start()
         self.dialog.search_button.setEnabled(False)
         self.dialog.search_button.setStyleSheet(
-            "font-weight: bold; background-color: nornal;"
+            shown_stylesheet("font-weight: bold; background-color: nornal;")
         )
         self.dialog.stop_button.setEnabled(True)
         self.dialog.stop_button.setStyleSheet(
-            "font-weight: bold; background-color: red;"
+            shown_stylesheet("font-weight: bold; background-color: red;")
         )
 
         options = self.dialog.get_search_options()
@@ -953,11 +954,11 @@ class FileSearchController(QObject):
         # Reset buttons
         self.dialog.search_button.setEnabled(True)
         self.dialog.search_button.setStyleSheet(
-            "font-weight: bold; background-color: green;"
+            shown_stylesheet("font-weight: bold; background-color: green;")
         )
         self.dialog.stop_button.setEnabled(False)
         self.dialog.stop_button.setStyleSheet(
-            "font-weight: bold; background-color: normal;"
+            shown_stylesheet("font-weight: bold; background-color: normal;")
         )
 
     def _on_search_error(self, error_msg: str) -> None:

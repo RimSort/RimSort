@@ -1,7 +1,8 @@
 """Test file search functionality"""
 
 import tempfile
-from collections.abc import Generator
+from collections.abc import Callable, Generator
+from contextlib import AbstractContextManager
 from functools import partial
 from pathlib import Path
 from typing import Any
@@ -15,9 +16,13 @@ from app.controllers.file_search_controller import FileSearchController
 from app.controllers.metadata_controller import MetadataController
 from app.models.metadata.metadata_structure import AboutXmlMod, CaseInsensitiveStr
 from app.models.settings import Settings
+from app.utils import color_vision
 from app.views import dialogue
 from app.views.file_search_dialog import FileSearchDialog
 from tests.game_layout_fixtures import make_mods_config
+
+DEUTANOPIA = "deuteranopia"
+SeenAs = Callable[[str], AbstractContextManager[None]]
 
 
 @pytest.fixture
@@ -572,3 +577,46 @@ def test_file_search_error_updates_stats_and_resets_buttons(
     update_stats.assert_called_once_with(f"Search failed: {'x' * 100}...")
     assert controller.dialog.search_button.isEnabled()
     assert not controller.dialog.stop_button.isEnabled()
+
+
+def _shown(declarations: str) -> str:
+    """What a widget's declarations become for a viewer with
+    deuteranopia."""
+    return color_vision.correct_stylesheet(declarations, DEUTANOPIA)
+
+
+class TestTheButtonColors:
+    """The Search and Stop buttons take the color vision correction in
+    effect."""
+
+    def test_the_running_buttons_are_shown_corrected(
+        self, config_search_controller: FileSearchController, seen_as: SeenAs
+    ) -> None:
+        controller = config_search_controller
+
+        with (
+            patch.object(controller, "_start_search_worker"),
+            seen_as(DEUTANOPIA),
+        ):
+            controller._on_search_clicked()
+
+        # The controller's own word names no color, and so stays
+        assert controller.dialog.search_button.styleSheet() == _shown(
+            "font-weight: bold; background-color: nornal;"
+        )
+        assert controller.dialog.stop_button.styleSheet() == _shown(
+            "font-weight: bold; background-color: red;"
+        )
+
+    def test_the_buttons_after_a_search_are_shown_corrected(
+        self, config_search_controller: FileSearchController, seen_as: SeenAs
+    ) -> None:
+        with seen_as(DEUTANOPIA):
+            config_search_controller._on_search_finished()
+
+        assert config_search_controller.dialog.search_button.styleSheet() == _shown(
+            "font-weight: bold; background-color: green;"
+        )
+        assert config_search_controller.dialog.stop_button.styleSheet() == _shown(
+            "font-weight: bold; background-color: normal;"
+        )

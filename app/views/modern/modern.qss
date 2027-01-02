@@ -1,0 +1,144 @@
+/* Modern UI profile stylesheet; modern_theme.py fills its tokens in from the theme shown. */
+/* The rules stay under #ModernMainPanel, so widgets the themes already style keep their rules. */
+
+#ModernMainPanel {
+  background: $window;
+}
+#ModernMainPanel QFrame#ModernLeftPanel,
+#ModernMainPanel QFrame#ModernRightPanel,
+#ModernMainPanel QFrame#ModernCenterPanel {
+  background: $panel;
+  border: 1px solid $border;
+  border-radius: 8px;
+}
+/* Only the named Modern labels take these colors; classic widgets keep the theme's. */
+#ModernMainPanel QLabel#ModernPanelHeader {
+  color: $text;
+  font-weight: 600;
+  background: transparent;
+}
+#ModernMainPanel QLabel#ModernCountChip {
+  color: $muted;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 9px;
+  padding: 1px 8px;
+}
+#ModernMainPanel QLabel#ModernPanelSublabel {
+  color: $muted;
+}
+/* A mod's place in the active order stands at its row's end in a pill, the count chip's own shape. */
+#ModernMainPanel QLabel#listItemOrder {
+  color: $muted;
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 9px;
+  padding: 0px 6px;
+  font-size: small;
+}
+/* The center tree has no rule in RimSort's themes, so it takes the theme's list colors here. */
+/* alternate-background-color shows only while striped rows are switched on. */
+#ModernMainPanel QTreeWidget {
+  background: $surface;
+  alternate-background-color: $stripe;
+  color: $surface_text;
+  border: 1px solid $border;
+  border-radius: 6px;
+  outline: 0;
+}
+#ModernMainPanel QTreeWidget::item {
+  min-height: 24px;
+}
+/* A selected row takes the theme's unfocused and focused colors, as the classic lists do. */
+#ModernMainPanel QTreeWidget::item:selected:!active {
+  background: $selection;
+  color: $on_selection;
+}
+#ModernMainPanel QTreeWidget::item:selected:active {
+  background: $selection_active;
+  color: $on_selection_active;
+}
+#ModernMainPanel QTreeWidget::item:hover {
+  background: $hover;
+}
+/* Both search boxes' text starts in from its border and stands in the middle of the field. */
+/* The rule holds whatever padding a theme gives a line edit. */
+#ModernMainPanel QLineEdit#ModernSearchBox,
+#ModernRightPanel QLineEdit {
+  padding: 0 8px;
+}
+/* The question beside each search field is a small round button in the panel's own colors. */
+#ModernMainPanel QToolButton#ModernSearchGuideButton {
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 11px;
+  color: $muted;
+  font-weight: 600;
+  padding: 0px;
+}
+#ModernMainPanel QToolButton#ModernSearchGuideButton:hover {
+  border-color: $muted;
+  color: $text;
+}
+#ModernMainPanel QSplitter::handle {
+  background: $window;
+}
+#ModernMainPanel QSplitter::handle:hover {
+  background: $selection;
+}
+/* RimSort's themes give a horizontal scrollbar no height, its lists never scrolling sideways. */
+/* The themes leave a vertical bar ten pixels wide, forty of its length given to arrow lines. */
+/* The Modern panels scroll both ways, so theirs are given their room and a handle that shows. */
+#ModernMainPanel QScrollBar:horizontal {
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 5px;
+  height: 12px;
+  margin: 0px;
+}
+#ModernMainPanel QScrollBar:vertical {
+  background: $card;
+  border: 1px solid $border;
+  border-radius: 5px;
+  width: 12px;
+  margin: 0px;
+}
+#ModernMainPanel QScrollBar::handle {
+  background: $muted;
+  border-radius: 4px;
+  min-width: 24px;
+  min-height: 24px;
+}
+#ModernMainPanel QScrollBar::handle:hover {
+  background: $surface_text;
+}
+/* The active list keeps its theme's colors; only its shape is Modern UI. */
+#ModernMainPanel QListWidget {
+  outline: 0;
+}
+#ModernMainPanel QListWidget::item {
+  border-radius: 4px;
+  margin: 1px 2px;
+}
+#ModernMainPanel QScrollArea {
+  background: transparent;
+  border: none;
+}
+#ModernMainPanel QScrollArea > QWidget > QWidget {
+  background: transparent;
+}
+#ModernLeftPanel QFrame#sectionCard {
+    background: $card;
+    border: 1px solid $border;
+    border-radius: 8px;
+}
+#ModernLeftPanel QToolButton {
+    background: transparent;
+    border: none;
+    color: $text;
+    font-weight: 600;
+    padding: 2px;
+}
+#ModernLeftPanel QToolButton:hover {
+    color: $muted;
+}

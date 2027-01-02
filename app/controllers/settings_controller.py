@@ -398,6 +398,13 @@ class SettingsController(QObject):
         )
         # Do a full refresh after updating the settings
         EventBus().do_refresh_mods_lists.emit()
+        # The profile format and the language only take effect after a restart
+        appearance = self._tab_controllers["appearance"]
+        if (
+            isinstance(appearance, AppearanceTabController)
+            and appearance.restart_needed()
+        ):
+            appearance.offer_restart()
 
     def _save_dialog_settings(
         self, disable_blinking: bool, *, blinking_only: bool = False

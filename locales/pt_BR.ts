@@ -1,4 +1,4 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE TS>
 <TS version="2.1" language="pt_BR">
 <context>
@@ -28,8 +28,8 @@
         <translation>Todas as colunas pesquisáveis</translation>
     </message>
     <message>
-        <source>Searches selected column or all searchable columns if set to 'All'</source>
-        <translation>Pesquisa a coluna selecionada ou todas as colunas pesquisáveis se a opção 'Todas' estiver ativa</translation>
+        <source>Searches selected column or all searchable columns if set to &apos;All&apos;</source>
+        <translation>Pesquisa a coluna selecionada ou todas as colunas pesquisáveis se a opção &apos;Todas&apos; estiver ativa</translation>
     </message>
 </context>
 <context>
@@ -142,7 +142,7 @@
         <translation>Importação incompleta</translation>
     </message>
     <message>
-        <source>{count} mods could not be imported due to missing package ids. This may happen if you don't have all the mods downloaded.&lt;br&gt;&lt;br&gt;Try subscribing to the collection first</source>
+        <source>{count} mods could not be imported due to missing package ids. This may happen if you don&apos;t have all the mods downloaded.&lt;br&gt;&lt;br&gt;Try subscribing to the collection first</source>
         <translation>Não foi possível importar {count} mods porque faltam IDs de pacote. Isso pode acontecer se você não tiver baixado todos os mods.&lt;br&gt;&lt;br&gt;Tente primeiro assinar a coleção.</translation>
     </message>
 </context>
@@ -185,7 +185,7 @@
         <translation>- Isso produzirá uma comparação precisa dos dados de dependência entre 2 bancos de dados Steam.&lt;br&gt;Um relatório de discrepâncias é gerado. Serão solicitados estes caminhos em ordem:&lt;br&gt;&lt;br&gt; 1) Selecione a entrada A&lt;br&gt; 2) Selecione a entrada B</translation>
     </message>
     <message>
-        <source>- This will effectively recursively overwrite A's key/value with B's key/value to the resultant database.&lt;br&gt;- Exceptions will not be recursively updated. Instead, they will be overwritten with B's key entirely.&lt;br&gt;- The following exceptions will be made:&lt;br&gt;&lt;br&gt;	{DB_BUILDER_RECURSE_EXCEPTIONS}&lt;br&gt;&lt;br&gt;The resultant database, C, is saved to a user-specified path. You will be prompted for these paths in order:&lt;br&gt;&lt;br&gt;	1) Select input A (db to-be-updated)&lt;br&gt;	2) Select input B (update source)&lt;br&gt;	3) Select output C (resultant db)</source>
+        <source>- This will effectively recursively overwrite A&apos;s key/value with B&apos;s key/value to the resultant database.&lt;br&gt;- Exceptions will not be recursively updated. Instead, they will be overwritten with B&apos;s key entirely.&lt;br&gt;- The following exceptions will be made:&lt;br&gt;&lt;br&gt;	{DB_BUILDER_RECURSE_EXCEPTIONS}&lt;br&gt;&lt;br&gt;The resultant database, C, is saved to a user-specified path. You will be prompted for these paths in order:&lt;br&gt;&lt;br&gt;	1) Select input A (db to-be-updated)&lt;br&gt;	2) Select input B (update source)&lt;br&gt;	3) Select output C (resultant db)</source>
         <translation>- Isso substituirá efetivamente recursivamente a chave/valor de A pela chave/valor de B no banco de dados resultante.&lt;br&gt;- As exceções não serão atualizadas recursivamente. Em vez disso, eles serão substituídos inteiramente pela chave B.&lt;br&gt;- As seguintes exceções serão feitas:&lt;br&gt;&lt;br&gt; {DB_BUILDER_RECURSE_EXCEPTIONS}&lt;br&gt;&lt;br&gt;O banco de dados resultante, C, é salvo em um caminho especificado pelo usuário. Você será solicitado a fornecer estes caminhos em ordem:&lt;br&gt;&lt;br&gt; 1) Selecione a entrada A (banco de dados a ser atualizado)&lt;br&gt; 2) Selecione a entrada B (fonte de atualização)&lt;br&gt; 3) Selecione a saída C (banco de dados resultante)</translation>
     </message>
     <message>
@@ -193,8 +193,8 @@
         <translation>Relatório de comparação dos bancos de dados Steam: {count} divergências encontradas</translation>
     </message>
     <message>
-        <source>Click 'Show Details' to see the full report!</source>
-        <translation>Clique em 'Mostrar detalhes' para ver o relatório completo!</translation>
+        <source>Click &apos;Show Details&apos; to see the full report!</source>
+        <translation>Clique em &apos;Mostrar detalhes&apos; para ver o relatório completo!</translation>
     </message>
     <message>
         <source>This operation will merge 2 databases, A &amp; B, by recursively updating A with B, barring exceptions.</source>
@@ -389,8 +389,8 @@ A tabela abaixo mostra os mods duplicados agrupados por ID de pacote. Selecione 
         <translation>{error_msg}&lt;br&gt;&lt;br&gt;Tente executar o RimSort com privilégios de administrador ou verifique as permissões da pasta.</translation>
     </message>
     <message>
-        <source>{error_msg}&lt;br&gt;&lt;br&gt;Try searching in smaller batches or use the 'streaming search' method for very large files.</source>
-        <translation>{error_msg}&lt;br&gt;&lt;br&gt;Tente pesquisar em lotes menores ou use o método de 'pesquisa de streaming' para arquivos muito grandes.</translation>
+        <source>{error_msg}&lt;br&gt;&lt;br&gt;Try searching in smaller batches or use the &apos;streaming search&apos; method for very large files.</source>
+        <translation>{error_msg}&lt;br&gt;&lt;br&gt;Tente pesquisar em lotes menores ou use o método de &apos;pesquisa de streaming&apos; para arquivos muito grandes.</translation>
     </message>
     <message>
         <source>{error_msg}&lt;br&gt;&lt;br&gt;Please check your settings and try again.</source>
@@ -401,7 +401,7 @@ A tabela abaixo mostra os mods duplicados agrupados por ID de pacote. Selecione 
         <translation>Erro no acesso ao arquivo</translation>
     </message>
     <message>
-        <source>RimSort doesn't have permission to access some files.</source>
+        <source>RimSort doesn&apos;t have permission to access some files.</source>
         <translation>O RimSort não tem permissão para acessar alguns arquivos.</translation>
     </message>
     <message>
@@ -490,14 +490,14 @@ A tabela abaixo mostra os mods duplicados agrupados por ID de pacote. Selecione 
     <message>
         <source>Enable to use regular expressions in search
 Examples:
-- 'def.*\(' to find function definitions
-- '&lt;[^&gt;]+&gt;' to find XML tags
-- '\d+\.\d+(\.\d+)?' to find version numbers</source>
+- &apos;def.*\(&apos; to find function definitions
+- &apos;&lt;[^&gt;]+&gt;&apos; to find XML tags
+- &apos;\d+\.\d+(\.\d+)?&apos; to find version numbers</source>
         <translation>Habilitar expressões regulares na pesquisa
 Exemplos:
-- 'def.*\(' para encontrar definições de funções
-- '&lt;[^&gt;]+&gt;' para encontrar tags XML
-- '\d+\.\d+(\.\d+)?' para encontrar números de versão</translation>
+- &apos;def.*\(&apos; para encontrar definições de funções
+- &apos;&lt;[^&gt;]+&gt;&apos; para encontrar tags XML
+- &apos;\d+\.\d+(\.\d+)?&apos; para encontrar números de versão</translation>
     </message>
     <message>
         <source>XML files only</source>
@@ -871,8 +871,8 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
         <translation>Forneça o nome da instância</translation>
     </message>
     <message>
-        <source>Input a unique name for the backed up instance that is not "{name}"</source>
-        <translation>Insira um nome exclusivo para a instância de backup que não seja "{name}"</translation>
+        <source>Input a unique name for the backed up instance that is not &quot;{name}&quot;</source>
+        <translation>Insira um nome exclusivo para a instância de backup que não seja &quot;{name}&quot;</translation>
     </message>
     <message>
         <source>Compressing [{instance_name}] instance folder to archive...</source>
@@ -935,7 +935,7 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
         <translation>Caminhos inválidos:  {path}</translation>
     </message>
     <message>
-        <source>Couldn't restore steamcmd symlink/junction</source>
+        <source>Couldn&apos;t restore steamcmd symlink/junction</source>
         <translation>Não foi possível restaurar o link simbólico/junção do steamcmd</translation>
     </message>
     <message>
@@ -975,7 +975,7 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
         <translation>O que você gostaria de fazer com a pasta de mods configurada do Workshop?</translation>
     </message>
     <message>
-        <source>Workshop folder: {folder}&lt;br&gt;&lt;br&gt;Option 1: Convert to SteamCMD&lt;br&gt;RimSort will copy all Workshop mods to the new instance's local mods folder, converting them to SteamCMD mods that you can manage inside the new instance. The Workshop folder will be ignored for this instance to prevent duplicate mods.&lt;br&gt;&lt;br&gt;Option 2: Keep Workshop Folder&lt;br&gt;The new instance will use the same Workshop folder as the original instance. You can change this later in the settings if needed.&lt;br&gt;&lt;br&gt;How would you like to proceed?</source>
+        <source>Workshop folder: {folder}&lt;br&gt;&lt;br&gt;Option 1: Convert to SteamCMD&lt;br&gt;RimSort will copy all Workshop mods to the new instance&apos;s local mods folder, converting them to SteamCMD mods that you can manage inside the new instance. The Workshop folder will be ignored for this instance to prevent duplicate mods.&lt;br&gt;&lt;br&gt;Option 2: Keep Workshop Folder&lt;br&gt;The new instance will use the same Workshop folder as the original instance. You can change this later in the settings if needed.&lt;br&gt;&lt;br&gt;How would you like to proceed?</source>
         <translation>Pasta do Workshop: {folder}&lt;br&gt;&lt;br&gt;Opção 1: Converter para SteamCMD&lt;br&gt;O RimSort copiará todos os mods do Workshop para a pasta de mods locais da nova instância e os converterá em mods do SteamCMD. A pasta do Workshop será ignorada nessa instância para evitar duplicatas.&lt;br&gt;&lt;br&gt;Opção 2: Manter a pasta do Workshop&lt;br&gt;A nova instância usará a mesma pasta do Workshop que a instância original. Você poderá alterar isso nas configurações.&lt;br&gt;&lt;br&gt;Como deseja prosseguir?</translation>
     </message>
     <message>
@@ -1007,8 +1007,8 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
         <translation>Não foi possível clonar a instância.</translation>
     </message>
     <message>
-        <source>Please enter a valid, unique instance name. It cannot be '{name}' or empty.</source>
-        <translation>Insira um nome de instância válido e exclusivo. Não pode ser '{name}' ou vazio.</translation>
+        <source>Please enter a valid, unique instance name. It cannot be &apos;{name}&apos; or empty.</source>
+        <translation>Insira um nome de instância válido e exclusivo. Não pode ser &apos;{name}&apos; ou vazio.</translation>
     </message>
     <message>
         <source>Create new instance [{instance_name}]</source>
@@ -1157,7 +1157,7 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
         <translation>Relatório da lista de mods ativos copiado para a área de transferência...</translation>
     </message>
     <message>
-        <source>Click "Show Details" to see the full report!</source>
+        <source>Click &quot;Show Details&quot; to see the full report!</source>
         <translation>Clique em “Mostrar detalhes” para ver o relatório completo!</translation>
     </message>
     <message>
@@ -1429,7 +1429,7 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
         <translation>Não foi encontrado o executável do SteamCMD.</translation>
     </message>
     <message>
-        <source>Please setup an existing SteamCMD prefix, or setup a new prefix with "Setup SteamCMD".</source>
+        <source>Please setup an existing SteamCMD prefix, or setup a new prefix with &quot;Setup SteamCMD&quot;.</source>
         <translation>Por favor, configure um prefixo SteamCMD existente ou configure um novo prefixo com “Configurar SteamCMD”.</translation>
     </message>
     <message>
@@ -1561,11 +1561,11 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
         <translation>Ative a integração do cliente Steam em Configurações → Steam para usar este recurso.</translation>
     </message>
     <message>
-        <source>Please configure "Use This Instead" database in settings.</source>
-        <translation>Configure o banco de dados "Usar isto em vez disso" nas configurações.</translation>
+        <source>Please configure &quot;Use This Instead&quot; database in settings.</source>
+        <translation>Configure o banco de dados &quot;Usar isto em vez disso&quot; nas configurações.</translation>
     </message>
     <message>
-        <source>No suggestions were found in the "Use This Instead" database.</source>
+        <source>No suggestions were found in the &quot;Use This Instead&quot; database.</source>
         <translation>Não foram encontradas sugestões no banco de dados “Use isto em vez disso”.</translation>
     </message>
     <message>
@@ -1585,7 +1585,7 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
         <translation>Isso pode ser causado por configurações incorretas ou migração inadequada entre versões ou diferentes gerenciadores de mod.&lt;br&gt;&lt;br&gt;Tente redefinir suas configurações, selecionar um algoritmo de classificação diferente ou excluir seu arquivo de configurações.&lt;br&gt;&lt;br&gt;Se o problema persistir, informe-o aos desenvolvedores.</translation>
     </message>
     <message>
-        <source>You will need to redo Rentry import again after downloads complete.&lt;br&gt;&lt;br&gt;If there missing mods after download completes, they will be shown inside the missing mods panel.&lt;br&gt;&lt;br&gt;If RimSort is still not able to download some mods, It's due to the mod data not being available in both Rentry link and steam database.</source>
+        <source>You will need to redo Rentry import again after downloads complete.&lt;br&gt;&lt;br&gt;If there missing mods after download completes, they will be shown inside the missing mods panel.&lt;br&gt;&lt;br&gt;If RimSort is still not able to download some mods, It&apos;s due to the mod data not being available in both Rentry link and steam database.</source>
         <translation>Você precisará refazer a importação do Rentry novamente após a conclusão do download.&lt;br&gt;&lt;br&gt;Se houver mods ausentes após a conclusão do download, eles serão mostrados dentro do painel de mods ausentes.&lt;br&gt;&lt;br&gt;Se o RimSort ainda não conseguir baixar alguns mods, é porque os dados do mod não estão disponíveis no link Rentry e no banco de dados Steam.</translation>
     </message>
     <message>
@@ -2082,7 +2082,7 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
         <translation>Este repositório está hospedado no GitHub. Você pode instalá-lo como um mod GitHub para rastrear lançamentos e gerenciar versões, ou cloná-lo diretamente como um mod git padrão.</translation>
     </message>
     <message>
-        <source>No releases found for this repository. You can install it as a GitHub Mod tracking the latest commit (you'll be notified if releases are published in the future), or clone it directly as a standard git mod.</source>
+        <source>No releases found for this repository. You can install it as a GitHub Mod tracking the latest commit (you&apos;ll be notified if releases are published in the future), or clone it directly as a standard git mod.</source>
         <translation>Nenhuma versão encontrada para este repositório. Você pode instalá-lo como um Mod GitHub rastreando o commit mais recente (você será notificado se lançamentos forem publicados no futuro) ou cloná-lo diretamente como um mod git padrão.</translation>
     </message>
     <message>
@@ -2442,7 +2442,7 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
         <translation>Enviar Banco de Dados de Regras da Comunidade</translation>
     </message>
     <message>
-        <source>{count} mod(s) were auto-updated.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;The updated versions won't appear until you refresh. Refresh now?</source>
+        <source>{count} mod(s) were auto-updated.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;The updated versions won&apos;t appear until you refresh. Refresh now?</source>
         <translation>{count} mod(s) foram atualizados automaticamente.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;As versões atualizadas não aparecerão até que você atualize. Atualizar agora?</translation>
     </message>
     <message>
@@ -2458,8 +2458,8 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
         <translation>O repositório configurado falhou ao clonar/inicializar!&lt;br&gt;&lt;br&gt;Você está conectado à Internet?&lt;br&gt;&lt;br&gt;O seu repositório configurado é válido?</translation>
     </message>
     <message>
-        <source>Please reconfigure a repository in settings!&lt;br&gt;A valid repository is a repository URL which is not empty and is prefixed with "http://" or "https://"</source>
-        <translation>Por favor, reconfigure um repositório nas configurações!&lt;br&gt;Um repositório válido é um URL de repositório que não está vazio e é prefixado com "http://" ou "https://"</translation>
+        <source>Please reconfigure a repository in settings!&lt;br&gt;A valid repository is a repository URL which is not empty and is prefixed with &quot;http://&quot; or &quot;https://&quot;</source>
+        <translation>Por favor, reconfigure um repositório nas configurações!&lt;br&gt;Um repositório válido é um URL de repositório que não está vazio e é prefixado com &quot;http://&quot; ou &quot;https://&quot;</translation>
     </message>
     <message>
         <source>URL: {repo_url}&lt;br&gt;Error: {error}</source>
@@ -2740,7 +2740,7 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
         <translation>Instâncias</translation>
     </message>
     <message>
-        <source>Current: "Default"</source>
+        <source>Current: &quot;Default&quot;</source>
         <translation>Atual: “Padrão”</translation>
     </message>
     <message>
@@ -2819,7 +2819,7 @@ Gerencie os mods instalados a partir das versões publicadas no GitHub.</transla
         <translation>Verificar arquivos do jogo</translation>
     </message>
     <message>
-        <source>Are you sure you want to verify RimWorld's game files through Steam?&lt;br&gt;&lt;br&gt;This process cannot be canceled once it has started.</source>
+        <source>Are you sure you want to verify RimWorld&apos;s game files through Steam?&lt;br&gt;&lt;br&gt;This process cannot be canceled once it has started.</source>
         <translation>Tem certeza de que deseja verificar os arquivos do jogo RimWorld através do Steam?&lt;br&gt;&lt;br&gt;Este processo não pode ser cancelado depois de iniciado.</translation>
     </message>
 </context>
@@ -2951,7 +2951,7 @@ Entre em contato com os autores dos mods para adicionar essas propriedades aos s
         <source>
 User-configured SteamDB database was queried. The following table displays mods available for download from Steam. 
 
-Rimworld mods on Steam Workshop that share a packageId are "variants". Please keep this in mind before downloading. 
+Rimworld mods on Steam Workshop that share a packageId are &quot;variants&quot;. Please keep this in mind before downloading. 
 
 Please select your preferred mod variant in the table below. You can also open each variant in Steam/Web browser to verify.</source>
         <translation>
@@ -3270,6 +3270,14 @@ Selecione na tabela a variante de sua preferência. Você também pode abrir cad
         <translation>Abrir pasta</translation>
     </message>
     <message>
+        <source>Change mod symbol</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset mod symbol</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Add new tags...</source>
         <translation>Adicionar novas tags...</translation>
     </message>
@@ -3348,6 +3356,14 @@ Selecione na tabela a variante de sua preferência. Você também pode abrir cad
     <message>
         <source>Open folder(s)</source>
         <translation>Abrir pasta(s)</translation>
+    </message>
+    <message>
+        <source>Change mod symbols</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset mod symbols</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Open URL(s) in browser</source>
@@ -3488,6 +3504,14 @@ Waylith fornece stubs de compatibilidade para 1.6</translation>
         <translation>Cancelar</translation>
     </message>
     <message>
+        <source>Change mod colors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Reset mod colors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>&lt;br&gt;This operation will recursively delete all mod files, except for .dds textures found, and attempt to re-download the mods via SteamCMD. Do you want to proceed?</source>
         <translation>&lt;br&gt;Esta operação excluirá recursivamente todos os arquivos mod, exceto as texturas .dds encontradas, e tentará baixar novamente os mods via SteamCMD. Você quer prosseguir?</translation>
     </message>
@@ -3561,7 +3585,7 @@ Incompatibilidades:</translation>
     </message>
     <message>
         <source>
-Incompatible (per other mod's rules):</source>
+Incompatible (per other mod&apos;s rules):</source>
         <translation>Incompatível (de acordo com as regras de outro mod):</translation>
     </message>
     <message>
@@ -3619,6 +3643,160 @@ Um mod alternativo atualizado é recomendado:
     <message>
         <source>Open folder(s) in text editor</source>
         <translation>Abrir pasta(s) no editor de texto</translation>
+    </message>
+</context>
+<context>
+    <name>ModernModInfoPanel</name>
+    <message>
+        <source>No incompatibilities detected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Incompatible with: {names}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Declared incompatible by other mods: {names}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mod Information</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Notes</source>
+        <translation type="unfinished">Notas</translation>
+    </message>
+    <message>
+        <source>Description</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>URL:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Click to open: {link}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Incompatibilities</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ModernModsTable</name>
+    <message>
+        <source>All Mods</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>RimSort&apos;s bundled warnings, incompatibilities and errors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The game versions a mod was made for, newest first, with RimSort&apos;s warning where this game is not among them</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Uncategorized</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Symbol: {name}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Category: {name}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Version mismatch detected</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Supported Versions: {versions}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not specified</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>None</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Not available</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mod:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Supported Versions:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>{active} active of {total}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add category divider</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change category divider color</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Match colors to categories</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Change category symbol</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Match symbols to categories</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ignore an issue</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Categories</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Add mod to category</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Category name:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Version mismatch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Missing dependencies</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Incompatibilities</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Load order</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Use this instead</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -3875,7 +4053,7 @@ Um mod alternativo atualizado é recomendado:
         <translation>Clique para mostrar apenas mods com erros</translation>
     </message>
     <message>
-        <source>Check "Use This Instead" Database</source>
+        <source>Check &quot;Use This Instead&quot; Database</source>
         <translation>Verificar banco de dados “Usar Isto em Vez”</translation>
     </message>
     <message>
@@ -4069,7 +4247,7 @@ Um mod alternativo atualizado é recomendado:
         <translation>Carregar log do jogo</translation>
     </message>
     <message>
-        <source>Loads the game's Player.log file.</source>
+        <source>Loads the game&apos;s Player.log file.</source>
         <translation>Carrega o arquivo Player.log do jogo.</translation>
     </message>
     <message>
@@ -4477,8 +4655,8 @@ Um mod alternativo atualizado é recomendado:
                        Isso é útil para seus próprios registros e para outros.</translation>
     </message>
     <message>
-        <source>Rules from mods's About.xml cannot be modified. Only 'Community Rules' and 'User Rules' are allowed.</source>
-        <translation>Regras do About.xml de mods não podem ser modificadas. Apenas "Regras da Comunidade" e "Regras do Usuário" são permitidas.</translation>
+        <source>Rules from mods&apos;s About.xml cannot be modified. Only &apos;Community Rules&apos; and &apos;User Rules&apos; are allowed.</source>
+        <translation>Regras do About.xml de mods não podem ser modificadas. Apenas &quot;Regras da Comunidade&quot; e &quot;Regras do Usuário&quot; são permitidas.</translation>
     </message>
     <message>
         <source>Rules can be Modified.</source>
@@ -4576,8 +4754,8 @@ Um mod alternativo atualizado é recomendado:
         <translation>SteamCMD downloader</translation>
     </message>
     <message>
-        <source>SteamCMD failed to download mod(s)! Would you like to retry download of the mods that failed?&lt;br&gt;&lt;br&gt;Click 'Show Details' to see a list of mods that failed.</source>
-        <translation>SteamCMD não conseguiu baixar mod(s)! Gostaria de tentar novamente o download dos mods que falharam?&lt;br&gt;&lt;br&gt;Clique em 'Mostrar detalhes' para ver uma lista de mods que falharam.</translation>
+        <source>SteamCMD failed to download mod(s)! Would you like to retry download of the mods that failed?&lt;br&gt;&lt;br&gt;Click &apos;Show Details&apos; to see a list of mods that failed.</source>
+        <translation>SteamCMD não conseguiu baixar mod(s)! Gostaria de tentar novamente o download dos mods que falharam?&lt;br&gt;&lt;br&gt;Clique em &apos;Mostrar detalhes&apos; para ver uma lista de mods que falharam.</translation>
     </message>
     <message>
         <source>Process Complete</source>
@@ -4602,6 +4780,57 @@ Um mod alternativo atualizado é recomendado:
     <message>
         <source>SteamCMD reported a login error. Please ensure you are connected to internet and steamcmd is not blocked by your firewall.</source>
         <translation>O SteamCMD relatou um erro de login. Verifique sua conexão com a internet e se o firewall está bloqueando o SteamCMD.</translation>
+    </message>
+</context>
+<context>
+    <name>SearchGuide</name>
+    <message>
+        <source>The mod&apos;s name</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mod&apos;s package id</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The tags you gave the mod</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mod&apos;s authors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mod&apos;s Workshop id</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The mod&apos;s own version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The game versions the mod supports</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The notes you wrote for the mod</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Search guide</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>A word finds a mod whose name holds it, and every term has to hold. A word with a prefix searches that field instead. Quotes keep a phrase together, and a term forgives a typo or letters skipped in order.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Examples:</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How to search</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -4638,8 +4867,8 @@ Um mod alternativo atualizado é recomendado:
         <translation>Falha na recuperação das configurações</translation>
     </message>
     <message>
-        <source>RimSort failed to recover your settings from the backup. You may be able to manually recover your settings by restoring "settings.json.backup" or "settings.json.backup.old" from {backups_folder} to {settings_file}.</source>
-        <translation>RimSort não conseguiu recuperar suas configurações do backup. Você pode recuperar manualmente suas configurações restaurando "settings.json.backup" ou "settings.json.backup.old" de {backups_folder} para {settings_file}.</translation>
+        <source>RimSort failed to recover your settings from the backup. You may be able to manually recover your settings by restoring &quot;settings.json.backup&quot; or &quot;settings.json.backup.old&quot; from {backups_folder} to {settings_file}.</source>
+        <translation>RimSort não conseguiu recuperar suas configurações do backup. Você pode recuperar manualmente suas configurações restaurando &quot;settings.json.backup&quot; ou &quot;settings.json.backup.old&quot; de {backups_folder} para {settings_file}.</translation>
     </message>
     <message>
         <source>Your settings file seems to be corrupted and cannot be loaded.</source>
@@ -4677,8 +4906,8 @@ Um mod alternativo atualizado é recomendado:
         <translation>A pasta do jogo selecionada não contém um executável RimWorld válido.&lt;br&gt;&lt;br&gt;Selecione um local de jogo válido.&lt;br&gt;&lt;br&gt;Windows: RimWorld.exe, RimWorldWin64.exe ou RimWorldWin.exe&lt;br&gt;&lt;br&gt;Mac: RimWorld.app ou RimWorldMac.app&lt;br&gt;&lt;br&gt;Linux: RimWorld, RimWorldLinux64 ou RimWorldLinux&lt;br&gt;&lt;br&gt;RimWorld.exe, RimWorldWin64.exe ou RimWorldWin.exe para Windows compilado em Linux</translation>
     </message>
     <message>
-        <source>The selected local mods folder location is not a valid directory.&lt;br&gt;&lt;br&gt;Please select a valid folder for local mods.&lt;br&gt;&lt;br&gt;The local mods folder should be the 'Mods' subfolder within the game content directory.</source>
-        <translation>O local da pasta de mods locais selecionada não é um diretório válido.&lt;br&gt;&lt;br&gt;Selecione uma pasta válida para mods locais.&lt;br&gt;&lt;br&gt;A pasta de mods locais deve ser a subpasta 'Mods' dentro do diretório de conteúdo do jogo.</translation>
+        <source>The selected local mods folder location is not a valid directory.&lt;br&gt;&lt;br&gt;Please select a valid folder for local mods.&lt;br&gt;&lt;br&gt;The local mods folder should be the &apos;Mods&apos; subfolder within the game content directory.</source>
+        <translation>O local da pasta de mods locais selecionada não é um diretório válido.&lt;br&gt;&lt;br&gt;Selecione uma pasta válida para mods locais.&lt;br&gt;&lt;br&gt;A pasta de mods locais deve ser a subpasta &apos;Mods&apos; dentro do diretório de conteúdo do jogo.</translation>
     </message>
     <message>
         <source>Game content not found</source>
@@ -4800,6 +5029,30 @@ Um mod alternativo atualizado é recomendado:
         <translation>Nada</translation>
     </message>
     <message>
+        <source>Protanopia</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Protanomaly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deuteranopia</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Deuteranomaly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tritanopia</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Tritanomaly</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>No {none_lbl} will be used.</source>
         <translation>Nenhum {none_lbl} será usado.</translation>
     </message>
@@ -4840,12 +5093,12 @@ Um mod alternativo atualizado é recomendado:
         <translation>Banco de dados da Oficina Steam</translation>
     </message>
     <message>
-        <source>"No Version Warning" Database</source>
-        <translation>Banco de dados "Sem aviso de versão"</translation>
+        <source>&quot;No Version Warning&quot; Database</source>
+        <translation>Banco de dados &quot;Sem aviso de versão&quot;</translation>
     </message>
     <message>
-        <source>"Use This Instead" Database</source>
-        <translation>Banco de dados "Usar isto em vez disso"</translation>
+        <source>&quot;Use This Instead&quot; Database</source>
+        <translation>Banco de dados &quot;Usar isto em vez disso&quot;</translation>
     </message>
     <message>
         <source>Sorting</source>
@@ -5004,8 +5257,8 @@ Veja: https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translation
         <translation>Mostrar tempo de carregamento de inicialização por mod</translation>
     </message>
     <message>
-        <source>Shows each mod's game startup time, measured by the 'Loading Progress' mod. Requires that mod with its 'Track startup loading impact' setting enabled, and a saved startup impact report (StartupImpactData.xml in the RimWorld save data folder).</source>
-        <translation>Mostra o tempo de inicialização do jogo de cada mod, medido pelo mod 'Loading Progress'. Requer esse mod com a configuração 'Rastrear impacto de carregamento de inicialização' ativada e um relatório de impacto de inicialização salvo (StartupImpactData.xml na pasta de dados salvos do RimWorld).</translation>
+        <source>Shows each mod&apos;s game startup time, measured by the &apos;Loading Progress&apos; mod. Requires that mod with its &apos;Track startup loading impact&apos; setting enabled, and a saved startup impact report (StartupImpactData.xml in the RimWorld save data folder).</source>
+        <translation>Mostra o tempo de inicialização do jogo de cada mod, medido pelo mod &apos;Loading Progress&apos;. Requer esse mod com a configuração &apos;Rastrear impacto de carregamento de inicialização&apos; ativada e um relatório de impacto de inicialização salvo (StartupImpactData.xml na pasta de dados salvos do RimWorld).</translation>
     </message>
     <message>
         <source>Hides invalid mods, not recommended to enable</source>
@@ -5032,7 +5285,7 @@ Veja: https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translation
         <translation>Obter PublishedFileIDs dos mods instalados localmente.</translation>
     </message>
     <message>
-        <source>Mods you wish to update must be installed, as the initial DB is built including data from mods' About.xml files.</source>
+        <source>Mods you wish to update must be installed, as the initial DB is built including data from mods&apos; About.xml files.</source>
         <translation>Os mods que você deseja atualizar devem estar instalados, pois o banco de dados inicial é criado incluindo dados dos arquivos About.xml dos mods.</translation>
     </message>
     <message>
@@ -5040,7 +5293,7 @@ Veja: https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translation
         <translation>Obter PublishedFileIDs da Oficina Steam.</translation>
     </message>
     <message>
-        <source>Mods to be updated don't have to be installed, as the initial DB is built by scraping the Steam Workshop.</source>
+        <source>Mods to be updated don&apos;t have to be installed, as the initial DB is built by scraping the Steam Workshop.</source>
         <translation>Os mods a serem atualizados não precisam estar instalados, pois o banco de dados inicial é criado extraindo dados da Oficina Steam.</translation>
     </message>
     <message>
@@ -5170,6 +5423,14 @@ Isso pode potencialmente evitar alguns problemas ao baixar mods, como falhas no 
         <translation>Localização do comando do Editor de Texto</translation>
     </message>
     <message>
+        <source>Profile Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Profile Format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Theme Settings</source>
         <translation>Configurações de tema</translation>
     </message>
@@ -5180,22 +5441,22 @@ Isso pode potencialmente evitar alguns problemas ao baixar mods, como falhas no 
     <message>
         <source>To add your own theme / stylesheet 
 
-1) Create a new-folder in 'themes' folder in your 'RimSort' config folder 
-2) Using the default 'RimPy' theme copy it to the folder you created 
-3) Edit the copied 'style.qss' as per your imagination 
-4) Start 'RimSort' and select your theme from dropdown 
-5) Click 'ok' to save settings and apply the selected theme 
+1) Create a new-folder in &apos;themes&apos; folder in your &apos;RimSort&apos; config folder 
+2) Using the default &apos;RimPy&apos; theme copy it to the folder you created 
+3) Edit the copied &apos;style.qss&apos; as per your imagination 
+4) Start &apos;RimSort&apos; and select your theme from dropdown 
+5) Click &apos;ok&apos; to save settings and apply the selected theme 
 
 NOTE 
 Name of folder will be used as name of the theme and any invalid theme will be ignored 
 </source>
         <translation>Para adicionar seu próprio tema / folha de estilo:
 
-1) Crie uma nova pasta na pasta 'themes' dentro da pasta de configuração do 'RimSort' 
-2) Usando o tema padrão 'RimPy', copie-o para a pasta que você criou 
-3) Edite o arquivo 'style.qss' copiado como desejar 
-4) Inicie o 'RimSort' e selecione seu tema no menu suspenso 
-5) Clique em 'ok' para salvar as configurações e aplicar o tema selecionado 
+1) Crie uma nova pasta na pasta &apos;themes&apos; dentro da pasta de configuração do &apos;RimSort&apos; 
+2) Usando o tema padrão &apos;RimPy&apos;, copie-o para a pasta que você criou 
+3) Edite o arquivo &apos;style.qss&apos; copiado como desejar 
+4) Inicie o &apos;RimSort&apos; e selecione seu tema no menu suspenso 
+5) Clique em &apos;ok&apos; para salvar as configurações e aplicar o tema selecionado 
 
 Nota:
 O nome da pasta será usado como nome do tema e qualquer tema inválido será ignorado 
@@ -5206,8 +5467,88 @@ O nome da pasta será usado como nome do tema e qualquer tema inválido será ig
         <translation>Abrir Local do Tema</translation>
     </message>
     <message>
-        <source>Font Settings</source>
-        <translation>Configurações de fonte</translation>
+        <source>The RimSort - Modern UI profile uses this theme&apos;s colors as well.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>RimSort - Modern UI profile</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Active Columns (6 slots)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What each column of the mods table shows, from left to right. A preset fills the slots with its own columns, and the slots you then set are kept as that preset&apos;s.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fill the slots below with these columns</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Slot {number}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Categories (collapsible mod groups)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Categories file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The file that lists your categories and the mods in them. It lives beside RimSort&apos;s other databases, in one place for every profile.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mod list row background</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How the rows of the mods table are told apart.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Category divider style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How a category&apos;s divider is drawn: a flat block of the category&apos;s color, or a neon gradient band.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Category text format</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Where a category&apos;s name sits in its divider.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Active mod style</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Panel Customization</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Panel Width</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>What the center panel does when the window leaves it too little room: keep its width, scroll sideways, or both.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Column Sizes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic sizes the columns for you; Manual lets you drag their edges in the header.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Font Family</source>
@@ -5218,12 +5559,12 @@ O nome da pasta será usado como nome do tema e qualquer tema inválido será ig
         <translation>Tamanho da fonte</translation>
     </message>
     <message>
-        <source>Reset</source>
-        <translation>Redefinir</translation>
+        <source>Classic Color Visibility</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Language Setting</source>
-        <translation>Configuração de idioma</translation>
+        <source>Show the colors you picked for mods yourself in the Modern UI&apos;s lists. Unticked they are kept but hidden, so the lists stay easy to read.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Select Language (Restart required to apply changes)</source>
@@ -5232,6 +5573,10 @@ O nome da pasta será usado como nome do tema e qualquer tema inválido será ig
     <message>
         <source>RimSort restart required for some settings</source>
         <translation>Reinicialização do RimSort necessária para algumas configurações</translation>
+    </message>
+    <message>
+        <source>How active mods are marked in the list on the right.</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Constrain dialogues to main window monitor</source>
@@ -5256,6 +5601,58 @@ O nome da pasta será usado como nome do tema e qualquer tema inválido será ig
     <message>
         <source>Custom Height:</source>
         <translation>Altura personalizada:</translation>
+    </message>
+    <message>
+        <source>Accessibility</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Font Settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The font RimSort&apos;s text is drawn in.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The size RimSort&apos;s text is drawn in, in points.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Correct RimSort&apos;s colors for this kind of color vision deficiency, so that colors stay apart.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Which of a mod&apos;s marks the lists draw: its color, its symbol, or both.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Draw a mod&apos;s symbol in the mod&apos;s color instead of the color of its name.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Keep the Save button from blinking while there are changes to save.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Alert Sounds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How loud RimSort&apos;s own alert sounds play.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation type="unfinished">Prévia</translation>
+    </message>
+    <message>
+        <source>Play the chosen alert sound once.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Language Setting</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Advanced</source>
@@ -5376,7 +5773,7 @@ O nome da pasta será usado como nome do tema e qualquer tema inválido será ig
 
  NOTE: wrapper commands will be ignored on macOS
 
- NOTE: These arguments are ignored if 'Launch game via Steam protocol' is enabled</source>
+ NOTE: These arguments are ignored if &apos;Launch game via Steam protocol&apos; is enabled</source>
         <translation>Insira as opções de inicialização usando a sintaxe do Steam e, opcionalmente, o marcador %command%:
 
  Exemplos básicos (apenas argumentos do jogo):
@@ -5395,7 +5792,7 @@ O nome da pasta será usado como nome do tema e qualquer tema inválido será ig
 
  NOTA: comandos wrapper serão ignorados no macOS
 
- NOTA: estes argumentos são ignorados se 'Iniciar o jogo pelo protocolo Steam' estiver ativado</translation>
+ NOTA: estes argumentos são ignorados se &apos;Iniciar o jogo pelo protocolo Steam&apos; estiver ativado</translation>
     </message>
     <message>
         <source>Compare mod lists with the recent save file</source>
@@ -5424,6 +5821,58 @@ O nome da pasta será usado como nome do tema e qualquer tema inválido será ig
     <message>
         <source>This is useful if you want to ensure clean mod updates.</source>
         <translation>Útil para garantir atualizações limpas dos mods.</translation>
+    </message>
+    <message>
+        <source>How RimSort&apos;s main window is laid out. The Modern UI shows every mod in one table grouped by category.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The profile format takes effect after RimSort restarts. OK offers the restart when it changed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The column shown in this slot</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Open the folder that holds this file</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>List Styles</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>How the Modern UI draws the rows of its lists, the category dividers and their text, and the mark of an active mod. The colors come from the theme chosen under Theme Settings.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Alert sounds</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The sound RimSort plays when a message box appears. System default leaves it to the operating system, at the system&apos;s volume. Each of RimSort&apos;s sets has tones of its own.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Animation Reductions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color Vision</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Color blindness</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colored Symbols</source>
+        <translation type="unfinished"></translation>
     </message>
     <message>
         <source>Min is {MIN_SIZE} and Max is {MAX_SIZE}. Values outside this range will be reset to defaults.</source>
@@ -5490,10 +5939,10 @@ Isso pode levar alguns segundos, dependendo do número de arquivos .dds presente
         <translation>Usar alternativePackageIds para atender às dependências</translation>
     </message>
     <message>
-        <source>If enabled, an alternativePackageIds entry in About.xml can satisfy a mod's dependency when the main dependency is missing. 
-E.g., 'oels.vehiclemapframework', alternatives: 'oels.vehiclemapframework.dev'</source>
+        <source>If enabled, an alternativePackageIds entry in About.xml can satisfy a mod&apos;s dependency when the main dependency is missing. 
+E.g., &apos;oels.vehiclemapframework&apos;, alternatives: &apos;oels.vehiclemapframework.dev&apos;</source>
         <translation>Se ativado, uma entrada alternativePackageIds em About.xml pode atender à dependência de um mod quando a dependência principal estiver ausente.
-Ex.: 'oels.vehiclemapframework', alternativa: 'oels.vehiclemapframework.dev'</translation>
+Ex.: &apos;oels.vehiclemapframework&apos;, alternativa: &apos;oels.vehiclemapframework.dev&apos;</translation>
     </message>
     <message>
         <source>Include mod notes in mod name search filter</source>
@@ -5514,6 +5963,154 @@ Ex.: 'oels.vehiclemapframework', alternativa: 'oels.vehiclemapframework.dev'</tr
     <message>
         <source>Maximum number of backups to keep:</source>
         <translation>Número máximo de backups para manter:</translation>
+    </message>
+    <message>
+        <source>Restart Needed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Some of the saved settings take effect after a restart. Restart RimSort now to apply them?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Colors</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Symbols</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Both</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>System default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Chimes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Melodic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Softer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Standard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Alerts</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Category</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mod Version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Game Version</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Author</source>
+        <translation type="unfinished">Autor</translation>
+    </message>
+    <message>
+        <source>Modified Time</source>
+        <translation type="unfinished">Hora de modificação</translation>
+    </message>
+    <message>
+        <source>Workshop Updated</source>
+        <translation type="unfinished">Atualizado no Workshop</translation>
+    </message>
+    <message>
+        <source>Folder Size</source>
+        <translation type="unfinished">Tamanho da pasta</translation>
+    </message>
+    <message>
+        <source>PackageId</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Plain</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Striped</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Solid</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Neon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Left</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Center</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Right</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Double Gradient</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Fixed</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Horizontal Scrollbar</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Manual</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Automatic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The everyday set: the alerts, the mod&apos;s version, its author, when it changed and its size.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Versions</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>For keeping mods current: both versions beside the alerts, with wide names.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Full</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Every detail at once in six columns, for a wide window.</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -5607,7 +6204,7 @@ Escolha uma das opções a seguir para continuar.</translation>
         <translation>Como você deseja adicionar a coleção?</translation>
     </message>
     <message>
-        <source>You can choose to add all mods from the collection or only the ones you don't have installed.</source>
+        <source>You can choose to add all mods from the collection or only the ones you don&apos;t have installed.</source>
         <translation>Você pode escolher adicionar todos os mods da coleção ou apenas aqueles que ainda não estão instalados.</translation>
     </message>
     <message>
@@ -5710,7 +6307,7 @@ Escolha uma das opções a seguir para continuar.</translation>
         <translation>Novo link simbólico:&lt;br&gt;[{symlink_source_path}] -&gt;</translation>
     </message>
     <message>
-        <source>The symlink destination path already exists. Would you like to remove the existing destination and create a new symlink in it's place?</source>
+        <source>The symlink destination path already exists. Would you like to remove the existing destination and create a new symlink in it&apos;s place?</source>
         <translation>O caminho de destino do link simbólico já existe. Deseja remover o destino atual e criar um novo link simbólico no lugar?</translation>
     </message>
     <message>
@@ -5726,7 +6323,7 @@ Escolha uma das opções a seguir para continuar.</translation>
         <translation>&amp;Sim</translation>
     </message>
     <message>
-        <source>&amp;Don't Ask Again</source>
+        <source>&amp;Don&apos;t Ask Again</source>
         <translation>&amp;Não perguntar novamente</translation>
     </message>
 </context>
@@ -5759,6 +6356,168 @@ Escolha uma das opções a seguir para continuar.</translation>
     <message>
         <source>Snap Steam is sandboxed and incompatible with Steamworks API</source>
         <translation>Snap Steam está em sandbox e é incompatível com a API Steamworks</translation>
+    </message>
+</context>
+<context>
+    <name>SymbolDialog</name>
+    <message>
+        <source>Select Symbol</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom symbols</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import symbol...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Remove symbol</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No symbol</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import a symbol into slot {number}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Selected: {name}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Import symbol</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Images</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>That file could not be read as an image.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>All sixteen custom slots hold a symbol. Remove one first.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Symbols</name>
+    <message>
+        <source>Circle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Ring</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Square</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Frame</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Triangle</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Triangle outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diamond</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Diamond outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Star</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Star outline</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Heart</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Moon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Sun</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Bolt</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Cross</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Check</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Drop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Leaf</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Flag</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Arrow</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Hexagon</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Target</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Clover</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Anchor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Letter {letter}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Digit {digit}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Custom symbol {number}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>No symbol</source>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
@@ -5802,7 +6561,7 @@ Escolha uma das opções a seguir para continuar.</translation>
         <translation>Erro no caminho do tema</translation>
     </message>
     <message>
-        <source>Stylesheet path does not exist for theme '{theme_name}' Resetting to default theme '{default_theme}'.</source>
+        <source>Stylesheet path does not exist for theme &apos;{theme_name}&apos; Resetting to default theme &apos;{default_theme}&apos;.</source>
         <translation>O caminho da folha de estilo não existe para o tema ‘{theme_name}’. Redefinindo para o tema padrão ‘{default_theme}’.</translation>
     </message>
     <message>
@@ -5912,11 +6671,11 @@ Para obter suporte, acesse: {support_url}</translation>
         <translation>O arquivo selecionado não é um arquivo de lista de mod válido.&lt;br&gt;Detalhes: {e}</translation>
     </message>
     <message>
-        <source>Successfully deleted Steam's downloading folder.&lt;br&gt;Restart Steam for the changes to take effect.</source>
+        <source>Successfully deleted Steam&apos;s downloading folder.&lt;br&gt;Restart Steam for the changes to take effect.</source>
         <translation>Pasta de download do Steam excluída com sucesso.&lt;br&gt;Reinicie o Steam para que as alterações tenham efeito.</translation>
     </message>
     <message>
-        <source>Could not delete Steam's downloading folder.&lt;br&gt;Please delete it manually: Steam/steamapps/downloading&lt;br&gt;Details: {e}</source>
+        <source>Could not delete Steam&apos;s downloading folder.&lt;br&gt;Please delete it manually: Steam/steamapps/downloading&lt;br&gt;Details: {e}</source>
         <translation>Não foi possível excluir a pasta de download do Steam.&lt;br&gt;Exclua-a manualmente: Steam/steamapps/downloading&lt;br&gt;Detalhes: {e}</translation>
     </message>
     <message>
@@ -5992,7 +6751,7 @@ Para obter suporte, acesse: {support_url}</translation>
         <translation>Excluídos todos os arquivos no diretório de mods do Steam.&lt;br&gt;&lt;br&gt; Tentando reiniciar o Steam para acionar o novo download automático dos mods assinados.</translation>
     </message>
     <message>
-        <source>Mods have been deleted. Please restart Steam to trigger automatic redownload of subscribed mods.&lt;br&gt;&lt;br&gt;If mods don't download automatically, try:&lt;br&gt;1. Restart Steam&lt;br&gt;2. Verify game files in Steam&lt;br&gt;3. Visit the Workshop page of each mod</source>
+        <source>Mods have been deleted. Please restart Steam to trigger automatic redownload of subscribed mods.&lt;br&gt;&lt;br&gt;If mods don&apos;t download automatically, try:&lt;br&gt;1. Restart Steam&lt;br&gt;2. Verify game files in Steam&lt;br&gt;3. Visit the Workshop page of each mod</source>
         <translation>Os mods foram excluídos. Reinicie o Steam para acionar o novo download automático dos mods assinados.&lt;br&gt;&lt;br&gt;Se os mods não forem baixados automaticamente, tente:&lt;br&gt;1. Reinicie o Steam&lt;br&gt;2. Verifique os arquivos do jogo no Steam&lt;br&gt;3. Visite a página do Workshop de cada mod</translation>
     </message>
     <message>
@@ -6044,8 +6803,8 @@ Para obter suporte, acesse: {support_url}</translation>
         <translation>Limpar Cache</translation>
     </message>
     <message>
-        <source>Steam's downloading folder is already empty.</source>
-        <translation>A pasta "downloading" do Steam já está vazia.</translation>
+        <source>Steam&apos;s downloading folder is already empty.</source>
+        <translation>A pasta &quot;downloading&quot; do Steam já está vazia.</translation>
     </message>
     <message>
         <source>Cache Clear Failed</source>
@@ -6103,7 +6862,7 @@ Para obter suporte, acesse: {support_url}</translation>
         <translation>Recuperar Arquivos do Jogo</translation>
     </message>
     <message>
-        <source>If you're experiencing issues with your game, you can try the following recovery options. Steam will automatically redownload any deleted files on next launch.</source>
+        <source>If you&apos;re experiencing issues with your game, you can try the following recovery options. Steam will automatically redownload any deleted files on next launch.</source>
         <translation>Se você estiver enfrentando problemas com o jogo, pode tentar as seguintes opções de recuperação. A Steam irá baixar novamente quaisquer arquivos excluídos na próxima execução.</translation>
     </message>
     <message>
@@ -6199,7 +6958,7 @@ Para obter suporte, acesse: {support_url}</translation>
         <translation>Utilitários do Steam</translation>
     </message>
     <message>
-        <source>Delete Steam's downloading folder to fix download issues</source>
+        <source>Delete Steam&apos;s downloading folder to fix download issues</source>
         <translation>Excluir a pasta “downloading” da Steam para corrigir problemas de download</translation>
     </message>
     <message>
@@ -6274,7 +7033,7 @@ Para obter suporte, acesse: {support_url}</translation>
         <translation>Erro de atualização do RimSort</translation>
     </message>
     <message>
-        <source>GitHub's API rate limit has been reached</source>
+        <source>GitHub&apos;s API rate limit has been reached</source>
         <translation>O limite de taxa de API do GitHub foi atingido</translation>
     </message>
     <message>
@@ -6330,7 +7089,7 @@ Para obter suporte, acesse: {support_url}</translation>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>No compatible update download was found. Your installation has not been changed.&lt;br&gt;&lt;br&gt;Check &lt;a href="https://github.com/RimSort/RimSort/releases"&gt;RimSort releases&lt;/a&gt; for a download matching your operating system and CPU architecture.</source>
+        <source>No compatible update download was found. Your installation has not been changed.&lt;br&gt;&lt;br&gt;Check &lt;a href=&quot;https://github.com/RimSort/RimSort/releases&quot;&gt;RimSort releases&lt;/a&gt; for a download matching your operating system and CPU architecture.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -6357,8 +7116,8 @@ Para obter suporte, acesse: {support_url}</translation>
         <translation>Foram encontradas substituições para mods do Workshop!</translation>
     </message>
     <message>
-        <source>The following table displays Workshop mods with suggested replacements according to the "Use This Instead" database, grouped by replacement mod.</source>
-        <translation>A tabela abaixo mostra mods do Workshop com substituições sugeridas pelo banco de dados "Usar isto em vez disso", agrupados pelo mod substituto.</translation>
+        <source>The following table displays Workshop mods with suggested replacements according to the &quot;Use This Instead&quot; database, grouped by replacement mod.</source>
+        <translation>A tabela abaixo mostra mods do Workshop com substituições sugeridas pelo banco de dados &quot;Usar isto em vez disso&quot;, agrupados pelo mod substituto.</translation>
     </message>
     <message>
         <source>Do nothing and exit</source>
@@ -6539,6 +7298,17 @@ The following table displays Workshop mods available for update from Steam.</sou
     </message>
 </context>
 <context>
+    <name>platform_specific_open</name>
+    <message>
+        <source>Path not found</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The selected path does not exist.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>rmtree</name>
     <message>
         <source>Failed to remove directory</source>
@@ -6597,19 +7367,6 @@ The following table displays Workshop mods available for update from Steam.</sou
     <message>
         <source>RimSort was unable to read the supplied mods list because it may be invalid or missing.</source>
         <translation>O RimSort não conseguiu ler a lista de mods fornecida, pois ela pode estar inválida ou ausente.</translation>
-    </message>
-</context>
-<context>
-    <name>platform_specific_open</name>
-    <message>
-        <location filename="../app/utils/generic.py" line="484"/>
-        <source>Path not found</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../app/utils/generic.py" line="485"/>
-        <source>The selected path does not exist.</source>
-        <translation type="unfinished"></translation>
     </message>
 </context>
 </TS>
