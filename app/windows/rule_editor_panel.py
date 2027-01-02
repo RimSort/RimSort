@@ -2,6 +2,7 @@ from collections.abc import Callable
 from functools import partial
 from typing import Any
 
+import msgspec
 from loguru import logger
 from PySide6.QtCore import (
     QAbstractItemModel,
@@ -32,7 +33,7 @@ from PySide6.QtWidgets import (
 )
 
 from app.controllers.metadata_controller import MetadataController
-from app.models.metadata.metadata_structure import AboutXmlMod
+from app.models.metadata.metadata_structure import AboutXmlMod, ExternalRule
 from app.utils.app_info import AppInfo
 from app.views.dialogue import show_warning
 
@@ -130,8 +131,6 @@ class RuleEditor(QWidget):
         :param schema: ExternalRulesSchema or None
         :return: Deep plain-dict copy of the rules, or empty dict
         """
-        import msgspec
-
         if schema is None:
             return {}
         return msgspec.to_builtins(schema.rules)
@@ -984,7 +983,7 @@ class RuleEditor(QWidget):
                             hidden=hidden,
                         )
                 rule_data = metadata.get("loadTop")
-                if rule_data:
+                if rule_data is not None:
                     self.block_comment_prompt = True
                     loadTop_checkbox.setChecked(rule_data.get("value", False))
                     self.block_comment_prompt = False
@@ -1001,7 +1000,7 @@ class RuleEditor(QWidget):
                         )
 
                 rule_data = metadata.get("loadBottom")
-                if rule_data:
+                if rule_data is not None:
                     self.block_comment_prompt = True
                     loadBottom_checkbox.setChecked(rule_data.get("value", False))
                     self.block_comment_prompt = False
@@ -1105,14 +1104,26 @@ class RuleEditor(QWidget):
 
     def _save_editor_rules(self, rules_source: str) -> None:
         logger.debug(f"Updating rules source: {rules_source}")
-        # Only emit the update signal; let main_content_panel.py handle disk writes
         if rules_source == "Community Rules":
             metadata = self.community_rules
+            source = self.metadata_controller.community_rules
         elif rules_source == "User Rules":
             metadata = self.user_rules
+            source = self.metadata_controller.user_rules
         else:
             raise ValueError(f"Invalid rule source: {rules_source}")
-        self.update_database_signal.emit([rules_source, metadata])
+
+        original = self._rules_schema_to_dict(source)
+        default_rule = msgspec.to_builtins(ExternalRule())
+        changes = {}
+        for package_id, rules in metadata.items():
+            previous = original.get(package_id, default_rule)
+            updates = {
+                key: value for key, value in rules.items() if value != previous.get(key)
+            }
+            if updates:
+                changes[package_id] = updates
+        self.update_database_signal.emit([rules_source, changes])
         # The signal handler (_do_update_rules_database) handles disk write and
         # refreshes metadata via _do_refresh after the user confirms.
         self._clear_widget()
@@ -1260,13 +1271,12 @@ class RuleEditor(QWidget):
                         # jscpd:ignore-end
                     ):  # Remove row if criteria matches search
                         self.editor_model.removeRow(row)
-                # Remove rule from the database
                 if (
                     metadata.get(self.edit_packageid, {})
                     .get("loadTop", {})
                     .get("value")
                 ):
-                    metadata[self.edit_packageid].pop("loadTop")
+                    metadata[self.edit_packageid]["loadTop"].clear()
 
     def _toggle_loadBottom_rule(self, rule_source: str, state: int) -> None:
         if self.edit_packageid:
@@ -1337,13 +1347,12 @@ class RuleEditor(QWidget):
                         and (rule_type_value and "loadBottom" in rule_type_value.text())
                     ):  # Remove row if criteria matches search
                         self.editor_model.removeRow(row)
-                # Remove rule from the database
                 if (
                     metadata.get(self.edit_packageid, {})
                     .get("loadBottom", {})
                     .get("value")
                 ):
-                    metadata[self.edit_packageid].pop("loadBottom")
+                    metadata[self.edit_packageid]["loadBottom"].clear()
 
     def _show_comment_input(self) -> str:
         """Creates comment input dialogue for the user to enter a comment for their rule addition.

@@ -61,7 +61,6 @@ from app.utils import http
 from app.utils.app_info import AppInfo
 from app.utils.custom_list_widget_item import CustomListWidgetItem
 from app.utils.db_builder import DatabaseBuilder
-from app.utils.dict_utils import recursively_update_dict
 from app.utils.event_bus import EventBus
 from app.utils.files import create_backup_in_thread
 from app.utils.generic import (
@@ -3166,7 +3165,7 @@ class MainContent(QObject):
             with open(path, encoding="utf-8") as f:
                 json_string = f.read()
                 logger.debug("Reading info...")
-                db_input_a = json.loads(json_string)
+                database = json.loads(json_string)
                 logger.debug(
                     f"Retrieved copy of existing {rules_source} database to update."
                 )
@@ -3178,15 +3177,6 @@ class MainContent(QObject):
                 information=self.tr("Path: {path}").format(path=path),
             )
             return
-        db_input_b = {"timestamp": int(time.time()), "rules": rules_data}
-        db_output_c = db_input_a.copy()
-        # Update database in place
-        recursively_update_dict(
-            db_output_c,
-            db_input_b,
-            prune_exceptions=app_constants.DB_BUILDER_PRUNE_EXCEPTIONS,
-            recurse_exceptions=app_constants.DB_BUILDER_RECURSE_EXCEPTIONS,
-        )
         # Overwrite rules database
         answer = dialogue.show_dialogue_conditional(
             title=self.tr("RimSort - DB Builder"),
@@ -3196,7 +3186,20 @@ class MainContent(QObject):
             ).format(rules_source=rules_source, path=path),
         )
         if answer == QMessageBox.StandardButton.Yes:
-            atomic_json_dump(db_output_c, path, indent=4)
+            rules = database.setdefault("rules", {})
+            package_ids = {key.lower(): key for key in rules}
+            for package_id, updates in rules_data.items():
+                key = package_ids.get(package_id, package_id)
+                target = rules.setdefault(key, {})
+                for rule, value in updates.items():
+                    if value:
+                        target[rule] = value
+                    else:
+                        target.pop(rule, None)
+                if not target:
+                    del rules[key]
+            database["timestamp"] = int(time.time())
+            atomic_json_dump(database, path, indent=4)
             # Do a full refresh of metadata and UI
             self._do_refresh()
         else:

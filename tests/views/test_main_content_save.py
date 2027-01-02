@@ -1,3 +1,4 @@
+import json
 import sys
 from functools import partial
 from pathlib import Path
@@ -11,9 +12,14 @@ from pytestqt.qtbot import QtBot
 from app.controllers.metadata_controller import MetadataController
 from app.controllers.settings_controller import SettingsController
 from app.controllers.theme_controller import ThemeController
-from app.models.metadata.metadata_factory import create_listed_mod_from_path
+from app.models.metadata.metadata_factory import (
+    create_listed_mod_from_path,
+    read_rules_db,
+)
 from app.models.metadata.metadata_mediator import MetadataMediator
+from app.models.metadata.metadata_structure import AboutXmlMod, CaseInsensitiveStr
 from app.services.import_export_service import ExportData, ImportExportService
+from app.utils.app_info import AppInfo
 from app.views import dialogue
 from app.views.main_content_panel import MainContent
 from app.views.settings_dialog import SettingsDialog
@@ -273,3 +279,66 @@ def test_actual_xml_write_failure_does_not_advance_saved_state(
         assert MainContent._do_save(mc) is False
     assert config.read_bytes() == original
     assert_save_state_unchanged(mc, history_spy)
+
+
+@pytest.mark.parametrize(
+    ("rule", "package"), [("loadTop", "example.mod"), ("loadBottom", "Example.Mod")]
+)
+@pytest.mark.parametrize("last_rule", [False, True])
+def test_rule_editor_saves_unchecked_force_rule(
+    main_content: tuple[MainContent, list[bool]],
+    mock_metadata_controller: MagicMock,
+    monkeypatch: pytest.MonkeyPatch,
+    qtbot: QtBot,
+    rule: str,
+    package: str,
+    last_rule: bool,
+) -> None:
+    mc, _ = main_content
+    path = AppInfo().user_rules_file
+    expected: dict[str, dict[str, object]] = {
+        "other.mod": {rule: {"value": True, "extra": "keep"}}
+    }
+    if not last_rule:
+        expected[package] = {
+            "loadAfter": {"third.mod": {"name": "Third", "extra": "keep"}},
+            "custom": "keep",
+        }
+    rules = {**expected, package: {**expected.get(package, {}), rule: {"value": True}}}
+    path.write_text(json.dumps({"rules": rules}), encoding="utf-8")
+    original = path.read_bytes()
+    mock_metadata_controller.mods_metadata = {
+        name: AboutXmlMod(name=name, package_id=CaseInsensitiveStr(name))
+        for name in rules
+    }
+
+    def reload_rules() -> None:
+        mock_metadata_controller.user_rules = read_rules_db(path)
+
+    reload_rules()
+    monkeypatch.setattr(mc, "_do_refresh", reload_rules)
+    confirm = MagicMock(return_value=QMessageBox.StandardButton.No)
+    monkeypatch.setattr(dialogue, "show_dialogue_conditional", confirm)
+    mc._do_open_rule_editor(False, "user_rules", package.lower())
+    editor = mc.rule_editor
+    qtbot.addWidget(editor)
+    checkbox_name = f"external_user_rules_{rule}_checkbox"
+    checkbox = getattr(editor, checkbox_name)
+    assert checkbox.isChecked()
+    checkbox.click()
+    editor.editor_save_user_rules_button.click()
+    assert path.read_bytes() == original
+
+    editor._open_mod_in_editor(editor.mods_list.item(0))
+    assert checkbox.isChecked()
+    editor._open_mod_in_editor(editor.mods_list.item(0))
+    assert not checkbox.isChecked()
+    confirm.return_value = QMessageBox.StandardButton.Yes
+    for _ in range(2):
+        editor.editor_save_user_rules_button.click()
+        assert json.loads(path.read_text(encoding="utf-8"))["rules"] == expected
+
+    editor.close()
+    mc._do_open_rule_editor(False, "user_rules", package.lower())
+    qtbot.addWidget(mc.rule_editor)
+    assert not getattr(mc.rule_editor, checkbox_name).isChecked()
