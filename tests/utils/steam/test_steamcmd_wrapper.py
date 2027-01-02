@@ -1,9 +1,51 @@
+import sys
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
 import pytest
 
 from app.utils.steam.steamcmd.wrapper import SteamcmdInterface
+
+
+@pytest.mark.usefixtures("fresh_event_bus")
+@pytest.mark.parametrize("directory", ["steamcmd", "steam"])
+def test_unavailable_prefix_can_be_reconfigured(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, directory: str
+) -> None:
+    monkeypatch.setattr(SteamcmdInterface, "_instance", None)
+    executable = "steamcmd.exe" if sys.platform == "win32" else "steamcmd.sh"
+    old = tmp_path / "old"
+    if directory == "steam":
+        (old / "steamcmd").mkdir(parents=True)
+        (old / "steamcmd" / executable).touch()
+
+    with patch("os.makedirs", side_effect=PermissionError(str(old / directory))):
+        iface = SteamcmdInterface.instance(str(old), True)
+
+    assert not iface.setup
+    assert not iface.check_for_steamcmd(str(old))
+    workshop = old / "steam" / "steamapps" / "workshop"
+    assert iface.steamcmd_appworkshop_acf_path == str(
+        workshop / "appworkshop_294100.acf"
+    )
+    assert iface.steamcmd_content_path == str(workshop / "content")
+
+    new = tmp_path / "new"
+    (new / "steamcmd").mkdir(parents=True)
+    (new / "steamcmd" / executable).touch()
+    iface.initialize_prefix(str(new), False)
+    assert iface.setup
+    assert (new / "steam").is_dir()
+    assert not iface.validate_downloads
+    assert Path(iface.steamcmd_appworkshop_acf_path).is_relative_to(new)
+
+    with patch("os.makedirs", side_effect=PermissionError(str(old / directory))):
+        iface.initialize_prefix(str(old), True)
+    assert not iface.setup
+    assert iface.steamcmd_content_path == str(workshop / "content")
+    assert iface.steamcmd_appworkshop_acf_path == str(
+        workshop / "appworkshop_294100.acf"
+    )
 
 
 def test_console_log_path() -> None:
