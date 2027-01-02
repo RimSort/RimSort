@@ -169,6 +169,7 @@ class MetadataController(QObject):
         else:
             self.workshop_acf_data = {}
 
+        self._invalidate_caches()
         self.metadata_refreshed.emit()
 
     @Slot()
@@ -256,14 +257,15 @@ class MetadataController(QObject):
     @property
     def packageid_to_paths(self) -> dict[str, set[str]]:
         """Build a mapping from package IDs to sets of mod paths (cached)."""
-        if self._packageid_to_paths_cache is None:
-            result: dict[str, set[str]] = {}
+        result = self._packageid_to_paths_cache
+        if result is None:
+            result = {}
             for path, mod in self.mods_metadata.items():
                 if isinstance(mod, AboutXmlMod):
                     pid = str(mod.package_id)
                     result.setdefault(pid, set()).add(path)
             self._packageid_to_paths_cache = result
-        return self._packageid_to_paths_cache
+        return result
 
     @property
     def steamdb_packageid_to_name(self) -> dict[str, str]:
@@ -550,9 +552,13 @@ class MetadataController(QObject):
         duplicates_processed: set[str] = set()
         populated_mods: set[str] = set()
         to_populate: set[str] = set()
-        packageid_to_paths = self.packageid_to_paths
         # Preserve the metadata order when the original and stripped IDs both match.
         path_order = {path: index for index, path in enumerate(all_mods)}
+        packageid_to_paths = {
+            pid: known_paths
+            for pid, paths in self.packageid_to_paths.items()
+            if (known_paths := paths & path_order.keys())
+        }
         duplicate_mods = {
             pid: sorted(paths, key=path_order.__getitem__)
             for pid, paths in packageid_to_paths.items()
@@ -666,6 +672,8 @@ class MetadataController(QObject):
     @Slot(str, str)
     def process_creation(self, data_source: str, mod_path: str) -> None:
         """Parse a single mod and add it to metadata. Emits mod_created_signal."""
+        # Watchdog paths may mix separators; metadata keys are normalized.
+        mod_path = str(Path(mod_path))
         if self._parse_single_mod(mod_path):
             self._invalidate_caches()
             self.mod_created_signal.emit(mod_path)
