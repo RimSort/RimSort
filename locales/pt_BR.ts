@@ -4370,6 +4370,60 @@ Um mod alternativo atualizado é recomendado:
     </message>
 </context>
 <context>
+    <name>ResubscribeController</name>
+    <message>
+        <source>...and {count} more</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resubscribe incomplete</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steam did not finish resubscribing to {count} mod(s).</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Mods that were not reached are unchanged. For the others, check the downloads in Steam, then refresh.</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ResubscribeDialog</name>
+    <message>
+        <source>Resubscribing to mods</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Steam is downloading mods again, which can take several minutes. If you stop, mods that were not reached yet are left as they are.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Connecting to Steam...</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Downloading {number} of {total}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Resubscribing {number} of {total}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>{downloaded} of {size}</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Stopping...</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>RimSort</name>
     <message>
         <source>RimSort Already Running</source>

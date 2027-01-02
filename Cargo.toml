@@ -24,6 +24,7 @@ proptest = { version = "1.12.0", default-features = false, features = ["std"] }
 pyo3 = { version = "0.30.1", features = ["abi3-py314"] }
 rimsort-core = { path = "crates/rimsort-core" }
 rimsort-steam = { path = "crates/rimsort-steam" }
+stateright = "0.31.0"
 # Bumping this can change the Steamworks SDK version it is built against: keep
 # the libraries in crates/rimsort-steam/redistributable_bin/ in step (see crates/README.md).
 steamworks = { version = "0.13.1", features = ["raw-bindings"] }

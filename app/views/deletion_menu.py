@@ -685,26 +685,26 @@ class ModDeletionMenu(QMenu):
             )
 
             # Emit the Steam API call
-            EventBus().do_steamworks_api_call.emit(
-                [
-                    action,
-                    publishedfileids,
-                ]
-            )
+            instruction: list[Any] = [action, publishedfileids]
+            if action == "resubscribe":
+                # Steam's own copies are deleted as part of the resubscribe
+                instruction.append("all")
+            EventBus().do_steamworks_api_call.emit(instruction)
 
-            # Show success message
-            show_information(
-                title=self.tr("Steam {action}").format(
-                    action=self.tr(action).capitalize()
-                ),
-                text=self.tr(
-                    "Successfully initiated {action} from {len} Steam Workshop mod(s).<br>"
-                    "The process may take a few moments to complete."
-                ).format(
-                    action=self.tr(action).capitalize(),
-                    len=len(publishedfileids),
-                ),
-            )
+            # A resubscribe is waited for and reports its own results
+            if action != "resubscribe":
+                show_information(
+                    title=self.tr("Steam {action}").format(
+                        action=self.tr(action).capitalize()
+                    ),
+                    text=self.tr(
+                        "Successfully initiated {action} from {len} Steam Workshop mod(s).<br>"
+                        "The process may take a few moments to complete."
+                    ).format(
+                        action=self.tr(action).capitalize(),
+                        len=len(publishedfileids),
+                    ),
+                )
 
             logger.info(
                 f"Successfully initiated {action} for {len(publishedfileids)} mods."
@@ -783,16 +783,37 @@ class ModDeletionMenu(QMenu):
             # Synchronize remove_from_uuids with current selected mods before deletion
             self._sync_remove_from_uuids_with_selected_mods()
 
+            # Steam can fail to download a mod if the files of another one are missing,
+            # so the resubscribe deletes its copies one at a time
+            steam_owned = (
+                [mod for mod in steam_mods if self._is_installed_by_steam(mod)]
+                if action == "resubscribe"
+                else []
+            )
+
             # Perform deletion and collect successfully deleted mods
             result = self._iterate_mods(
-                self._delete_mod_directory, selected_mods, collect_for_unsubscribe=True
+                self._delete_mod_directory,
+                [mod for mod in selected_mods if mod not in steam_owned],
+                collect_for_unsubscribe=True,
             )
+            result.mods_for_unsubscribe.extend(steam_owned)
 
             # Process regular deletion results
             self._process_deletion_result(result)
 
             # Handle Steam action for successfully deleted mods
             self._handle_steam_action(action, result.mods_for_unsubscribe)
+
+    def _is_installed_by_steam(self, mod_metadata: ModMetadata) -> bool:
+        """Check whether a mod is in Steam's Workshop folder."""
+        workshop_path = self.metadata_controller.metadata_mediator.workshop_mods_path
+        mod_path = mod_metadata.get("path")
+        return (
+            workshop_path is not None
+            and bool(mod_path)
+            and Path(str(mod_path)) == workshop_path / mod_metadata["publishedfileid"]
+        )
 
     def delete_mod_from_aux_db(self, path: str) -> None:
         """

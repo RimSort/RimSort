@@ -95,6 +95,8 @@ class MetadataController(QObject):
         self._packageid_to_paths_cache: dict[str, set[str]] | None = None
         self.workshop_acf_data: dict[str, Any] = {}
         self.steamcmd_acf_data: dict[str, Any] = {}
+        # Paths of mods whose files are incomplete for now, so are not to be read
+        self.mods_being_resubscribed: frozenset[str] = frozenset()
 
         self.metadata_db_controller = metadata_db_controller
         self.steamcmd_wrapper = SteamcmdInterface.instance()

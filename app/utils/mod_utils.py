@@ -108,6 +108,23 @@ def get_mod_path_from_pfid(pfid: str) -> str | None:
     return None
 
 
+def find_mod_name_from_pfid(pfid: str | int) -> str | None:
+    """
+    Look up a mod's name in the parsed metadata, then in the Steam database.
+
+    :param pfid: The PublishedFileID to look up
+    :return: The mod name, or None if not found
+    """
+    pfid_str = str(pfid)
+    metadata_controller = MetadataController.instance()
+    for mod in metadata_controller.mods_metadata.values():
+        if mod.published_file_id == pfid_str and mod.name:
+            return mod.name
+    steam_db = metadata_controller.steam_db
+    entry = steam_db.database.get(pfid_str) if steam_db is not None else None
+    return (entry.steamName or entry.name or None) if entry is not None else None
+
+
 def get_mod_name_from_pfid(pfid: str | int | None) -> str:
     """
     Get a mod's name from its PublishedFileID.
@@ -122,21 +139,7 @@ def get_mod_name_from_pfid(pfid: str | int | None) -> str:
     if not pfid_str.isdigit():
         return f"Invalid ID: {pfid_str}"
 
-    metadata_controller = MetadataController.instance()
-
-    # First check parsed mods metadata
-    for mod in metadata_controller.mods_metadata.values():
-        if mod.published_file_id == pfid_str:
-            return mod.name if mod.name else f"Invalid ID: {pfid_str}"
-
-    # Then check SteamDB if available
-    steam_db = metadata_controller.steam_db
-    if steam_db is not None and pfid_str in steam_db.database:
-        entry = steam_db.database[pfid_str]
-        name = entry.steamName or entry.name
-        return name if name else f"Invalid ID: {pfid_str}"
-
-    return f"Invalid ID: {pfid_str}"
+    return find_mod_name_from_pfid(pfid_str) or f"Invalid ID: {pfid_str}"
 
 
 def get_mod_paths(paths: list[str]) -> list[str]:

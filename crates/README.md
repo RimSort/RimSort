@@ -54,6 +54,10 @@ to react is RimSort's behaviour and belongs in the core, which declares a trait
 for the calls it needs. For example, `rimsort_core::subscriptions` has the steps
 of a resubscribe and the `Workshop` trait, and `SteamClient` implements it.
 
+The steps are a state machine (`subscriptions/machine.rs`), which never waits or
+talks to Steam itself. That lets [stateright](https://www.stateright.rs) check them
+for every order of events, including answers that never come.
+
 **The Steamworks library.** The files in `rimsort-steam/redistributable_bin/` come
 from the same folder of **Steamworks SDK 1.64**, the version that
 `steamworks-sys` 0.13.0 is generated from. When bumping `steamworks`, check the

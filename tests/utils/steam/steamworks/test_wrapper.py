@@ -4,6 +4,7 @@ import os
 import sys
 from collections.abc import Callable, Generator
 from datetime import timedelta
+from multiprocessing import Event, Pipe
 from multiprocessing.connection import Connection
 from pathlib import Path
 from unittest.mock import Mock
@@ -17,6 +18,9 @@ from app.utils.steam.steamworks.wrapper import (
     SteamworksAppDependenciesQuery,
     SteamworksGameLaunch,
     SteamworksSubscriptionHandler,
+    SubscriptionEvent,
+    WorkshopCleanup,
+    run_subscription_action,
 )
 
 OnEvent = Callable[[str, str, int, str | None], object]
@@ -57,6 +61,41 @@ class TestSubscriptionHandler:
         assert client.run_subscriptions.call_args.args[:2] == (action, [1, 2])
         client.shutdown.assert_called_once_with()
 
+    def test_sends_events(self, client: Mock) -> None:
+        def run(
+            _action: str,
+            _ids: list[int],
+            on_event: OnEvent,
+            on_progress: Callable[[int, int, int], object],
+            _should_stop: object,
+            **_: object,
+        ) -> list[object]:
+            on_event("finished", "download", 1, "stalled")
+            on_progress(2, 5, 10)
+            return []
+
+        client.run_subscriptions.side_effect = run
+        events = Mock()
+        SteamworksSubscriptionHandler("resubscribe", [1, 2], events).run()
+        assert [call.args[0] for call in events.send.call_args_list] == [
+            SubscriptionEvent("finished", "download", 1, "stalled"),
+            SubscriptionEvent("progress", "download", 2, downloaded=5, total=10),
+        ]
+
+    @pytest.mark.parametrize("stopped", [True, False])
+    def test_responds_whenever_it_checks_whether_to_stop(
+        self, client: Mock, stopped: bool
+    ) -> None:
+        stop, responding = Event(), Event()
+        if stopped:
+            stop.set()
+        SteamworksSubscriptionHandler(
+            "subscribe", [1], stop=stop, responding=responding
+        ).run()
+        assert not responding.is_set()
+        assert client.run_subscriptions.call_args.args[4]() is stopped
+        assert responding.is_set()
+
     @pytest.mark.parametrize("pfid", [123, "123"])
     def test_accepts_a_single_mod(self, client: Mock, pfid: int | str) -> None:
         SteamworksSubscriptionHandler("subscribe", pfid).run()
@@ -64,7 +103,7 @@ class TestSubscriptionHandler:
 
     def test_logs_failures_per_mod(self, client: Mock, logs: list[str]) -> None:
         def run(
-            action: str, ids: list[int], on_event: OnEvent
+            action: str, ids: list[int], on_event: OnEvent, *_: object, **__: object
         ) -> list[tuple[str, int, str | None]]:
             on_event("requested", "subscribe", 1, None)
             on_event("finished", "subscribe", 1, None)
@@ -95,6 +134,98 @@ class TestSubscriptionHandler:
     def test_rejects_unknown_actions(self) -> None:
         with pytest.raises(ValueError, match="Invalid action"):
             SteamworksSubscriptionHandler("explode", [1])  # type: ignore[arg-type]
+
+
+@pytest.mark.parametrize("stopped", [True, False])
+def test_passes_on_events_until_the_process_ends(
+    monkeypatch: pytest.MonkeyPatch, stopped: bool
+) -> None:
+    process = Mock()
+
+    def create(
+        _action: str, _pfids: list[int], sender: Connection, stop: Mock, *_: object
+    ) -> Mock:
+        process.stop = stop
+        for pfid in (1, 2):
+            sender.send(SubscriptionEvent("requested", "subscribe", pfid))
+        return process
+
+    monkeypatch.setattr(wrapper, "SteamworksSubscriptionHandler", create)
+    on_event = Mock()
+    run_subscription_action("resubscribe", ["1", 2], on_event, lambda: stopped)
+    assert [call.args[0].pfid for call in on_event.call_args_list] == [1, 2]
+    assert process.stop.is_set() is stopped
+    process.kill.assert_not_called()
+    process.join.assert_called_once_with()
+
+
+@pytest.mark.parametrize(
+    ("stopped", "responds", "operation", "killed"),
+    [
+        (True, False, "download", True),
+        (False, False, "download", False),
+        (True, True, "download", False),
+        (True, False, "delete", False),
+    ],
+)
+def test_kills_a_stuck_process_once_stopped(
+    monkeypatch: pytest.MonkeyPatch,
+    stopped: bool,
+    responds: bool,
+    operation: str,
+    killed: bool,
+) -> None:
+    receiver, sender = Pipe(duplex=False)
+    process = Mock()
+    process.kill.side_effect = sender.close
+    checks = 0
+
+    def create(
+        _action: str,
+        _pfids: list[int],
+        _sender: Mock,
+        _stop: Mock,
+        responding: Mock,
+        *_: object,
+    ) -> Mock:
+        process.responding = responding
+        sender.send(SubscriptionEvent("requested", operation, 1))
+        return process
+
+    def is_stopped() -> bool:
+        nonlocal checks
+        checks += 1
+        if responds:
+            process.responding.set()
+        # The process ends by itself long after it would have been killed
+        if checks == 6:
+            sender.close()
+        return stopped
+
+    monkeypatch.setattr(wrapper, "Pipe", Mock(return_value=(receiver, Mock())))
+    monkeypatch.setattr(wrapper, "SteamworksSubscriptionHandler", create)
+    monkeypatch.setattr(wrapper, "UNRESPONSIVE_TIMEOUT", 0.3)
+    run_subscription_action("resubscribe", [1], is_stopped=is_stopped)
+    assert process.kill.called is killed
+    process.join.assert_called_once_with()
+
+
+@pytest.mark.parametrize(
+    ("cleanup", "expected"),
+    [
+        (None, (None, None)),
+        (WorkshopCleanup(Path("mods"), keep_dds=False), (Path("mods"), None)),
+        (WorkshopCleanup(Path("mods"), keep_dds=True), (Path("mods"), "dds")),
+    ],
+)
+def test_passes_on_which_files_to_delete(
+    client: Mock,
+    cleanup: WorkshopCleanup | None,
+    expected: tuple[Path | None, str | None],
+) -> None:
+    SteamworksSubscriptionHandler("resubscribe", [1], cleanup=cleanup).run()
+    options = client.run_subscriptions.call_args.kwargs
+    assert (options["delete_from"], options["keep_extension"]) == expected
 
 
 class TestGameLaunch:

@@ -41,6 +41,7 @@ def _configure_event_handler(
     workshop_root.mkdir()
     metadata_controller = MagicMock()
     metadata_controller.mods_metadata = mods_metadata
+    metadata_controller.mods_being_resubscribed = frozenset()
     metadata_controller.resolve_about_xml_to_mod_path.return_value = None
     handler._instance = SimpleNamespace(
         game_folder="",
@@ -145,6 +146,24 @@ class TestWatchdogHandlerEventFilter:
         metadata_controller.resolve_about_xml_to_mod_path.assert_called_once_with(
             str(about_xml)
         )
+
+    def test_mods_being_resubscribed_are_ignored(
+        self, qapp: object, tmp_path: Path
+    ) -> None:
+        handler = _make_handler()
+        _, workshop_root, metadata_controller = _configure_event_handler(
+            handler, tmp_path, {}
+        )
+        mod_path = str(workshop_root / "1")
+        metadata_controller.mods_being_resubscribed = frozenset({mod_path})
+        metadata_controller.resolve_about_xml_to_mod_path.return_value = mod_path
+
+        handler.on_created(DirCreatedEvent(mod_path))
+        metadata_controller.mods_metadata[mod_path] = object()
+        handler.on_deleted(DirDeletedEvent(mod_path))
+        handler.on_modified(FileModifiedEvent(f"{mod_path}/About/About.xml"))
+
+        handler._WatchdogHandler__cooldown_mod_change.assert_not_called()
 
 
 class TestWatchdogHandlerStop:

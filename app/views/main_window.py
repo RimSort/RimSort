@@ -310,6 +310,7 @@ class MainWindow(QMainWindow):
 
         # Break out of the nested QEventLoop in do_threaded_loading_animation
         # so the startup sequence can unwind and the process can exit
+        self.main_content_panel.resubscribe_controller.stop()
         self.main_content_panel.abort_loading()
 
         # Stop filesystem watchdog if running
