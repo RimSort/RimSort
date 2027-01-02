@@ -1,14 +1,12 @@
-# Packaged app + checks. Sources are filesets of the flake's own tree with
-# the SteamworksPy submodule overlaid from fetchFromGitHub at the repo's
-# pinned rev (flake git-tree sources drop gitlink contents and SteamworksPy is
-# a runtime import). Ships the desktop item with the self-updater disabled.
+# Packaged app + checks. Sources are filesets of the flake's own tree. Ships
+# the desktop item with the self-updater disabled.
 # - Python environment comes from uv.lock via uv2nix (appEnv); steamfiles
 #   therefore comes from the lock, not the submodule build.
 # - The wrapper exports the app's RIMSORT_LAUNCH_PREFIX / RIMSORT_TODDS_PATH
 #   hooks so packaged launches resolve steam-run and todds without patching
 #   the sources (tests run against the same unpatched tree).
-# - Steamworks libraries come from the repo's vendored libs/ (loaded from
-#   there via _libs); nothing is overlaid at the tree root.
+# - The Steamworks library is part of the rimsort_native Python package, next
+#   to the extension that links it.
 # - The PySide6 wheels resolve their own Qt libraries through RUNPATH and
 #   their plugins relative to PySide6. The wrapper only unsets the host's
 #   QT_PLUGIN_PATH / QML2_IMPORT_PATH: plugins built against the system Qt
@@ -53,29 +51,11 @@
         else
           "0.0.0+dev";
 
-      # Flake git-tree sources drop gitlink contents, but SteamworksPy is a
-      # runtime import (from steamworks import STEAMWORKS resolves against
-      # it). Its contents are fetched at the repo's own pinned revision and
-      # overlaid into submodules/ (mkSrc below); steamfiles is not fetched:
-      # it comes from uv.lock. Update the pin when the submodule moves (CI
-      # compares it with the gitlink).
-      submoduleSrcs = pkgs.linkFarm "rimsort-submodules" [
-        {
-          name = "SteamworksPy";
-          path = pkgs.fetchFromGitHub {
-            owner = "RimSort";
-            repo = "SteamworksPy";
-            rev = "7b35e08ed33055b15e6581fce7fc65da3e3e3e53";
-            hash = "sha256-3abd5W/6sDjIWfhBK8JqPgLmBHwGdjEmKr29laWPF5Y=";
-          };
-        }
-      ];
       # Only what the app reads at runtime (AppInfo resolves these as
-      # siblings of app/; SteamworksPy reads steam_appid.txt from the cwd), so
+      # siblings of app/; Steam reads steam_appid.txt from the cwd), so
       # doc or tooling edits do not rebuild the package.
       runtimeFiles = lib.fileset.unions [
         ../../app
-        ../../libs
         ../../locales
         ../../themes
         ../../LICENSE.md
@@ -100,11 +80,6 @@
             }
           } $out
           chmod -R u+w $out
-          mkdir -p $out/submodules
-          for sub in ${submoduleSrcs}/*; do
-            cp -r "$sub/." "$out/submodules/$(basename "$sub")"
-          done
-          chmod -R u+w $out/submodules
         '';
       src = mkSrc "rimsort-src" runtimeFiles;
       testSrc = mkSrc "rimsort-test-src" testFiles;
@@ -173,12 +148,12 @@
           runHook preInstall
 
           mkdir -p $out/lib/rimsort $out/bin
-          # AppInfo resolves themes/, locales/, libs/, submodules/ as siblings
+          # AppInfo resolves themes/ and locales/ as siblings
           # of the app package, so the relative layout is part of the interface.
           cp -r ./* $out/lib/rimsort/
           # The store is read-only: without precompiled bytecode every start
           # recompiles the whole app in memory.
-          ${appEnv}/bin/python -m compileall -q $out/lib/rimsort/app $out/lib/rimsort/submodules
+          ${appEnv}/bin/python -m compileall -q $out/lib/rimsort/app
 
           # AppInfo reads the displayed version from version.xml (the release
           # workflow writes it for the other builds)

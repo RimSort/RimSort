@@ -49,7 +49,7 @@ RimSort 是社区主导的 [RimWorld](https://rimworldgame.com/) Mod 管理及�
 
 - 与内外部工具的额外集成
   - Git Mod 和数据库的 Git 集成
-  - [SteamworksPy](https://github.com/philippj/SteamworksPy) 的集成
+  - [steamworks-rs](https://github.com/Noxime/steamworks-rs) 的集成
   - 与 Steam 客户端交互，并提供 Steam API 游戏启动功能
 - 分享日志至 [0x0.st](http://0x0.st/)
 - 分享 Mod 列表至 [Rentry.co](https://rentry.co/)
