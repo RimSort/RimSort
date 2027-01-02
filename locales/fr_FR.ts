@@ -5,7 +5,7 @@
     <name>AcfLogReader</name>
     <message>
         <source>Delete Selected Mods</source>
-        <translation>Supprimer les modules sélectionnés</translation>
+        <translation>Supprimer les mods sélectionnés</translation>
     </message>
     <message>
         <source>Import ACF Data</source>
@@ -17,19 +17,19 @@
     </message>
     <message>
         <source>Export to CSV</source>
-        <translation>Exporter vers CSV</translation>
+        <translation>Exporter en CSV</translation>
     </message>
     <message>
         <source>Search:</source>
-        <translation>Recherche:</translation>
+        <translation>Rechercher :</translation>
     </message>
     <message>
         <source>All Searchable Columns</source>
-        <translation>Toutes les colonnes consultables</translation>
+        <translation>Toutes les colonnes recherchables</translation>
     </message>
     <message>
         <source>Searches selected column or all searchable columns if set to 'All'</source>
-        <translation>Recherche la colonne sélectionnée ou toutes les colonnes consultables si la valeur est « Tous »</translation>
+        <translation>Recherche dans la colonne sélectionnée, ou dans toutes les colonnes recherchables si « Toutes » est sélectionné</translation>
     </message>
 </context>
 <context>
@@ -56,7 +56,7 @@
     </message>
     <message>
         <source>Package ID</source>
-        <translation>ID du paquet</translation>
+        <translation>ID de package</translation>
     </message>
     <message>
         <source>Published File Id</source>
@@ -72,7 +72,7 @@
     </message>
     <message>
         <source>Updated on Workshop</source>
-        <translation>Mise à jour sur l'atelier</translation>
+        <translation>Mis à jour sur le Workshop</translation>
     </message>
     <message>
         <source>Source</source>
@@ -84,7 +84,7 @@
     </message>
     <message>
         <source>Workshop Page</source>
-        <translation>Page de l'atelier</translation>
+        <translation>Page du Workshop</translation>
     </message>
     <message>
         <source>Open Page</source>
@@ -108,15 +108,15 @@
     </message>
     <message>
         <source>Steam</source>
-        <translation>Vapeur</translation>
+        <translation>Steam</translation>
     </message>
     <message>
         <source>Subscribe selected</source>
-        <translation>Abonnez-vous sélectionné</translation>
+        <translation>S'abonner à la sélection</translation>
     </message>
     <message>
         <source>Unsubscribe selected</source>
-        <translation>Désabonnement sélectionné</translation>
+        <translation>Se désabonner de la sélection</translation>
     </message>
     <message>
         <source>Delete</source>
@@ -127,15 +127,15 @@
     <name>CollectionImport</name>
     <message>
         <source>Add Workshop collection link</source>
-        <translation>Ajouter un lien de collection d'atelier</translation>
+        <translation>Ajouter un lien vers une collection du Workshop</translation>
     </message>
     <message>
         <source>Invalid Link</source>
-        <translation>Lien non valide</translation>
+        <translation>Lien invalide</translation>
     </message>
     <message>
         <source>Invalid Workshop collection link. Please enter a valid Workshop collection link.</source>
-        <translation>Lien de collection d'ateliers non valide.Veuillez saisir un lien de collecte d'ateliers valide.</translation>
+        <translation>Lien invalide. Veuillez saisir un lien valide vers une collection du Workshop.</translation>
     </message>
     <message>
         <source>Incomplete import</source>
@@ -143,34 +143,34 @@
     </message>
     <message>
         <source>{count} mods could not be imported due to missing package ids. This may happen if you don't have all the mods downloaded.&lt;br&gt;&lt;br&gt;Try subscribing to the collection first</source>
-        <translation>Les mods {count} n'ont pas pu être importés en raison d'identifiants de package manquants. Cela peut arriver si vous n'avez pas téléchargé tous les mods.&lt;br&gt;&lt;br&gt;Essayez d'abord de vous abonner à la collection.</translation>
+        <translation>{count} mods n'ont pas pu être importés à cause d'identifiants de package manquants. Cela peut arriver si vous n'avez pas téléchargé tous les mods.&lt;br&gt;&lt;br&gt;Essayez d'abord de vous abonner à la collection.</translation>
     </message>
 </context>
 <context>
     <name>DatabaseBuilder</name>
     <message>
         <source>No PublishedFileIDs</source>
-        <translation>Aucun ID de fichier publié</translation>
+        <translation>Aucun PublishedFileID</translation>
     </message>
     <message>
         <source>DB Builder query did not return any PublishedFileIDs!</source>
-        <translation>La requête DB Builder n'a renvoyé aucun PublishingFileID !</translation>
+        <translation>La requête du générateur de base de données n'a renvoyé aucun PublishedFileID !</translation>
     </message>
     <message>
         <source>This is typically caused by invalid/missing Steam WebAPI key, or a connectivity issue to the Steam WebAPI.&lt;br&gt;PublishedFileIDs are needed to retrieve mods from Steam!</source>
-        <translation>Cela est généralement dû à une clé Steam WebAPI invalide/manquante ou à un problème de connectivité à la Steam WebAPI.&lt;br&gt;Les PublishedFileID sont nécessaires pour récupérer les mods de Steam !</translation>
+        <translation>Cela est généralement dû à une clé Steam WebAPI invalide/manquante ou à un problème de connectivité à la WebAPI de Steam.&lt;br&gt;Les PublishedFileIDs sont nécessaires pour récupérer les mods de Steam !</translation>
     </message>
     <message>
         <source>Are you sure?</source>
-        <translation>Es-tu sûr?</translation>
+        <translation>Êtes-vous sûr-e ?</translation>
     </message>
     <message>
         <source>Here be dragons.</source>
-        <translation>Voici des dragons.</translation>
+        <translation>Attention, terrain dangereux.</translation>
     </message>
     <message>
         <source>WARNING: It is NOT recommended to subscribe to this many mods at once via Steam. Steam has limitations in place seemingly intentionally and unintentionally for API subscriptions. It is highly recommended that you instead download these mods to a SteamCMD prefix by using SteamCMD. This can take longer due to rate limits, but you can also re-use the script generated by RimSort with a separate, authenticated instance of SteamCMD, if you do not want to anonymously download via RimSort.</source>
-        <translation>AVERTISSEMENT : il n'est PAS recommandé de s'abonner à autant de mods à la fois via Steam. Steam a mis en place des limitations apparemment intentionnelles et non intentionnelles pour les abonnements API. Il est fortement recommandé de télécharger ces mods sur un préfixe SteamCMD en utilisant SteamCMD. Cela peut prendre plus de temps en raison des limites de débit, mais vous pouvez également réutiliser le script généré par RimSort avec une instance distincte et authentifiée de SteamCMD, si vous ne souhaitez pas télécharger de manière anonyme via RimSort.</translation>
+        <translation>AVERTISSEMENT : il n'est PAS recommandé de s'abonner à autant de mods à la fois via Steam. Steam impose des limitations, volontaires ou non, aux abonnements via l'API. Il est fortement recommandé de télécharger plutôt ces mods dans un préfixe SteamCMD en utilisant SteamCMD. Cela peut prendre plus de temps en raison des limites de débit, mais vous pouvez également réutiliser le script généré par RimSort avec une instance distincte et authentifiée de SteamCMD si vous ne souhaitez pas télécharger de manière anonyme via RimSort.</translation>
     </message>
     <message>
         <source>Steam DB Builder</source>
@@ -178,19 +178,19 @@
     </message>
     <message>
         <source>This operation will compare 2 databases, A &amp; B, by checking dependencies from A with dependencies from B.</source>
-        <translation>Cette opération comparera 2 bases de données, A et B, en vérifiant les dépendances de A avec les dépendances de B.</translation>
+        <translation>Cette opération comparera 2 bases de données, A et B, en comparant les dépendances de A avec celles de B.</translation>
     </message>
     <message>
         <source>- This will produce an accurate comparison of dependency data between 2 Steam DBs.&lt;br&gt;A report of discrepancies is generated. You will be prompted for these paths in order:&lt;br&gt;&lt;br&gt;	1) Select input A&lt;br&gt;	2) Select input B</source>
-        <translation>- Cela produira une comparaison précise des données de dépendance entre 2 bases de données Steam.&lt;br&gt;Un rapport des écarts est généré. Vous serez invité à indiquer ces chemins dans l'ordre :&lt;br&gt;&lt;br&gt; 1) Sélectionnez l'entrée A&lt;br&gt; 2) Sélectionnez l'entrée B</translation>
+        <translation>- Cela produira une comparaison précise des données de dépendance entre 2 bases de données Steam.&lt;br&gt;Un rapport des différences est généré. Vous serez invité-e à indiquer ces chemins dans l'ordre :&lt;br&gt;&lt;br&gt; 1) Sélectionnez l'entrée A&lt;br&gt; 2) Sélectionnez l'entrée B</translation>
     </message>
     <message>
         <source>- This will effectively recursively overwrite A's key/value with B's key/value to the resultant database.&lt;br&gt;- Exceptions will not be recursively updated. Instead, they will be overwritten with B's key entirely.&lt;br&gt;- The following exceptions will be made:&lt;br&gt;&lt;br&gt;	{DB_BUILDER_RECURSE_EXCEPTIONS}&lt;br&gt;&lt;br&gt;The resultant database, C, is saved to a user-specified path. You will be prompted for these paths in order:&lt;br&gt;&lt;br&gt;	1) Select input A (db to-be-updated)&lt;br&gt;	2) Select input B (update source)&lt;br&gt;	3) Select output C (resultant db)</source>
-        <translation>- Cela écrasera de manière récursive la clé/valeur de A par la clé/valeur de B dans la base de données résultante.&lt;br&gt;- Les exceptions ne seront pas mises à jour de manière récursive. Au lieu de cela, ils seront entièrement écrasés par la clé de B.&lt;br&gt;- Les exceptions suivantes seront faites :&lt;br&gt;&lt;br&gt; {DB_BUILDER_RECURSE_EXCEPTIONS}&lt;br&gt;&lt;br&gt;La base de données résultante, C, est enregistrée dans un chemin spécifié par l'utilisateur. Vous serez invité à indiquer ces chemins dans l'ordre :&lt;br&gt;&lt;br&gt; 1) Sélectionnez l'entrée A (base de données à mettre à jour)&lt;br&gt; 2) Sélectionnez l'entrée B (source de mise à jour)&lt;br&gt; 3) Sélectionnez la sortie C (base de données résultante)</translation>
+        <translation>- Cela écrasera de manière récursive la clé/valeur de A par la clé/valeur de B dans la base de données résultante.&lt;br&gt;- Les exceptions ne seront pas mises à jour récursivement : elles seront entièrement écrasées par la clé de B.&lt;br&gt;- Les exceptions suivantes s'appliqueront :&lt;br&gt;&lt;br&gt; {DB_BUILDER_RECURSE_EXCEPTIONS}&lt;br&gt;&lt;br&gt;La base de données résultante C est enregistrée à l'emplacement de votre choix. Vous serez invité-e à indiquer ces chemins dans l'ordre :&lt;br&gt;&lt;br&gt; 1) Sélectionnez l'entrée A (base de données à mettre à jour)&lt;br&gt; 2) Sélectionnez l'entrée B (source de mise à jour)&lt;br&gt; 3) Sélectionnez la sortie C (base de données résultante)</translation>
     </message>
     <message>
         <source>Steam DB comparison report: {count} found</source>
-        <translation>Rapport de comparaison de la base de données Steam : {count} trouvés</translation>
+        <translation>Rapport de comparaison de la base de données Steam : {count} différence(s) trouvée(s)</translation>
     </message>
     <message>
         <source>Click 'Show Details' to see the full report!</source>
@@ -198,11 +198,11 @@
     </message>
     <message>
         <source>This operation will merge 2 databases, A &amp; B, by recursively updating A with B, barring exceptions.</source>
-        <translation>Cette opération fusionnera 2 bases de données, A &amp; B, en mettant à jour récursivement A avec B, sauf exceptions.</translation>
+        <translation>Cette opération fusionnera 2 bases de données, A et B, en mettant à jour récursivement A avec B, sauf exceptions.</translation>
     </message>
     <message>
         <source>Save Error</source>
-        <translation>Enregistrer l'erreur</translation>
+        <translation>Erreur d'enregistrement</translation>
     </message>
     <message>
         <source>Failed to save merged database</source>
@@ -210,18 +210,18 @@
     </message>
     <message>
         <source>Error: {e}</source>
-        <translation>Erreur : {e}</translation>
+        <translation>Erreur : {e}</translation>
     </message>
 </context>
 <context>
     <name>DownloadRimWorldDialog</name>
     <message>
         <source>Download RimWorld Version</source>
-        <translation>Télécharger la version RimWorld</translation>
+        <translation>Télécharger une version de RimWorld</translation>
     </message>
     <message>
         <source>Version:</source>
-        <translation>Version:</translation>
+        <translation>Version :</translation>
     </message>
     <message>
         <source>Browse</source>
@@ -229,7 +229,7 @@
     </message>
     <message>
         <source>Destination:</source>
-        <translation>Destination:</translation>
+        <translation>Destination :</translation>
     </message>
     <message>
         <source>Steam Username</source>
@@ -245,7 +245,7 @@
     </message>
     <message>
         <source>Note: An interactive console will open. You will be prompted to enter your password and Steam Guard code if required.</source>
-        <translation>Remarque : Une console interactive s'ouvrira. Vous serez invité à saisir votre mot de passe et votre code Steam Guard si nécessaire.</translation>
+        <translation>Remarque : une console interactive va s'ouvrir. Vous serez invité-e à saisir votre mot de passe et votre code Steam Guard si nécessaire.</translation>
     </message>
     <message>
         <source>Select Destination Folder</source>
@@ -294,27 +294,28 @@ Veuillez suivre les instructions pour terminer le téléchargement.</translation
     <name>DuplicateModsPanel</name>
     <message>
         <source>RimSort - Duplicate Mods Found</source>
-        <translation>RimSort - Mods en double trouvés</translation>
+        <translation>RimSort - Doublons de mods trouvés</translation>
     </message>
     <message>
         <source>Duplicate mods detected!</source>
-        <translation>Mods en double détectés !</translation>
+        <translation>Doublons de mods détectés !</translation>
     </message>
     <message>
         <source>
 The following table displays duplicate mods grouped by package ID. Select which versions to keep and choose an action.</source>
-        <translation>Le tableau suivant affiche les mods en double regroupés par ID de package.Sélectionnez les versions à conserver et choisissez une action.</translation>
+        <translation>
+Le tableau suivant affiche les doublons de mods regroupés par ID de package. Sélectionnez les versions à conserver et choisissez une action.</translation>
     </message>
     <message>
         <source>Delete Selected Mods</source>
-        <translation>Supprimer les modules sélectionnés</translation>
+        <translation>Supprimer les mods sélectionnés</translation>
     </message>
 </context>
 <context>
     <name>FatalErrorDialog</name>
     <message>
         <source>Show Details</source>
-        <translation>Montrer les détails</translation>
+        <translation>Afficher les détails</translation>
     </message>
     <message>
         <source>Close</source>
@@ -322,15 +323,15 @@ The following table displays duplicate mods grouped by package ID. Select which 
     </message>
     <message>
         <source>Open Log Directory</source>
-        <translation>Répertoire de journal ouvert</translation>
+        <translation>Ouvrir le dossier des journaux</translation>
     </message>
     <message>
         <source>Upload Log</source>
-        <translation>Télécharger le journal</translation>
+        <translation>Uploader le journal</translation>
     </message>
     <message>
         <source>Upload log to RimSort Logs</source>
-        <translation>Télécharger le journal vers RimSort Logs</translation>
+        <translation>Uploader le journal vers RimSort Logs</translation>
     </message>
     <message>
         <source>Hide Details</source>
@@ -341,35 +342,35 @@ The following table displays duplicate mods grouped by package ID. Select which 
     <name>FileSearchController</name>
     <message>
         <source>Preparing search...</source>
-        <translation>Préparer la recherche ...</translation>
+        <translation>Préparation de la recherche…</translation>
     </message>
     <message>
         <source>Starting new search...</source>
-        <translation>Commencer une nouvelle recherche ...</translation>
+        <translation>Démarrage d'une nouvelle recherche…</translation>
     </message>
     <message>
         <source>Active Mods Error</source>
-        <translation>Erreur des mods actifs</translation>
+        <translation>Erreur liée aux mods actifs</translation>
     </message>
     <message>
         <source>No active mods found</source>
-        <translation>Aucun mods actif trouvé</translation>
+        <translation>Aucun mod actif trouvé</translation>
     </message>
     <message>
         <source>Inactive Mods Error</source>
-        <translation>Erreur des mods inactifs</translation>
+        <translation>Erreur liée aux mods inactifs</translation>
     </message>
     <message>
         <source>No inactive mods found</source>
-        <translation>Aucun mods inactif trouvé</translation>
+        <translation>Aucun mod inactif trouvé</translation>
     </message>
     <message>
         <source>Stopping search...</source>
-        <translation>Arrêt de la recherche ...</translation>
+        <translation>Arrêt de la recherche…</translation>
     </message>
     <message>
         <source>Search stopped by user</source>
-        <translation>Recherche arrêtée par l'utilisateur</translation>
+        <translation>Recherche arrêtée par l'utilisateur-ice</translation>
     </message>
     <message>
         <source>Regular Expression Error</source>
@@ -377,11 +378,11 @@ The following table displays duplicate mods grouped by package ID. Select which 
     </message>
     <message>
         <source>There was an error with your regular expression pattern.</source>
-        <translation>Il y a eu une erreur avec votre modèle d'expression régulière.</translation>
+        <translation>Votre expression régulière contient une erreur.</translation>
     </message>
     <message>
         <source>No valid search location is available for the selected scope. Please configure your game folders in the settings.</source>
-        <translation>Aucun emplacement de recherche valide n'est disponible pour la portée sélectionnée.Veuillez configurer vos dossiers de jeu dans les paramètres.</translation>
+        <translation>Aucun emplacement de recherche valide n'est disponible pour la portée sélectionnée. Veuillez configurer vos dossiers de jeu dans les paramètres.</translation>
     </message>
     <message>
         <source>File Access Error</source>
@@ -389,15 +390,15 @@ The following table displays duplicate mods grouped by package ID. Select which 
     </message>
     <message>
         <source>{error_msg}&lt;br&gt;&lt;br&gt;Try simplifying your pattern or check for syntax errors.</source>
-        <translation>{error_msg}&lt;br&gt;&lt;br&gt;Essayez de simplifier votre modèle ou recherchez les erreurs de syntaxe.</translation>
+        <translation>{error_msg}&lt;br&gt;&lt;br&gt;Essayez de simplifier votre expression ou vérifiez qu'elle ne contient pas d'erreur de syntaxe.</translation>
     </message>
     <message>
         <source>RimSort doesn't have permission to access some files.</source>
-        <translation>Rimsort n'a pas la permission d'accéder à certains fichiers.</translation>
+        <translation>RimSort n'a pas la permission d'accéder à certains fichiers.</translation>
     </message>
     <message>
         <source>{error_msg}&lt;br&gt;&lt;br&gt;Try running RimSort with administrator privileges or check folder permissions.</source>
-        <translation>{error_msg} &lt;br&gt; &lt;br&gt;</translation>
+        <translation>{error_msg}&lt;br&gt;&lt;br&gt;Essayez de démarrer RimSort avec les droits d'administrateur ou vérifiez les permissions du dossier.</translation>
     </message>
     <message>
         <source>Memory Error</source>
@@ -405,11 +406,11 @@ The following table displays duplicate mods grouped by package ID. Select which 
     </message>
     <message>
         <source>RimSort ran out of memory while searching.</source>
-        <translation>Rimsort a manqué de mémoire lors de la recherche.</translation>
+        <translation>RimSort a manqué de mémoire lors de la recherche.</translation>
     </message>
     <message>
         <source>{error_msg}&lt;br&gt;&lt;br&gt;Try searching in smaller batches or use the 'streaming search' method for very large files.</source>
-        <translation>{error_msg} &lt;br&gt; &lt;br&gt;</translation>
+        <translation>{error_msg}&lt;br&gt;&lt;br&gt;Essayez de rechercher par lots plus petits ou utilisez la méthode « streaming search » pour les fichiers très volumineux.</translation>
     </message>
     <message>
         <source>Search Error</source>
@@ -421,30 +422,30 @@ The following table displays duplicate mods grouped by package ID. Select which 
     </message>
     <message>
         <source>{error_msg}&lt;br&gt;&lt;br&gt;Please check your settings and try again.</source>
-        <translation>{error_msg} &lt;br&gt; &lt;br&gt;</translation>
+        <translation>{error_msg}&lt;br&gt;&lt;br&gt;Veuillez vérifier vos paramètres et réessayer.</translation>
     </message>
     <message>
         <source>Search failed: {error_msg}...</source>
-        <translation>Échec de la recherche:  ... {error_msg}</translation>
+        <translation>Échec de la recherche: {error_msg}…</</translation>
     </message>
     <message>
         <source>Filter: {visible_rows} of {rowCount} results visible</source>
-        <translation>Filtre: {visible_rows} de  Résultats visibles {rowCount}</translation>
+        <translation>Filtre : {visible_rows} sur {rowCount} résultats visibles</translation>
     </message>
     <message>
         <source>Location Not Set</source>
-        <translation>Emplacement non réglé</translation>
+        <translation>Emplacement non configuré</translation>
     </message>
 </context>
 <context>
     <name>FileSearchDialog</name>
     <message>
         <source>Search for:</source>
-        <translation>Rechercher:</translation>
+        <translation>Rechercher :</translation>
     </message>
     <message>
         <source>Enter text to search for in files</source>
-        <translation>Entrez du texte pour rechercher dans des fichiers</translation>
+        <translation>Entrez le texte à rechercher dans les fichiers</translation>
     </message>
     <message>
         <source>Recent Searches</source>
@@ -452,7 +453,7 @@ The following table displays duplicate mods grouped by package ID. Select which 
     </message>
     <message>
         <source>Search in:</source>
-        <translation>Rechercher dans:</translation>
+        <translation>Rechercher dans :</translation>
     </message>
     <message>
         <source>active mods</source>
@@ -464,7 +465,7 @@ The following table displays duplicate mods grouped by package ID. Select which 
     </message>
     <message>
         <source>all mods</source>
-        <translation>Tous les mods</translation>
+        <translation>tous les mods</translation>
     </message>
     <message>
         <source>configs folder</source>
@@ -472,19 +473,19 @@ The following table displays duplicate mods grouped by package ID. Select which 
     </message>
     <message>
         <source>Search Options:</source>
-        <translation>Options de recherche:</translation>
+        <translation>Options de recherche :</translation>
     </message>
     <message>
         <source>Case sensitive</source>
-        <translation>Sensible aux majuscules et minuscules</translation>
+        <translation>Sensible à la casse</translation>
     </message>
     <message>
         <source>Match exact case when searching</source>
-        <translation>Faites correspondre le cas exact lors de la recherche</translation>
+        <translation>Respecter la casse exacte lors de la recherche</translation>
     </message>
     <message>
         <source>Use regex (pattern search)</source>
-        <translation>Utiliser Regex (recherche de motifs)</translation>
+        <translation>Utiliser une regex (recherche par motif)</translation>
     </message>
     <message>
         <source>XML files only</source>
@@ -496,11 +497,11 @@ Examples:
 - 'def.*\(' to find function definitions
 - '&lt;[^&gt;]+&gt;' to find XML tags
 - '\d+\.\d+(\.\d+)?' to find version numbers</source>
-        <translation>Activer d'utiliser des expressions régulières dans la recherche
-Exemples:
-- 'def. * \ (' pour trouver des définitions de fonction
-- '&lt;[^&gt;] +&gt;' pour trouver des balises XML
-- '\ d + \. \ d + (\. \ d +)?'Pour trouver les numéros de version</translation>
+        <translation>Cochez pour utiliser des expressions régulières dans la recherche
+Exemples :
+- 'def.*\(' pour trouver des définitions de fonctions
+- '&lt;[^&gt;]+&gt;' pour trouver des balises XML
+- '\d+\.\d+(\.\d+)?' pour trouver des numéros de version</translation>
     </message>
     <message>
         <source>File Search</source>
@@ -509,44 +510,44 @@ Exemples:
     <message>
         <source>When checked, search only XML files and use optimized XML search.
 When unchecked, search all file types with standard search.</source>
-        <translation>Lors de la vérification, recherchez uniquement les fichiers XML et utilisez une recherche XML optimisée.
-Une fois non contrôlé, recherchez tous les types de fichiers avec une recherche standard.</translation>
+        <translation>Quand cette case est cochée, recherche uniquement dans les fichiers XML avec une recherche XML optimisée.
+Quand elle est décochée, recherche dans tous les types de fichiers avec une recherche standard.</translation>
     </message>
     <message>
         <source>Exclude from Search:</source>
-        <translation>Exclure de la recherche:</translation>
+        <translation>Exclure de la recherche :</translation>
     </message>
     <message>
         <source>Skip translations</source>
-        <translation>Sauter les traductions</translation>
+        <translation>Ignorer les traductions</translation>
     </message>
     <message>
         <source>Skip translation files to improve search speed</source>
-        <translation>Sauter les fichiers de traduction pour améliorer la vitesse de recherche</translation>
+        <translation>Ignorer les fichiers de traduction pour améliorer la vitesse de recherche</translation>
     </message>
     <message>
         <source>Skip .git folder</source>
-        <translation>Skip .git dossier</translation>
+        <translation>Ignorer le dossier .git</translation>
     </message>
     <message>
         <source>Skip Git repository folders</source>
-        <translation>Sauter les dossiers du référentiel</translation>
+        <translation>Ignorer les dossiers des dépôts Git</translation>
     </message>
     <message>
         <source>Skip Source folder</source>
-        <translation>Sauter le dossier source</translation>
+        <translation>Ignorer le dossier Source</translation>
     </message>
     <message>
         <source>Skip Source folders containing C# code</source>
-        <translation>Sauter les dossiers source contenant du code C #</translation>
+        <translation>Ignorer les dossiers Source contenant du code C#</translation>
     </message>
     <message>
         <source>Skip Textures folder</source>
-        <translation>Sauter le dossier des textures</translation>
+        <translation>Ignorer le dossier des textures</translation>
     </message>
     <message>
         <source>Skip Textures folders containing images</source>
-        <translation>Sauter les dossiers de textures contenant des images</translation>
+        <translation>Ignorer les dossiers de textures contenant des images</translation>
     </message>
     <message>
         <source>Search method is automatically selected based on options</source>
@@ -554,11 +555,11 @@ Une fois non contrôlé, recherchez tous les types de fichiers avec une recherch
     </message>
     <message>
         <source>Search</source>
-        <translation>Recherche</translation>
+        <translation>Rechercher</translation>
     </message>
     <message>
         <source>Stop</source>
-        <translation>Arrêt</translation>
+        <translation>Arrêter</translation>
     </message>
     <message>
         <source>Ready to search</source>
@@ -566,19 +567,19 @@ Une fois non contrôlé, recherchez tous les types de fichiers avec une recherch
     </message>
     <message>
         <source>Filter results:</source>
-        <translation>Résultats du filtre:</translation>
+        <translation>Filtrer par :</translation>
     </message>
     <message>
         <source>Filter results by mod name, file name, or path</source>
-        <translation>Filtre Résultats par nom de mod, nom de fichier ou chemin</translation>
+        <translation>Nom de mod, nom de fichier ou chemin</translation>
     </message>
     <message>
         <source>Search Results:</source>
-        <translation>Résultats de la recherche:</translation>
+        <translation>Résultats de la recherche :</translation>
     </message>
     <message>
         <source>Mod Name</source>
-        <translation>Nom de mod</translation>
+        <translation>Nom du mod</translation>
     </message>
     <message>
         <source>File Name</source>
@@ -590,11 +591,11 @@ Une fois non contrôlé, recherchez tous les types de fichiers avec une recherch
     </message>
     <message>
         <source>Preview</source>
-        <translation>Prévisualisation</translation>
+        <translation>Aperçu</translation>
     </message>
     <message>
         <source>Found {result_count} results</source>
-        <translation>Résultats trouvé {result_count}</translation>
+          <translation>{result_count} résultats trouvés</translation>
     </message>
     <message>
         <source>No results found</source>
@@ -606,15 +607,15 @@ Une fois non contrôlé, recherchez tous les types de fichiers avec une recherch
     </message>
     <message>
         <source>Open Containing Folder (Ctrl+O)</source>
-        <translation>Open contenant du dossier (Ctrl + O)</translation>
+        <translation>Ouvrir le dossier parent (Ctrl+O)</translation>
     </message>
     <message>
         <source>Copy Path (Ctrl+C)</source>
-        <translation>Copier le chemin (Ctrl + C)</translation>
+        <translation>Copier le chemin (Ctrl+C)</translation>
     </message>
     <message>
         <source>Open With...</source>
-        <translation>Ouvert avec ...</translation>
+        <translation>Ouvrir avec…</translation>
     </message>
     <message>
         <source>Notepad</source>
@@ -634,30 +635,30 @@ Une fois non contrôlé, recherchez tous les types de fichiers avec une recherch
     </message>
     <message>
         <source>Filter: {visible_rows} of {total_rows} results visible</source>
-        <translation>Filtre: {visible_rows} de {total_rows} Résultats visibles</translation>
+        <translation>Filtre : {visible_rows} sur {total_rows} résultats visibles</translation>
     </message>
     <message>
         <source>Found {total_rows} results</source>
-        <translation>Résultats trouvé {total_rows}</translation>
+        <translation>{total_rows} résultats trouvés</translation>
     </message>
     <message>
         <source>Right-click a result for actions</source>
-        <translation>Cliquez avec le bouton droit sur un résultat pour les actions</translation>
+        <translation>Faites un clic droit sur un résultat pour afficher les actions</translation>
     </message>
     <message>
         <source>Right-click for actions</source>
-        <translation>Cliquez avec le bouton droit pour les actions</translation>
+        <translation>Faites un clic droit pour afficher les actions</translation>
     </message>
 </context>
 <context>
     <name>FilterPanel</name>
     <message>
         <source>Mod Source</source>
-        <translation>Source du module</translation>
+        <translation>Source du mod</translation>
     </message>
     <message>
         <source>Mod Type</source>
-        <translation>Type de module</translation>
+        <translation>Type de mod</translation>
     </message>
     <message>
         <source>Tags</source>
@@ -665,7 +666,7 @@ Une fois non contrôlé, recherchez tous les types de fichiers avec une recherch
     </message>
     <message>
         <source>Select All</source>
-        <translation>Sélectionner tout</translation>
+        <translation>Tout sélectionner</translation>
     </message>
     <message>
         <source>None</source>
@@ -689,7 +690,8 @@ Une fois non contrôlé, recherchez tous les types de fichiers avec une recherch
     <message>
         <source>
 Manage mods installed from GitHub releases.</source>
-        <translation>Gérez les mods installés à partir des versions de GitHub.</translation>
+        <translation>
+Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>Check for Updates</source>
@@ -709,19 +711,19 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Convert to plain git mod</source>
-        <translation>Convertir en mod git simple</translation>
+        <translation>Convertir en mod Git simple</translation>
     </message>
     <message>
         <source>Delete mods</source>
-        <translation>Supprimer des modules</translation>
+        <translation>Supprimer les mods</translation>
     </message>
     <message>
         <source>Delete the following mods completely? This cannot be undone.
 
 {mod_list}</source>
-        <translation>Supprimer complètement les mods suivants ? Cela ne peut pas être annulé.
+        <translation>Voulez-vous supprimer complètement les mods suivants ? Cette action est irréversible.
 
- {mod_list}</translation>
+{mod_list}</translation>
     </message>
     <message>
         <source>Deleted {n} mod(s).</source>
@@ -729,39 +731,39 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>File deletion failed for: {names}</source>
-        <translation>Échec de la suppression du fichier pour : {names}</translation>
+        <translation>Échec de la suppression des fichiers pour : {names}</translation>
     </message>
     <message>
         <source>Convert the following mods to git tracking? They will be updated via the Git Mod Updater instead of GitHub releases.
 
 {mod_list}</source>
-        <translation>Convertir les mods suivants en suivi git ? Ils seront mis à jour via Git Mod Updater au lieu des versions GitHub.
+        <translation>Voulez-vous convertir les mods suivants en suivi Git ? Ils seront mis à jour via Git Mod Updater au lieu des releases GitHub.
 
- {mod_list}</translation>
+{mod_list}</translation>
     </message>
     <message>
         <source>Release-based mods will be re-cloned from HEAD, replacing current files.</source>
-        <translation>Les mods basés sur la version seront reclonés depuis HEAD, remplaçant les fichiers actuels.</translation>
+        <translation>Les mods basés sur une release seront clonés de nouveau depuis HEAD, ce qui remplacera les fichiers actuels.</translation>
     </message>
     <message>
         <source>Convert to git tracking</source>
-        <translation>Convertir en suivi git</translation>
+        <translation>Convertir en suivi Git</translation>
     </message>
     <message>
         <source>Converted {n} mod(s) to git tracking.</source>
-        <translation>Conversion de {n} mod(s) en suivi git.</translation>
+        <translation>{n} mod(s) converti(s) en suivi Git.</translation>
     </message>
     <message>
         <source>Failed: {names}</source>
-        <translation>Échec : {names}</translation>
+        <translation>Échec : {names}</translation>
     </message>
     <message>
         <source>Checking for updates...</source>
-        <translation>Vérification des mises à jour...</translation>
+        <translation>Vérification des mises à jour…</translation>
     </message>
     <message>
         <source>{count} update(s) available: {names}{suffix}</source>
-        <translation>{count} mise à jour(s) disponible(s) : {names}{suffix}</translation>
+        <translation>{count} mise(s) à jour disponible(s) : {names}{suffix}</translation>
     </message>
     <message>
         <source>All mods are up to date.</source>
@@ -769,26 +771,26 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Update check failed: {error}</source>
-        <translation>Échec de la vérification de la mise à jour :  {error}</translation>
+        <translation>Échec de la vérification des mises à jour : {error}</translation>
     </message>
 </context>
 <context>
     <name>IgnoreJsonEditor</name>
     <message>
         <source>RimSort - Manage Ignore List</source>
-        <translation>RimSort - Gérer la liste des éléments ignorés</translation>
+        <translation>RimSort - Gérer la liste des mods ignorés</translation>
     </message>
     <message>
         <source>Mods checked below will be removed from the ignore list.</source>
-        <translation>Les mods cochés ci-dessous seront supprimés de la liste des ignorés.</translation>
+        <translation>Les mods cochés ci-dessous seront retirés de la liste des mods ignorés.</translation>
     </message>
     <message>
         <source>Remove Selected</source>
-        <translation>Supprimer la sélection</translation>
+        <translation>Retirer la sélection</translation>
     </message>
     <message>
         <source>Save</source>
-        <translation>Sauvegarder</translation>
+        <translation>Enregistrer</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -800,7 +802,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Failed to load ignored mods: {e}</source>
-        <translation>{e}</translation>
+        <translation>Échec du chargement des mods ignorés : {e}</translation>
     </message>
     <message>
         <source>Success</source>
@@ -808,15 +810,15 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Ignore list has been saved successfully.</source>
-        <translation>La liste des éléments à ignorer a été enregistrée avec succès.</translation>
+        <translation>La liste des mods ignorés a été enregistrée avec succès.</translation>
     </message>
     <message>
         <source>Failed to save changes to ignore list.</source>
-        <translation>Échec de l'enregistrement des modifications dans la liste des ignorés.</translation>
+        <translation>Échec de l'enregistrement des modifications de la liste des mods ignorés.</translation>
     </message>
     <message>
         <source>Error saving changes: {e}</source>
-        <translation>{e}</translation>
+        <translation>Erreur lors de l'enregistrement des modifications : {e}</translation>
     </message>
 </context>
 <context>
@@ -827,7 +829,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>The provided archive path is invalid.</source>
-        <translation>Le chemin d'archive fourni n'est pas valide.</translation>
+        <translation>Le chemin d'archive fourni est invalide.</translation>
     </message>
     <message>
         <source>Please provide a valid archive path.</source>
@@ -835,11 +837,11 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Error restoring instance</source>
-        <translation>Instance de restauration d'erreur</translation>
+        <translation>Erreur lors de la restauration de l'instance</translation>
     </message>
     <message>
         <source>An error occurred while reading instance archive: {e}</source>
-        <translation>Une erreur s'est produite lors de la lecture d'archive d'instance: {e}</translation>
+        <translation>Une erreur s'est produite lors de la lecture de l'archive de l'instance : {e}</translation>
     </message>
 </context>
 <context>
@@ -850,11 +852,11 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Essential path(s) are invalid or not set!</source>
-        <translation>Les chemins essentiels ne sont pas valides ou ne sont pas définis !</translation>
+        <translation>Les chemins essentiels sont invalides ou ne sont pas définis !</translation>
     </message>
     <message>
         <source>RimSort requires the below paths to be set.&lt;br/&gt;&lt;br/&gt;1) Game folder (Folder where RimWorld is installed).&lt;br/&gt;&lt;br/&gt;2) Config folder (Folder where ModsConfig.xml is located)&lt;br/&gt;&lt;br/&gt;3) Local mods folder (Mods folder inside the RimWorld installation).&lt;br/&gt;&lt;br/&gt;4) Steam mods folder (Only set if you use Steam user also enable Steam Client Integration)&lt;br/&gt;&lt;br/&gt;Try Using the autodetect functionality to set all paths automatically.&lt;br/&gt;&lt;br/&gt;Would you like to open the settings to configure them now?</source>
-        <translation>RimSort nécessite que les chemins ci-dessous soient définis.&lt;br/&gt;&lt;br/&gt;1) Dossier de jeu (dossier dans lequel RimWorld est installé).&lt;br/&gt;&lt;br/&gt;2) Dossier de configuration (dossier où se trouve ModsConfig.xml)&lt;br/&gt;&lt;br/&gt;3) Dossier de mods local (dossier Mods dans l'installation de RimWorld).&lt;br/&gt;&lt;br/&gt;4) Dossier de mods Steam (défini uniquement si vous utilisez l'utilisateur Steam et activez également l'intégration du client Steam)&lt;br/&gt;&lt;br/&gt;Essayez d'utiliser le Fonctionnalité de détection automatique pour définir automatiquement tous les chemins.&lt;br/&gt;&lt;br/&gt;Voulez-vous ouvrir les paramètres pour les configurer maintenant ?</translation>
+        <translation>RimSort nécessite que les chemins ci-dessous soient définis.&lt;br/&gt;&lt;br/&gt;1) Dossier du jeu (dossier dans lequel RimWorld est installé).&lt;br/&gt;&lt;br/&gt;2) Dossier de configuration (dossier où se trouve ModsConfig.xml)&lt;br/&gt;&lt;br/&gt;3) Dossier des mods locaux (dossier Mods dans le dossier d'installation de RimWorld).&lt;br/&gt;&lt;br/&gt;4) Dossier des mods Steam (à définir uniquement si vous utilisez Steam ; activez également l'intégration du client Steam)&lt;br/&gt;&lt;br/&gt;Essayez la détection automatique pour définir tous les chemins automatiquement.&lt;br/&gt;&lt;br/&gt;Voulez-vous ouvrir les paramètres pour les configurer maintenant ?</translation>
     </message>
     <message>
         <source>Yes</source>
@@ -870,11 +872,11 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Input a unique name for the backed up instance that is not "{name}"</source>
-        <translation>Saisissez un nom unique pour l'instance sauvegardée qui n'est pas "{name}"</translation>
+        <translation>Saisissez un nom unique, différent de "{name}", pour l'instance sauvegardée</translation>
     </message>
     <message>
         <source>Compressing [{instance_name}] instance folder to archive...</source>
-        <translation>Compression du dossier d'instance [{instance_name}] pour l'archiver...</translation>
+        <translation>Compression du dossier d'instance [{instance_name}] pour l'archivage…</translation>
     </message>
     <message>
         <source>Error compressing instance</source>
@@ -894,7 +896,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Archive not found at path: {input_path}</source>
-        <translation>Archive introuvable sur le chemin : {input_path}</translation>
+        <translation>Archive introuvable à l'emplacement : {input_path}</translation>
     </message>
     <message>
         <source>An error occurred while reading instance archive: {e}</source>
@@ -902,7 +904,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Instance folder exists</source>
-        <translation>Le dossier d'instance existe</translation>
+        <translation>Le dossier d'instance existe déjà</translation>
     </message>
     <message>
         <source>Instance folder already exists: {instance_folder_path}</source>
@@ -918,27 +920,27 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Restoring instance [{name}] from archive...</source>
-        <translation>Restauration de l'instance [{name}] à partir de l'archive...</translation>
+        <translation>Restauration de l'instance [{name}] à partir de l'archive…</translation>
     </message>
     <message>
         <source>Invalid instance folder paths</source>
-        <translation>Chemins de dossier d'instance non valides</translation>
+        <translation>Chemins des dossiers de l'instance invalides</translation>
     </message>
     <message>
         <source>Some folder paths from the restored instance are invalid and were cleared. Please reconfigure them in the settings</source>
-        <translation>Certains chemins de dossiers de l'instance restaurée ne sont pas valides et ont été effacés. Veuillez les reconfigurer dans les paramètres</translation>
+        <translation>Certains chemins de dossiers de l'instance restaurée sont invalides et ont été effacés. Veuillez les reconfigurer dans les paramètres</translation>
     </message>
     <message>
         <source>Invalid paths: {path}</source>
-        <translation>Chemins non valides : {path}</translation>
+        <translation>Chemins invalides : {path}</translation>
     </message>
     <message>
         <source>Couldn't restore steamcmd symlink/junction</source>
-        <translation>Impossible de restaurer le lien symbolique/jonction steamcmd</translation>
+        <translation>Impossible de restaurer le lien symbolique / la jonction SteamCMD</translation>
     </message>
     <message>
         <source>The steamcmd symlink/junction could not be restored as the local folder is not set or invalid. The symlink/junction will need to be manually recreated.</source>
-        <translation>Le lien symbolique/jonction steamcmd n'a pas pu être restauré car le dossier local n'est pas défini ou n'est pas valide. Le lien symbolique/jonction devra être recréé manuellement.</translation>
+        <translation>Le lien symbolique / la jonction SteamCMD n'a pas pu être restauré car le dossier local n'est pas défini ou est invalide. Le lien symbolique / la jonction devra être recréé manuellement.</translation>
     </message>
     <message>
         <source>An error occurred while restoring instance [{name}].</source>
@@ -946,7 +948,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>The instance folder was not found after extracting the archive. Perhaps the archive is corrupt or the instance name is invalid.</source>
-        <translation>Le dossier d'instance n'a pas été trouvé après l'extraction de l'archive. Peut-être que l'archive est corrompue ou que le nom de l'instance n'est pas valide.</translation>
+        <translation>Le dossier d'instance n'a pas été trouvé après l'extraction de l'archive. Peut-être que l'archive est corrompue ou que le nom de l'instance est invalide.</translation>
     </message>
     <message>
         <source>Create new instance</source>
@@ -954,7 +956,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Input a unique name of new instance that is not already used:</source>
-        <translation>Saisissez un nom unique de nouvelle instance qui n'est pas déjà utilisé :</translation>
+        <translation>Saisissez un nom unique, qui n'est pas déjà utilisé, pour la nouvelle instance :</translation>
     </message>
     <message>
         <source>Game content not found</source>
@@ -962,7 +964,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Cannot clone this instance until its game content location is resolved.</source>
-        <translation>Impossible de cloner cette instance tant que l'emplacement du contenu du jeu n'est pas résolu.</translation>
+        <translation>Impossible de cloner cette instance tant que l'emplacement du contenu du jeu n'est pas déterminé.</translation>
     </message>
     <message>
         <source>Clone instance [{name}]</source>
@@ -970,11 +972,11 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>What would you like to do with the configured Workshop mods folder?</source>
-        <translation>Que souhaiteriez-vous faire avec le dossier configuré des mods de l'atelier ?</translation>
+        <translation>Que souhaitez-vous faire du dossier configuré pour les mods du Workshop ?</translation>
     </message>
     <message>
         <source>Workshop folder: {folder}&lt;br&gt;&lt;br&gt;Option 1: Convert to SteamCMD&lt;br&gt;RimSort will copy all Workshop mods to the new instance's local mods folder, converting them to SteamCMD mods that you can manage inside the new instance. The Workshop folder will be ignored for this instance to prevent duplicate mods.&lt;br&gt;&lt;br&gt;Option 2: Keep Workshop Folder&lt;br&gt;The new instance will use the same Workshop folder as the original instance. You can change this later in the settings if needed.&lt;br&gt;&lt;br&gt;How would you like to proceed?</source>
-        <translation>Dossier Workshop :  {folder} &lt;br&gt; &lt;br&gt; &lt;br&gt; &lt;br&gt; &lt;br&gt; &lt;br&gt; &lt;br&gt; &lt;br&gt;</translation>
+        <translation>Dossier du Workshop : {folder}&lt;br&gt;&lt;br&gt;Option 1 : Convertir en SteamCMD&lt;br&gt;RimSort copiera tous les mods du Workshop dans le dossier des mods locaux de la nouvelle instance et les convertira en mods SteamCMD, que vous pourrez gérer dans cette instance. Le dossier du Workshop sera ignoré pour cette instance afin d'éviter les doublons de mods.&lt;br&gt;&lt;br&gt;Option 2 : Conserver le dossier du Workshop&lt;br&gt;La nouvelle instance utilisera le même dossier du Workshop que l'instance d'origine. Vous pourrez modifier ce choix plus tard dans les paramètres.&lt;br&gt;&lt;br&gt;Comment souhaitez-vous procéder ?</translation>
     </message>
     <message>
         <source>Convert to SteamCMD</source>
@@ -982,7 +984,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Keep Workshop Folder</source>
-        <translation>Conserver le dossier de l'atelier</translation>
+        <translation>Conserver le dossier du Workshop</translation>
     </message>
     <message>
         <source>Cancelled</source>
@@ -990,15 +992,15 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Workshop mods not found</source>
-        <translation>Mods d'atelier introuvables</translation>
+        <translation>Mods du Workshop introuvables</translation>
     </message>
     <message>
         <source>Workshop mods folder at [{existing_instance_workshop_folder}] not found.</source>
-        <translation>Le dossier des mods de l'atelier sur [{existing_instance_workshop_folder}] est introuvable.</translation>
+        <translation>Le dossier des mods du Workshop est introuvable à l'emplacement [{existing_instance_workshop_folder}].</translation>
     </message>
     <message>
         <source>Error cloning instance</source>
-        <translation>Erreur de clonage de l'instance</translation>
+        <translation>Erreur lors du clonage de l'instance</translation>
     </message>
     <message>
         <source>Unable to clone instance.</source>
@@ -1006,7 +1008,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Please enter a valid, unique instance name. It cannot be '{name}' or empty.</source>
-        <translation>Veuillez saisir un nom d'instance valide et unique. Il ne peut pas être « {name} » ni vide.</translation>
+        <translation>Veuillez saisir un nom d'instance valide et unique. Il ne peut être ni « {name} » ni vide.</translation>
     </message>
     <message>
         <source>Create new instance [{instance_name}]</source>
@@ -1014,11 +1016,11 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Would you like to automatically generate run args for the new instance?</source>
-        <translation>Souhaitez-vous générer automatiquement des arguments d'exécution pour la nouvelle instance ?</translation>
+        <translation>Souhaitez-vous générer automatiquement les arguments d'exécution pour la nouvelle instance ?</translation>
     </message>
     <message>
         <source>This will try to generate run args for the new instance based on the configured Game/Config folders.&lt;br&gt;&lt;br&gt;Generated run arguments preview:&lt;br&gt;{preview}</source>
-        <translation>Cela tentera de générer des arguments d'exécution pour la nouvelle instance en fonction des dossiers Game/Config configurés.&lt;br&gt;&lt;br&gt;Aperçu des arguments d'exécution générés :&lt;br&gt;{preview}</translation>
+        <translation>Cela tentera de générer des arguments d'exécution pour la nouvelle instance en fonction des dossiers de jeu et de configuration définis.&lt;br&gt;&lt;br&gt;Aperçu des arguments d'exécution générés :&lt;br&gt;{preview}</translation>
     </message>
     <message>
         <source>Error creating instance</source>
@@ -1054,18 +1056,18 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Are you sure you want to delete the selected instance and all of its data?</source>
-        <translation>Êtes-vous sûr de vouloir supprimer l'instance sélectionnée et toutes ses données ?</translation>
+        <translation>Êtes-vous sûr-e de vouloir supprimer l'instance sélectionnée et toutes ses données ?</translation>
     </message>
     <message>
         <source>This action cannot be undone.</source>
-        <translation>Cette action ne peut pas être annulée.</translation>
+        <translation>Cette action est irréversible.</translation>
     </message>
 </context>
 <context>
     <name>LanguageController</name>
     <message>
         <source>Language Changed</source>
-        <translation>La langue a changé</translation>
+        <translation>Langue modifiée</translation>
     </message>
     <message>
         <source>The language has been updated.</source>
@@ -1073,18 +1075,18 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Restart the application to apply the change. Restart now?</source>
-        <translation>Redémarrez la demande pour appliquer le changement.Redémarrer maintenant?</translation>
+        <translation>Vous devez redémarrer l'application pour appliquer le changement. Souhaitez-vous redémarrer maintenant ?</translation>
     </message>
     <message>
         <source>Restart</source>
-        <translation>Redémarrage</translation>
+        <translation>Redémarrer</translation>
     </message>
 </context>
 <context>
     <name>MainContent</name>
     <message>
         <source>Essential path(s)</source>
-        <translation>Chemin essentiel (s)</translation>
+        <translation>Chemin(s) essentiel(s)</translation>
     </message>
     <message>
         <source>Sorting algorithm not implemented</source>
@@ -1100,7 +1102,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Failed to export active mods to file:</source>
-        <translation>Échec de l'exportation des mods actifs vers le fichier:</translation>
+        <translation>Échec de l'exportation des mods actifs vers le fichier :</translation>
     </message>
     <message>
         <source>Important</source>
@@ -1108,15 +1110,15 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Steam client integration not set up</source>
-        <translation>L'intégration du client à vapeur n'est pas configurée</translation>
+        <translation>L'intégration du client Steam n'est pas configurée</translation>
     </message>
     <message>
         <source>Steam client integration is not set up. Please set it up to download mods using Steam</source>
-        <translation>L'intégration du client Steam n'est pas configurée. Veuillez le configurer pour télécharger des mods à l'aide de Steam</translation>
+        <translation>L'intégration du client Steam n'est pas configurée. Veuillez la configurer pour télécharger des mods via Steam</translation>
     </message>
     <message>
         <source>Download Rentry Mods</source>
-        <translation>Télécharger les mods de location</translation>
+        <translation>Télécharger les mods de Rentry</translation>
     </message>
     <message>
         <source>Please select a download method.</source>
@@ -1124,7 +1126,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Select which method you want to use to download missing Rentry mods.</source>
-        <translation>Sélectionnez la méthode que vous souhaitez utiliser pour télécharger les mods de location manquants.</translation>
+        <translation>Sélectionnez la méthode que vous souhaitez utiliser pour télécharger les mods de Rentry manquants.</translation>
     </message>
     <message>
         <source>Export active mod list</source>
@@ -1132,55 +1134,55 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Copied active mod list report to clipboard...</source>
-        <translation>Rapport de liste de mod active copiée dans le presse-papiers ...</translation>
+        <translation>Rapport de la liste des mods actifs copié dans le presse-papiers…</translation>
     </message>
     <message>
         <source>Click "Show Details" to see the full report!</source>
-        <translation>Cliquez sur "Afficher les détails" pour voir le rapport complet!</translation>
+        <translation>Cliquez sur "Afficher les détails" pour voir le rapport complet !</translation>
     </message>
     <message>
         <source>Uploaded active mod list</source>
-        <translation>Liste de mod active téléchargée</translation>
+        <translation>Liste des mods actifs uploadée</translation>
     </message>
     <message>
         <source>Uploaded active mod list report to Rentry.co! The URL has been copied to your clipboard:&lt;br&gt;&lt;br&gt;{url}</source>
-        <translation>Rapport de liste de mods actifs téléchargé sur Rentry.co ! L'URL a été copiée dans votre presse-papier :&lt;br&gt;&lt;br&gt;{url}</translation>
+        <translation>Rapport de la liste des mods actifs uploadé sur Rentry.co ! L'URL a été copiée dans votre presse-papiers :&lt;br&gt;&lt;br&gt;{url}</translation>
     </message>
     <message>
         <source>Uploading {path_name} to RimSort Logs...</source>
-        <translation>Téléchargement de {path_name} dans les journaux RimSort...</translation>
+        <translation>Upload en cours de {path_name} vers RimSort Logs…</translation>
     </message>
     <message>
         <source>Uploaded {path_name} to RimSort Logs</source>
-        <translation>{path_name} téléchargé dans les journaux RimSort</translation>
+        <translation>{path_name} uploadé vers RimSort Logs</translation>
     </message>
     <message>
         <source>The URL has been copied to your clipboard:&lt;br&gt;&lt;br&gt;{ret}</source>
-        <translation>L'URL a été copiée dans votre presse-papier :&lt;br&gt;&lt;br&gt;{ret}</translation>
+        <translation>L'URL a été copiée dans votre presse-papiers :&lt;br&gt;&lt;br&gt;{ret}</translation>
     </message>
     <message>
         <source>Failed to upload to RimSort Logs</source>
-        <translation>Échec du téléchargement vers les journaux RimSort</translation>
+        <translation>Échec de l'upload vers RimSort Logs</translation>
     </message>
     <message>
         <source>None of the configured mod folder paths exist on disk.&lt;br&gt;&lt;br&gt;Please verify your Local Mods and Workshop folders are correctly set in Settings, then try again.</source>
-        <translation>Aucun des chemins de dossier de mod configurés n'existe sur le disque.&lt;br&gt;&lt;br&gt;Veuillez vérifier que vos dossiers Mods locaux et Atelier sont correctement définis dans Paramètres, puis réessayez.</translation>
+        <translation>Aucun des chemins configurés pour les dossiers de mods n'existe sur le disque.&lt;br&gt;&lt;br&gt;Veuillez vérifier que vos dossiers de mods locaux et du Workshop sont correctement définis dans les paramètres, puis réessayez.</translation>
     </message>
     <message>
         <source>No Workshop mods to check for updates</source>
-        <translation>Aucun mod d'atelier pour vérifier les mises à jour</translation>
+        <translation>Aucun mod du Workshop à vérifier</translation>
     </message>
     <message>
         <source>RimSort was unable to check your Workshop mods for updates.</source>
-        <translation>RimSort n'a pas pu vérifier les mises à jour de vos mods Workshop.</translation>
+        <translation>RimSort n'a pas pu vérifier les mises à jour de vos mods du Workshop.</translation>
     </message>
     <message>
         <source>Update check partially completed</source>
-        <translation>Vérification de la mise à jour partiellement terminée</translation>
+        <translation>Vérification des mises à jour partiellement effectuée</translation>
     </message>
     <message>
         <source>{failed} out of {total} Workshop mods could not be checked for updates.</source>
-        <translation>{failed} sur {total} mods de l'atelier n'ont pas pu être vérifiés pour les mises à jour.</translation>
+        <translation>La vérification des mises à jour a échoué pour {failed} mods du Workshop sur {total}.</translation>
     </message>
     <message>
         <source>This feature requires Steam Client Integration to be enabled in Settings.&lt;br&gt;&lt;br&gt;Please enable Steam Client Integration if you own the game on Steam.</source>
@@ -1188,15 +1190,15 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Download or select from local</source>
-        <translation>Télécharger ou sélectionner parmi local</translation>
+        <translation>Télécharger ou sélectionner un fichier local</translation>
     </message>
     <message>
         <source>Please select a ZIP file to add to the local mods directory.</source>
-        <translation>Veuillez sélectionner un fichier zip pour ajouter au répertoire des mods locaux.</translation>
+        <translation>Veuillez sélectionner un fichier zip à ajouter au dossier des mods locaux.</translation>
     </message>
     <message>
         <source>You can download a ZIP file from the internet, or select a file from your local machine.</source>
-        <translation>Vous pouvez télécharger un fichier zip sur Internet ou sélectionner un fichier dans votre machine locale.</translation>
+        <translation>Vous pouvez télécharger un fichier zip sur Internet ou sélectionner un fichier sur votre machine.</translation>
     </message>
     <message>
         <source>Enter zip file url</source>
@@ -1204,11 +1206,11 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Enter a zip file url (http/https) to download to local mods:</source>
-        <translation>Entrez une URL de fichier zip (HTTP / HTTPS) à télécharger sur les mods locaux:</translation>
+        <translation>Entrez une URL de fichier zip (HTTP / HTTPS) à télécharger dans les mods locaux :</translation>
     </message>
     <message>
         <source>Failed to download zip file</source>
-        <translation>Échec de téléchargement du fichier zip</translation>
+        <translation>Échec du téléchargement du fichier zip</translation>
     </message>
     <message>
         <source>The zip file could not be downloaded.</source>
@@ -1220,7 +1222,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>File: {file_path}</source>
-        <translation>Fichier: {file_path}</translation>
+        <translation>Fichier : {file_path}</translation>
     </message>
     <message>
         <source>Unsupported Compression Method</source>
@@ -1240,15 +1242,15 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Existing files or directories found</source>
-        <translation>Fichiers ou répertoires existants trouvés</translation>
+        <translation>Fichiers ou dossiers existants trouvés</translation>
     </message>
     <message>
         <source>All files in the archive already exist in the target path.</source>
-        <translation>Tous les fichiers de l'archive existent déjà dans le chemin cible.</translation>
+        <translation>Tous les fichiers de l'archive existent déjà à l'emplacement cible.</translation>
     </message>
     <message>
         <source>The following files or directories already exist in the target path:</source>
-        <translation>Les fichiers ou répertoires suivants existent déjà dans le chemin cible:</translation>
+        <translation>Les fichiers ou dossiers suivants existent déjà à l'emplacement cible :</translation>
     </message>
     <message>
         <source>Extraction completed</source>
@@ -1256,11 +1258,11 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>The ZIP file was successfully extracted!</source>
-        <translation>Le fichier zip a été extrait avec succès!</translation>
+        <translation>Le fichier zip a été extrait avec succès !</translation>
     </message>
     <message>
         <source>Extraction failed</source>
-        <translation>Extraction a échoué</translation>
+        <translation>Échec de l'extraction</translation>
     </message>
     <message>
         <source>An error occurred during extraction.</source>
@@ -1268,27 +1270,27 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Failed to upload</source>
-        <translation>Échec du téléchargement</translation>
+        <translation>Échec de l'upload</translation>
     </message>
     <message>
         <source>Failed to upload exported active mod list to Rentry.co</source>
-        <translation>Échec de la téléchargement de la liste des mods actifs exportés vers Rentry.co</translation>
+        <translation>Échec de l'upload de la liste des mods actifs vers Rentry.co</translation>
     </message>
     <message>
         <source>Could not open directory</source>
-        <translation>Impossible d'ouvrir le répertoire</translation>
+        <translation>Impossible d'ouvrir le dossier</translation>
     </message>
     <message>
         <source>{directory_name} path does not exist or is not set.</source>
-        <translation>Le chemin n'existe pas ou n'est pas défini. {directory_name}</translation>
+        <translation>Le chemin {directory_name} n'existe pas ou n'est pas défini.</translation>
     </message>
     <message>
         <source>Would you like to set the path now?</source>
-        <translation>Souhaitez-vous définir le chemin maintenant?</translation>
+        <translation>Souhaitez-vous définir le chemin maintenant ?</translation>
     </message>
     <message>
         <source>Open settings</source>
-        <translation>Paramètres ouvrir</translation>
+        <translation>Ouvrir les paramètres</translation>
     </message>
     <message>
         <source>File not found</source>
@@ -1296,39 +1298,39 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>The file you are trying to upload does not exist.</source>
-        <translation>Le fichier que vous essayez de télécharger n'existe pas.</translation>
+        <translation>Le fichier que vous essayez d'uploader n'existe pas.</translation>
     </message>
     <message>
         <source>File: {path}</source>
-        <translation>Fichier:  {path}</translation>
+        <translation>Fichier : {path}</translation>
     </message>
     <message>
         <source>Uploaded file</source>
-        <translation>Fichier téléchargé</translation>
+        <translation>Fichier uploadé</translation>
     </message>
     <message>
         <source>Please setup an existing SteamCMD prefix, or setup a new prefix with "Setup SteamCMD".</source>
-        <translation>Veuillez configurer un préfixe SteamCMD existant ou configurer un nouveau préfixe avec "Configuration Steamcmd".</translation>
+        <translation>Veuillez configurer un préfixe SteamCMD existant ou créer un nouveau préfixe avec "Configuration SteamCMD".</translation>
     </message>
     <message>
         <source>Please reconfigure the expiry value with an integer in terms of the seconds from epoch you would like your query to expire.</source>
-        <translation>Veuillez reconfigurer la valeur d'expiration avec un entier en termes de secondes de l'époque que vous souhaitez que votre requête expire.</translation>
+        <translation>Veuillez reconfigurer la valeur d'expiration de votre requête avec un nombre entier, en secondes depuis l'epoch.</translation>
     </message>
     <message>
         <source>Failed to upload file.</source>
-        <translation>Échec du fichier de téléchargement.</translation>
+        <translation>Échec de l'upload du fichier.</translation>
     </message>
     <message>
         <source>Essential path(s) are invalid or not set!</source>
-        <translation>Les chemins essentiels ne sont pas valides ou ne sont pas définis !</translation>
+        <translation>Les chemins essentiels sont invalides ou ne sont pas définis !</translation>
     </message>
     <message>
         <source>RimSort requires the below paths to be set.&lt;br/&gt;&lt;br/&gt;1) Game folder (Folder where RimWorld is installed).&lt;br/&gt;&lt;br/&gt;2) Config folder (Folder where ModsConfig.xml is located)&lt;br/&gt;&lt;br/&gt;3) Local mods folder (Mods folder inside the RimWorld installation).&lt;br/&gt;&lt;br/&gt;4) Steam mods folder (Only set if you use Steam user also enable Steam Client Integration)&lt;br/&gt;&lt;br/&gt;Try Using the autodetect functionality to set all paths automatically.&lt;br/&gt;&lt;br/&gt;Would you like to open the settings to configure them now?</source>
-        <translation>RimSort nécessite que les chemins ci-dessous soient définis.&lt;br/&gt;&lt;br/&gt;1) Dossier de jeu (dossier dans lequel RimWorld est installé).&lt;br/&gt;&lt;br/&gt;2) Dossier de configuration (dossier où se trouve ModsConfig.xml)&lt;br/&gt;&lt;br/&gt;3) Dossier de mods local (dossier Mods dans l'installation de RimWorld).&lt;br/&gt;&lt;br/&gt;4) Dossier de mods Steam (défini uniquement si vous utilisez l'utilisateur Steam et activez également l'intégration du client Steam)&lt;br/&gt;&lt;br/&gt;Essayez d'utiliser le Fonctionnalité de détection automatique pour définir automatiquement tous les chemins.&lt;br/&gt;&lt;br/&gt;Voulez-vous ouvrir les paramètres pour les configurer maintenant ?</translation>
+        <translation>RimSort nécessite que les chemins ci-dessous soient définis.&lt;br/&gt;&lt;br/&gt;1) Dossier du jeu (dossier dans lequel RimWorld est installé).&lt;br/&gt;&lt;br/&gt;2) Dossier de configuration (dossier où se trouve ModsConfig.xml)&lt;br/&gt;&lt;br/&gt;3) Dossier des mods locaux (dossier Mods dans le dossier d'installation de RimWorld).&lt;br/&gt;&lt;br/&gt;4) Dossier des mods Steam (à définir uniquement si vous utilisez Steam ; activez également l'intégration du client Steam)&lt;br/&gt;&lt;br/&gt;Essayez la détection automatique pour définir tous les chemins automatiquement.&lt;br/&gt;&lt;br/&gt;Voulez-vous ouvrir les paramètres pour les configurer maintenant ?</translation>
     </message>
     <message>
         <source>Scanning mod sources and populating metadata...</source>
-        <translation>SANS SOURCES DE MOD ET MÉTADATES PROPOSITIQUES ...</translation>
+        <translation>Analyse des sources de mods et ajout des métadonnées…</translation>
     </message>
     <message>
         <source>Metadata not loaded</source>
@@ -1336,11 +1338,11 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Mod metadata has not finished loading. Please wait and try again.</source>
-        <translation>Les métadonnées du mod n'ont pas fini de se charger. Veuillez patienter et réessayer.</translation>
+        <translation>Les métadonnées des mods ne sont pas encore entièrement chargées. Veuillez patienter et réessayer.</translation>
     </message>
     <message>
         <source>This may be caused by malformed settings or improper migration between versions or different mod manager.&lt;br&gt;&lt;br&gt;Try resetting your settings, selecting a different sorting algorithm, or deleting your settings file.&lt;br&gt;&lt;br&gt;If the issue persists, please report it to the developers.</source>
-        <translation>Cela peut être dû à des paramètres mal formés ou à une migration incorrecte entre les versions ou un autre gestionnaire de mods.&lt;br&gt;&lt;br&gt;Essayez de réinitialiser vos paramètres, de sélectionner un algorithme de tri différent ou de supprimer votre fichier de paramètres.&lt;br&gt;&lt;br&gt;Si le problème persiste, veuillez le signaler aux développeurs.</translation>
+        <translation>Cela peut être dû à des paramètres invalides ou à une mauvaise migration entre deux versions ou depuis un autre gestionnaire de mods.&lt;br&gt;&lt;br&gt;Essayez de réinitialiser vos paramètres, de sélectionner un algorithme de tri différent ou de supprimer votre fichier de paramètres.&lt;br&gt;&lt;br&gt;Si le problème persiste, veuillez le signaler aux développeurs.</translation>
     </message>
     <message>
         <source>Import failed</source>
@@ -1352,7 +1354,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>You will need to redo Rentry import again after downloads complete.&lt;br&gt;&lt;br&gt;If there missing mods after download completes, they will be shown inside the missing mods panel.&lt;br&gt;&lt;br&gt;If RimSort is still not able to download some mods, It's due to the mod data not being available in both Rentry link and steam database.</source>
-        <translation>Vous devrez refaire l'importation de Rentry une fois les téléchargements terminés.&lt;br&gt;&lt;br&gt;S'il manque des mods une fois le téléchargement terminé, ils seront affichés dans le panneau des mods manquants.&lt;br&gt;&lt;br&gt;Si RimSort n'est toujours pas en mesure de télécharger certains mods, cela est dû au fait que les données du mod ne sont pas disponibles à la fois dans le lien Rentry et dans la base de données Steam.</translation>
+        <translation>Vous devrez refaire l'importation depuis Rentry une fois les téléchargements terminés.&lt;br&gt;&lt;br&gt;S'il manque des mods après les téléchargements, ils seront affichés dans le panneau des mods manquants.&lt;br&gt;&lt;br&gt;Si RimSort n'arrive toujours pas à télécharger certains mods, c'est que leurs données ne sont disponibles ni dans le lien Rentry ni dans la base de données Steam.</translation>
     </message>
     <message>
         <source>Report too long</source>
@@ -1364,7 +1366,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Cannot upload this report to Rentry.co.</source>
-        <translation>Impossible de télécharger ce rapport sur Rentry.co.</translation>
+        <translation>Impossible d'uploader ce rapport sur Rentry.co.</translation>
     </message>
     <message>
         <source>The mod list report exceeds 200,000 characters.</source>
@@ -1372,19 +1374,19 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Rentry.co may reject uploads that are too long. Would you like to truncate the report to the first {max_mods} mods or cancel the upload?</source>
-        <translation>Rentry.co peut rejeter les téléchargements trop longs.Souhaitez-vous tronquer le rapport aux premiers mods {max_mods} ou annuler le téléchargement ?</translation>
+        <translation>Rentry.co peut rejeter les uploads trop longs. Souhaitez-vous limiter le rapport aux {max_mods} premiers mods ou annuler l'upload ?</translation>
     </message>
     <message>
         <source>Truncate to the first {max_mods} mods</source>
-        <translation>Tronquer aux premiers mods {max_mods}</translation>
+        <translation>Limiter aux {max_mods} premiers mods</translation>
     </message>
     <message>
         <source>Upload failed</source>
-        <translation>Upload failed</translation>
+        <translation>Échec de l'upload</translation>
     </message>
     <message>
         <source>Failed to upload log file to RimSort Logs.</source>
-        <translation>Failed to upload log file to RimSort Logs.</translation>
+        <translation>Échec de l'upload du fichier journal vers RimSort Logs.</translation>
     </message>
     <message>
         <source>Game or config location is not set</source>
@@ -1392,7 +1394,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Configure game and config locations before saving a mod list.</source>
-        <translation>Configurez les emplacements de jeu et de configuration avant d'enregistrer une liste de mods.</translation>
+        <translation>Configurez les emplacements du jeu et de la configuration avant d'enregistrer une liste de mods.</translation>
     </message>
     <message>
         <source>Configured game location: {path}</source>
@@ -1400,19 +1402,19 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Checked content locations: {paths}</source>
-        <translation>Emplacements du contenu vérifiés : {paths}</translation>
+        <translation>Emplacements de contenu vérifiés : {paths}</translation>
     </message>
     <message>
         <source>Discovered Data location: {path}</source>
-        <translation>Emplacement des données découvertes : {path}</translation>
+        <translation>Emplacement du dossier Data détecté : {path}</translation>
     </message>
     <message>
         <source>Not found</source>
-        <translation>Pas trouvé</translation>
+        <translation>Non trouvé</translation>
     </message>
     <message>
         <source>Missing official modules: {package_ids}</source>
-        <translation>Missing official modules: {package_ids}</translation>
+        <translation>Mods officiels manquants : {package_ids}</translation>
     </message>
     <message>
         <source>The existing ModsConfig.xml could not be read or validated.</source>
@@ -1424,7 +1426,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>RimSort could not verify all official game content. Saving this list may remove Core or enabled DLC from ModsConfig.xml. Check the game content paths before continuing.</source>
-        <translation>RimSort n'a pas pu vérifier tout le contenu officiel du jeu. L'enregistrement de cette liste peut supprimer Core ou le DLC activé de ModsConfig.xml. Check the game content paths before continuing.</translation>
+        <translation>RimSort n'a pas pu vérifier tout le contenu officiel du jeu. L'enregistrement de cette liste peut supprimer Core ou des DLC activés de ModsConfig.xml. Vérifiez les chemins du contenu du jeu avant de continuer.</translation>
     </message>
     <message>
         <source>Save anyway</source>
@@ -1432,15 +1434,15 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Could not save active mods</source>
-        <translation>Impossible de sauvegarder les mods actifs</translation>
+        <translation>Impossible d'enregistrer les mods actifs</translation>
     </message>
     <message>
         <source>Failed to save active mods to file:</source>
-        <translation>Échec de l'enregistrement des mods actifs dans le fichier:</translation>
+        <translation>Échec de l'enregistrement des mods actifs dans le fichier :</translation>
     </message>
     <message>
         <source>Confirm texture deletion</source>
-        <translation>Confirmer la suppression de la texture</translation>
+        <translation>Confirmer la suppression des textures</translation>
     </message>
     <message>
         <source>This will delete all optimized .dds textures from your active mods</source>
@@ -1448,67 +1450,67 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Are you sure you want to delete all .dds textures? You can re-optimize them later if needed.</source>
-        <translation>Êtes-vous sûr de vouloir supprimer toutes les textures .dds ? Vous pourrez les réoptimiser ultérieurement si nécessaire.</translation>
+        <translation>Êtes-vous sûr-e de vouloir supprimer toutes les textures .dds ? Vous pourrez les réoptimiser ultérieurement si nécessaire.</translation>
     </message>
     <message>
         <source>Delete textures</source>
-        <translation>Supprimer des textures</translation>
+        <translation>Supprimer les textures</translation>
     </message>
     <message>
         <source>No valid paths for todds</source>
-        <translation>Aucun chemin valide pour Todds</translation>
+        <translation>Aucun chemin valide pour todds</translation>
     </message>
     <message>
         <source>todds could not find any valid mod folders to process.</source>
-        <translation>Todds n'a trouvé aucun dossier de mod valide à traiter.</translation>
+        <translation>todds n'a trouvé aucun dossier de mods valide à traiter.</translation>
     </message>
     <message>
         <source>Confirm ACF import</source>
-        <translation>Confirmer l'importation ACF</translation>
+        <translation>Confirmer l'import ACF</translation>
     </message>
     <message>
         <source>This will replace your current steamcmd .acf file</source>
-        <translation>Cela remplacera votre fichier steamcmd .acf actuel</translation>
+        <translation>Cela remplacera votre fichier .acf SteamCMD actuel</translation>
     </message>
     <message>
         <source>Are you sure you want to import .acf? This only works for steamcmd</source>
-        <translation>Êtes-vous sûr de vouloir importer .acf ? Cela ne fonctionne que pour steamcmd</translation>
+        <translation>Êtes-vous sûr-e de vouloir importer le .acf ? Cela ne fonctionne que pour SteamCMD.</translation>
     </message>
     <message>
         <source>Import .acf</source>
-        <translation>Importer .acf</translation>
+        <translation>Importer le .acf</translation>
     </message>
     <message>
         <source>Export Error</source>
-        <translation>Erreur d'exportation</translation>
+        <translation>Erreur d'export</translation>
     </message>
     <message>
         <source>ACF file not found at: {acf_path}</source>
-        <translation>Fichier ACF introuvable à : {acf_path}</translation>
+        <translation>Fichier ACF introuvable à l'emplacement : {acf_path}</translation>
     </message>
     <message>
         <source>Export Success</source>
-        <translation>Succès à l’exportation</translation>
+        <translation>Export réussi</translation>
     </message>
     <message>
         <source>Successfully exported ACF to {file_path}</source>
-        <translation>ACF a été exporté avec succès vers {file_path}</translation>
+        <translation>Le fichier ACF a été exporté avec succès vers {file_path}</translation>
     </message>
     <message>
         <source>Export failed: Permission denied - check file permissions</source>
-        <translation>Échec de l'exportation : autorisation refusée – vérifiez les autorisations du fichier</translation>
+        <translation>Échec de l'export : autorisation refusée – vérifiez les permissions du fichier</translation>
     </message>
     <message>
         <source>Export failed: {e}</source>
-        <translation>Échec de l'exportation : {e}</translation>
+        <translation>Échec de l'export : {e}</translation>
     </message>
     <message>
         <source>Checking Steam Workshop mods for updates...</source>
-        <translation>Vérification des mods de l'atelier Steam pour les mises à jour ...</translation>
+        <translation>Vérification des mises à jour des mods du Steam Workshop…</translation>
     </message>
     <message>
         <source>Failed to check for Workshop updates</source>
-        <translation>Failed to check for Workshop updates</translation>
+        <translation>Échec de la vérification des mises à jour du Workshop</translation>
     </message>
     <message>
         <source>Unable to check for updates</source>
@@ -1516,7 +1518,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>All Workshop mods appear to be up to date!</source>
-        <translation>Tous les mods d'atelier semblent être à jour!</translation>
+        <translation>Tous les mods du Workshop semblent être à jour !</translation>
     </message>
     <message>
         <source>Steam Client Integration is disabled</source>
@@ -1524,51 +1526,51 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>RimSort - SteamCMD setup</source>
-        <translation>Rimsort - Configuration SteamCMD</translation>
+        <translation>RimSort - Configuration SteamCMD</translation>
     </message>
     <message>
         <source>Unable to create SteamCMD runner!</source>
-        <translation>Impossible de créer Steamcmd Runner!</translation>
+        <translation>Impossible de créer le runner SteamCMD !</translation>
     </message>
     <message>
         <source>There is an active process already running!</source>
-        <translation>Il y a un processus actif déjà en cours d'exécution!</translation>
+        <translation>Un processus est déjà en cours d'exécution !</translation>
     </message>
     <message>
         <source>Unable to initiate SteamCMD installation. Local mods path not set!</source>
-        <translation>Impossible d'initier l'installation SteamCMD. Path des mods locaux non définis!</translation>
+        <translation>Impossible de démarrer l'installation de SteamCMD. Le chemin des mods locaux n'est pas défini !</translation>
     </message>
     <message>
         <source>Please configure local mods path in Settings before attempting to install.</source>
-        <translation>Veuillez configurer le chemin des mods locaux dans les paramètres avant de tenter d'installer.</translation>
+        <translation>Veuillez configurer le chemin des mods locaux dans les paramètres avant de démarrer l'installation.</translation>
     </message>
     <message>
         <source>RimSort</source>
-        <translation>Rimsort</translation>
+        <translation>RimSort</translation>
     </message>
     <message>
         <source>No PublishedFileIds were supplied in operation.</source>
-        <translation>Aucun fichier publié n'a été fourni en fonctionnement.</translation>
+        <translation>Aucun PublishedFileId n'a été fourni pour le traitement.</translation>
     </message>
     <message>
         <source>Please add mods to list before attempting to download.</source>
-        <translation>Veuillez ajouter des mods à liste avant de tenter de télécharger.</translation>
+        <translation>Veuillez ajouter des mods à la liste avant de lancer le téléchargement.</translation>
     </message>
     <message>
         <source>RimSort - SteamCMD downloader</source>
-        <translation>RimSort - Téléchargeur SteamCMD</translation>
+        <translation>RimSort - Outil de téléchargement SteamCMD</translation>
     </message>
     <message>
         <source>SteamCMD not found</source>
-        <translation>Steamcmd n'est trouvé</translation>
+        <translation>SteamCMD introuvable</translation>
     </message>
     <message>
         <source>SteamCMD executable was not found.</source>
-        <translation>L'exécutable Steamcmd n'a pas été trouvé.</translation>
+        <translation>L'exécutable SteamCMD n'a pas été trouvé.</translation>
     </message>
     <message>
         <source>Processing Steam subscription action(s) via Steamworks API...</source>
-        <translation>Traitement des actions d'abonnement à Steam Action via l'API Steamworks ...</translation>
+        <translation>Traitement des actions d'abonnement Steam via l'API Steamworks…</translation>
     </message>
     <message>
         <source>File: {file_path}&lt;br&gt;Error: {e}</source>
@@ -1576,43 +1578,43 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>How would you like to proceed?&lt;br&gt;&lt;br&gt;1) Overwrite All — Replace all existing files and directories.&lt;br&gt;2) Cancel — Abort the operation.</source>
-        <translation>Comment souhaitez-vous procéder ?&lt;br&gt;&lt;br&gt;1) Tout remplacer : remplacez tous les fichiers et répertoires existants.&lt;br&gt;2) Annuler : abandonnez l'opération.</translation>
+        <translation>Comment souhaitez-vous procéder ?&lt;br&gt;&lt;br&gt;1) Tout écraser : remplace tous les fichiers et dossiers existants.&lt;br&gt;2) Annuler : abandonne l'opération.</translation>
     </message>
     <message>
         <source>{conflicts_list}&lt;br&gt;&lt;br&gt;How would you like to proceed?&lt;br&gt;&lt;br&gt;1) Overwrite All — Replace all existing files and directories.&lt;br&gt;2) Skip Existing — Extract only new files and leave existing ones untouched.&lt;br&gt;3) Cancel — Abort the extraction.</source>
-        <translation>{conflicts_list} &lt;br&gt; &lt;br&gt; &lt;br&gt; &lt;br&gt; &lt;br&gt; &lt;br&gt;</translation>
+        <translation>{conflicts_list}&lt;br&gt;&lt;br&gt;Comment souhaitez-vous procéder ?&lt;br&gt;&lt;br&gt;1) Tout écraser : remplace tous les fichiers et dossiers existants.&lt;br&gt;2) Ignorer les fichiers existants : extrait seulement les nouveaux fichiers et ne modifie pas ceux qui existent déjà.&lt;br&gt;3) Annuler : abandonne l'extraction.</translation>
     </message>
     <message>
         <source>git not found</source>
-        <translation>git non trouvé</translation>
+        <translation>Git introuvable</translation>
     </message>
     <message>
         <source>git executable was not found in $PATH!</source>
-        <translation>Git Executable n'a pas été trouvé dans $ PATH!</translation>
+        <translation>L'exécutable Git est introuvable dans $PATH !</translation>
     </message>
     <message>
         <source>Git integration will not work without Git installed! Do you want to open download page for Git?&lt;br&gt;&lt;br&gt;If you just installed Git, please restart RimSort for the PATH changes to take effect.</source>
-        <translation>L'intégration de Git ne fonctionnera pas sans Git installé ! Voulez-vous ouvrir la page de téléchargement de Git ?&lt;br&gt;&lt;br&gt;Si vous venez d'installer Git, veuillez redémarrer RimSort pour que les modifications de PATH prennent effet.</translation>
+        <translation>L'intégration de Git ne fonctionnera pas sans Git installé ! Voulez-vous ouvrir la page de téléchargement de Git ?&lt;br&gt;&lt;br&gt;Si vous venez d'installer Git, veuillez redémarrer RimSort pour que les modifications du PATH prennent effet.</translation>
     </message>
     <message>
         <source>Edit Steam DB repo</source>
-        <translation>Modifier Steam DB Repo</translation>
+        <translation>Modifier le dépôt de la base de données Steam</translation>
     </message>
     <message>
         <source>Enter URL (https://github.com/AccountName/RepositoryName):</source>
-        <translation>Entrez URL (https://github.com/accountName/RepositoryName):</translation>
+        <translation>Entrez une URL (https://github.com/AccountName/RepositoryName) :</translation>
     </message>
     <message>
         <source>Edit Community Rules DB repo</source>
-        <translation>Modifier les règles de la communauté DB Repo</translation>
+        <translation>Modifier le dépôt de la base de données des règles communautaires</translation>
     </message>
     <message>
         <source>Edit Steam WebAPI key</source>
-        <translation>Modifier la touche Steam Webapi</translation>
+        <translation>Modifier la clé Steam WebAPI</translation>
     </message>
     <message>
         <source>Enter your personal 32 character Steam WebAPI key here:</source>
-        <translation>Entrez ici votre touche personnelle 32 caractères Steam Webapi:</translation>
+        <translation>Entrez votre clé Steam WebAPI de 32 caractères :</translation>
     </message>
     <message>
         <source>Failed to read existing database</source>
@@ -1620,35 +1622,35 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Failed to read the existing database!</source>
-        <translation>Impossible de lire la base de données existante!</translation>
+        <translation>Impossible de lire la base de données existante !</translation>
     </message>
     <message>
         <source>Path: {path}</source>
-        <translation>Chemin:  {path}</translation>
+        <translation>Chemin : {path}</translation>
     </message>
     <message>
         <source>RimSort - DB Builder</source>
-        <translation>Rimsort - DB Builder</translation>
+        <translation>RimSort - Générateur de base de données</translation>
     </message>
     <message>
         <source>Do you want to continue?</source>
-        <translation>Voulez-vous continuer?</translation>
+        <translation>Voulez-vous continuer ?</translation>
     </message>
     <message>
         <source>This operation will overwrite the {rules_source} database located at the following path:&lt;br&gt;&lt;br&gt;{path}</source>
-        <translation>Cette opération écrasera la base de données {rules_source} située au chemin suivant :&lt;br&gt;&lt;br&gt;&lt;path} {path}</translation>
+        <translation>Cette opération écrasera la base de données {rules_source} située au chemin suivant :&lt;br&gt;&lt;br&gt;{path}</translation>
     </message>
     <message>
         <source>Edit SteamDB expiry:</source>
-        <translation>EDIT STEAMDB EXPIRY:</translation>
+        <translation>Modifier l'expiration de SteamDB :</translation>
     </message>
     <message>
         <source>Enter your preferred expiry duration in seconds (default 1 week/604800 sec):</source>
-        <translation>Entrez votre durée d'expiration préférée en secondes (par défaut 1 semaine / 604800 sec):</translation>
+        <translation>Entrez votre durée d'expiration en secondes (par défaut : 1 semaine / 604800 sec) :</translation>
     </message>
     <message>
         <source>Tried configuring Dynamic Query with a value that is not an integer.</source>
-        <translation>Essayé de configurer la requête dynamique avec une valeur qui n'est pas un entier.</translation>
+        <translation>Tentative de configuration de la requête dynamique avec une valeur qui n'est pas un nombre entier.</translation>
     </message>
     <message>
         <source>Invalid game folder</source>
@@ -1656,7 +1658,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>RimWorld executable was not found in the configured game location.</source>
-        <translation>L'exécutable RimWorld est introuvable dans l'emplacement de jeu configuré.</translation>
+        <translation>L'exécutable de RimWorld est introuvable dans l'emplacement du jeu configuré.</translation>
     </message>
     <message>
         <source>Game content not found</source>
@@ -1664,27 +1666,27 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>The game executable is valid, but RimSort could not locate its content. The game may not find its Data or Mods folders. Check the game content paths before continuing.</source>
-        <translation>L'exécutable du jeu est valide, mais RimSort n'a pas pu localiser son contenu. Le jeu peut ne pas trouver ses dossiers Data ou Mods. Vérifiez les chemins de contenu du jeu avant de continuer.</translation>
+        <translation>L'exécutable du jeu est valide, mais RimSort n'a pas pu localiser son contenu. Le jeu peut ne pas trouver ses dossiers Data ou Mods. Vérifiez les chemins du contenu du jeu avant de continuer.</translation>
     </message>
     <message>
         <source>Run anyway</source>
-        <translation>Courez quand même</translation>
+        <translation>Démarrer quand même</translation>
     </message>
     <message>
         <source>todds Optimization Failed</source>
-        <translation>Échec de l'optimisation de Todds</translation>
+        <translation>Échec de l'optimisation via todds</translation>
     </message>
     <message>
         <source>todds texture optimization failed (exit code: {exit_code}), but the game will launch anyway.</source>
-        <translation>L'optimisation de la texture Todds a échoué (code de sortie : {exit_code}), mais le jeu se lancera quand même.</translation>
+        <translation>L'optimisation des textures via todds a échoué (code de sortie : {exit_code}), mais le jeu va tout de même se lancer.</translation>
     </message>
     <message>
         <source>You may experience longer loading times or higher memory usage.&lt;br&gt;&lt;br&gt;Check the todds output window for details.</source>
-        <translation>Vous pourriez rencontrer des temps de chargement plus longs ou une utilisation de la mémoire plus élevée.&lt;br&gt;&lt;br&gt;Consultez la fenêtre de sortie de Todds pour plus de détails.</translation>
+        <translation>Vous pourriez rencontrer des temps de chargement plus longs ou une utilisation de la mémoire plus élevée.&lt;br&gt;&lt;br&gt;Consultez la fenêtre de sortie de todds pour plus de détails.</translation>
     </message>
     <message>
         <source>Steam protocol launch requires Steam Client Integration to be enabled.</source>
-        <translation>Le lancement du protocole Steam nécessite l'activation de l'intégration du client Steam.</translation>
+        <translation>Le lancement via Steam nécessite l'activation de l'intégration du client Steam.</translation>
     </message>
     <message>
         <source>Please enable Steam Client Integration in Settings → Steam to use this feature.</source>
@@ -1692,15 +1694,15 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Use This Instead</source>
-        <translation>Utilisez-le à la place</translation>
+        <translation>Utiliser ceci à la place</translation>
     </message>
     <message>
         <source>Please configure "Use This Instead" database in settings.</source>
-        <translation>Veuillez configurer la base de données « Utiliser ceci à la place » dans les paramètres.</translation>
+        <translation>Veuillez configurer la base de données « Utiliser ceci à la place » dans les paramètres.</translation>
     </message>
     <message>
         <source>No suggestions were found in the "Use This Instead" database.</source>
-        <translation>Aucune suggestion n'a été trouvée dans la base de données "Utilisez ceci à la place".</translation>
+        <translation>Aucune suggestion n'a été trouvée dans la base de données « Utiliser ceci à la place ».</translation>
     </message>
     <message>
         <source>Unsaved Changes</source>
@@ -1708,51 +1710,51 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>You have unsaved changes. What would you like to do?</source>
-        <translation>Vous avez des modifications non enregistrées. Que souhaitez-vous faire ?</translation>
+        <translation>Vous avez des modifications non enregistrées. Que souhaitez-vous faire ?</translation>
     </message>
     <message>
         <source>Save and Run</source>
-        <translation>Enregistrer et exécuter</translation>
+        <translation>Enregistrer et démarrer</translation>
     </message>
     <message>
         <source>Run Anyway</source>
-        <translation>Exécuter quand même</translation>
+        <translation>Démarrer quand même</translation>
     </message>
     <message>
         <source>Import from RimWorld Save File</source>
-        <translation>Importer à partir du fichier de sauvegarde de Rimworld</translation>
+        <translation>Importer à partir d'un fichier de sauvegarde de RimWorld</translation>
     </message>
     <message>
         <source>RimWorld save (*.rws);;All files (*.*)</source>
-        <translation>Rimworld save (* .rws) ;; tous les fichiers (*. *)</translation>
+        <translation>Sauvegarde RimWorld (*.rws);;Tous les fichiers (*.*)</translation>
     </message>
     <message>
         <source>Reset SteamCMD ACF data file</source>
-        <translation>Réinitialiser le fichier de données SteamCMD ACF</translation>
+        <translation>Réinitialiser le fichier de données ACF de SteamCMD</translation>
     </message>
     <message>
         <source>Are you sure you want to reset SteamCMD ACF data file?</source>
-        <translation>Êtes-vous sûr de souhaiter réinitialiser le fichier de données SteamCMD ACF?</translation>
+        <translation>Êtes-vous sûr-e de souhaiter réinitialiser le fichier de données ACF de SteamCMD ?</translation>
     </message>
     <message>
         <source>This file is created and used by steamcmd to track mod informaton, This action cannot be undone.</source>
-        <translation>Ce fichier est créé et utilisé par SteamCMD pour suivre le mod informaton, cette action ne peut pas être annulée.</translation>
+        <translation>Ce fichier est créé et utilisé par SteamCMD pour suivre les informations des mods. Cette action est irréversible.</translation>
     </message>
     <message>
         <source>Successfully deleted SteamCMD ACF data file: {steamcmd_appworkshop_acf_path}</source>
-        <translation>Suppression avec succès du fichier de données Steamcmd ACF:  {steamcmd_appworkshop_acf_path}</translation>
+        <translation>Suppression réussie du fichier de données ACF de SteamCMD : {steamcmd_appworkshop_acf_path}</translation>
     </message>
     <message>
         <source>ACF data file will be recreated when you download mods using steamcmd next time.</source>
-        <translation>Le fichier de données ACF sera recréé lorsque vous téléchargez des mods à l'aide de SteamCMD la prochaine fois.</translation>
+        <translation>Le fichier de données ACF sera recréé la prochaine fois que vous téléchargerez des mods via SteamCMD.</translation>
     </message>
     <message>
         <source>SteamCMD ACF data file does not exist</source>
-        <translation>Le fichier de données Steamcmd ACF n'existe pas</translation>
+        <translation>Le fichier de données ACF de SteamCMD n'existe pas</translation>
     </message>
     <message>
         <source>ACf file does not exist. It will be created when you download mods using steamcmd.</source>
-        <translation>Le fichier ACF n'existe pas. Il sera créé lorsque vous téléchargez des mods à l'aide de SteamCMD.</translation>
+        <translation>Le fichier ACF n'existe pas. Il sera créé quand vous téléchargerez des mods via SteamCMD.</translation>
     </message>
     <message>
         <source>Failed to open file.</source>
@@ -1760,34 +1762,34 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Failed to open the file with default text editor. It may not exist.</source>
-        <translation>Impossible d'ouvrir le fichier avec l'éditeur de texte par défaut.Il peut ne pas exister.</translation>
+        <translation>Impossible d'ouvrir le fichier avec l'éditeur de texte par défaut. Le fichier n'existe peut-être pas.</translation>
     </message>
     <message>
         <source>Recent RimSort settings changes may be lost when you close the app. Try &lt;b&gt;Save&lt;/b&gt; again before quitting if you want to keep them.</source>
-        <translation type="unfinished"></translation>
+        <translation>Les modifications récentes des paramètres de RimSort peuvent être perdues à la fermeture de l'application. Réessayez d'&lt;b&gt;Enregistrer&lt;/b&gt; avant de quitter si vous souhaitez les conserver.</translation>
     </message>
     <message>
         <source>This save may be missing from Mod List History. Try &lt;b&gt;Save&lt;/b&gt; again if you want to record it.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cette sauvegarde peut être absente de l'historique des listes de mods. Réessayez d'&lt;b&gt;Enregistrer&lt;/b&gt; si vous souhaitez l'y ajouter.</translation>
     </message>
     <message>
         <source>Click &lt;b&gt;OK&lt;/b&gt; to continue launching RimWorld.</source>
-        <translation type="unfinished"></translation>
+        <translation>Cliquez sur &lt;b&gt;OK&lt;/b&gt; pour poursuivre le lancement de RimWorld.</translation>
     </message>
     <message>
         <source>Mod list saved with warnings</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste de mods enregistrée avec des avertissements</translation>
     </message>
     <message>
         <source>Your RimWorld mod list was saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>Votre liste de mods RimWorld a été enregistrée.</translation>
     </message>
 </context>
 <context>
     <name>MainContentController</name>
     <message>
         <source>GitHub Mod Updates Available</source>
-        <translation>Mises à jour du module GitHub disponibles</translation>
+        <translation>Mises à jour de mods GitHub disponibles</translation>
     </message>
     <message>
         <source>{count} GitHub mod(s) have updates available.</source>
@@ -1795,11 +1797,11 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Use Download → GitHub Mods to view and install updates.</source>
-        <translation>Utilisez Télécharger → GitHub Mods pour afficher et installer les mises à jour.</translation>
+        <translation>Utilisez Télécharger → Mods GitHub pour afficher et installer les mises à jour.</translation>
     </message>
     <message>
         <source>Updated: {mods}</source>
-        <translation>Mise à jour : {mods}</translation>
+        <translation>Mis à jour : {mods}</translation>
     </message>
     <message>
         <source>Failed: {mods}</source>
@@ -1807,43 +1809,43 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>GitHub Auto-Update Complete</source>
-        <translation>Mise à jour automatique de GitHub terminée</translation>
+        <translation>Mise à jour automatique des mods GitHub terminée</translation>
     </message>
     <message>
         <source>No Git Mods Found</source>
-        <translation>Aucun module Git trouvé</translation>
+        <translation>Aucun mod Git trouvé</translation>
     </message>
     <message>
         <source>No git-based mods were found in your local mods folder.</source>
-        <translation>Aucun mod basé sur git n'a été trouvé dans votre dossier de mods local.</translation>
+        <translation>Aucun mod basé sur Git n'a été trouvé dans votre dossier de mods locaux.</translation>
     </message>
     <message>
         <source>No Repositories</source>
-        <translation>Pas de référentiels</translation>
+        <translation>Aucun dépôt</translation>
     </message>
     <message>
         <source>No repositories provided for update check.</source>
-        <translation>Aucun référentiel prévu pour le chèque de mise à jour.</translation>
+        <translation>Aucun dépôt n'a été fourni pour la vérification des mises à jour.</translation>
     </message>
     <message>
         <source>Please select at least one repository to check.</source>
-        <translation>Veuillez sélectionner au moins un référentiel à vérifier.</translation>
+        <translation>Veuillez sélectionner au moins un dépôt à vérifier.</translation>
     </message>
     <message>
         <source>Invalid git repository</source>
-        <translation>Référentiel GIT non valide</translation>
+        <translation>Dépôt Git invalide</translation>
     </message>
     <message>
         <source>Could not find a valid git repository.</source>
-        <translation>Impossible de trouver un référentiel GIT valide.</translation>
+        <translation>Impossible de trouver un dépôt Git valide.</translation>
     </message>
     <message>
         <source>Errors during update check</source>
-        <translation>Erreurs pendant la mise à jour Vérifier</translation>
+        <translation>Erreurs lors de la vérification des mises à jour</translation>
     </message>
     <message>
         <source>Some repositories encountered errors.</source>
-        <translation>Certains référentiels ont rencontré des erreurs.</translation>
+        <translation>Certains dépôts ont rencontré des erreurs.</translation>
     </message>
     <message>
         <source>No updates found</source>
@@ -1851,27 +1853,27 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>All repositories are up to date.</source>
-        <translation>Tous les référentiels sont à jour.</translation>
+        <translation>Tous les dépôts sont à jour.</translation>
     </message>
     <message>
         <source>No new commits were found on remote branches.</source>
-        <translation>Aucun nouveau engagement n'a été trouvé sur les succursales distantes.</translation>
+        <translation>Aucun nouveau commit n'a été trouvé sur les branches distantes.</translation>
     </message>
     <message>
         <source>Git Updates Found</source>
-        <translation>Les mises à jour GIT trouvées</translation>
+        <translation>Mises à jour Git trouvées</translation>
     </message>
     <message>
         <source>{len} repositories have updates available.</source>
-        <translation>Les référentiels ont des mises à jour disponibles. {len}</translation>
+        <translation>{len} dépôts ont des mises à jour disponibles.</translation>
     </message>
     <message>
         <source>Would you like to update them now?</source>
-        <translation>Souhaitez-vous les mettre à jour maintenant?</translation>
+        <translation>Souhaitez-vous les mettre à jour maintenant ?</translation>
     </message>
     <message>
         <source>Update All</source>
-        <translation>Mettre à jour tout</translation>
+        <translation>Tout mettre à jour</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -1883,51 +1885,51 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>All repositories updated successfully!</source>
-        <translation>Tous les référentiels ont mis à jour avec succès!</translation>
+        <translation>Tous les dépôts ont été mis à jour avec succès !</translation>
     </message>
     <message>
         <source>Failed to update repo!</source>
-        <translation>Échec de la mise à jour du repo!</translation>
+        <translation>Échec de la mise à jour du dépôt !</translation>
     </message>
     <message>
         <source>All pull operations failed.</source>
-        <translation>Toutes les opérations de traction ont échoué.</translation>
+        <translation>Toutes les opérations de pull ont échoué.</translation>
     </message>
     <message>
         <source>{count} repositories could not be updated.</source>
-        <translation>{count} Les référentiels n'ont pas pu être mis à jour.</translation>
+        <translation>{count} dépôts n'ont pas pu être mis à jour.</translation>
     </message>
     <message>
         <source>Partial Updates Completed</source>
-        <translation>Mises à jour partielles terminées</translation>
+        <translation>Mises à jour partiellement terminées</translation>
     </message>
     <message>
         <source>Some repositories updated successfully.</source>
-        <translation>Certains référentiels ont mis à jour avec succès.</translation>
+        <translation>Certains dépôts ont été mis à jour avec succès.</translation>
     </message>
     <message>
         <source>{success} succeeded, {failed} failed out of {total}.</source>
-        <translation>a réussi,  a échoué de {total}. {success} {failed}</translation>
+        <translation>{success} réussite(s), {failed} échec(s) sur un total de {total}.</translation>
     </message>
     <message>
         <source>No repositories provided for push operation.</source>
-        <translation>Aucun référentiel prévu pour le fonctionnement de la poussée.</translation>
+        <translation>Aucun dépôt n'a été fourni pour l'opération de push.</translation>
     </message>
     <message>
         <source>Please select at least one repository to push.</source>
-        <translation>Veuillez sélectionner au moins un référentiel à pousser.</translation>
+        <translation>Veuillez sélectionner au moins un dépôt à pousser.</translation>
     </message>
     <message>
         <source>Push Options</source>
-        <translation>Options de poussée</translation>
+        <translation>Options de push</translation>
     </message>
     <message>
         <source>Push changes to remote repositories?</source>
-        <translation>Pousser les modifications vers les référentiels distants?</translation>
+        <translation>Pousser les modifications vers les dépôts distants ?</translation>
     </message>
     <message>
         <source>This will push local commits to the remote repositories.</source>
-        <translation>Cela poussera les engagements locaux dans les référentiels distants.</translation>
+        <translation>Cela poussera les commits locaux vers les dépôts distants.</translation>
     </message>
     <message>
         <source>Push</source>
@@ -1935,64 +1937,65 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Force Push</source>
-        <translation>Poussée de force</translation>
+        <translation>Forcer le push</translation>
     </message>
     <message>
         <source>Use force push?</source>
-        <translation>Utiliser Force Push?</translation>
+        <translation>Forcer le push ?</translation>
     </message>
     <message>
         <source>Force push will overwrite remote history. Use with caution!</source>
-        <translation>Force Push écrasera l'historique à distance. Utilisez avec prudence!</translation>
+        <translation>Forcer le push écrasera l'historique distant. À utiliser avec prudence !</translation>
     </message>
     <message>
         <source>Normal Push</source>
-        <translation>Poussée normale</translation>
+        <translation>Push normal</translation>
     </message>
     <message>
         <source>Push Completed</source>
-        <translation>Push achevé</translation>
+        <translation>Push terminé</translation>
     </message>
     <message>
         <source>All repositories pushed successfully!</source>
-        <translation>Tous les référentiels ont poussé avec succès!</translation>
+        <translation>Tous les dépôts ont été poussés avec succès !</translation>
     </message>
     <message>
         <source>{count} repositories were pushed.</source>
-        <translation>Les référentiels ont été poussés. {count}</translation>
+        <translation>{count} dépôts ont été poussés.</translation>
     </message>
     <message>
         <source>Push Failed</source>
-        <translation>Échec de la poussée</translation>
+        <translation>Échec du push</translation>
     </message>
     <message>
         <source>All push operations failed.</source>
-        <translation>Toutes les opérations de poussée ont échoué.</translation>
+        <translation>Toutes les opérations de push ont échoué.</translation>
     </message>
     <message>
         <source>{count} repositories could not be pushed.</source>
-        <translation>Les référentiels n'ont pas pu être poussés. {count}</translation>
+        <translation>{count} dépôts n'ont pas pu être poussés.</translation>
     </message>
     <message>
         <source>Successful pushes:
 </source>
-        <translation>Poussées réussies :</translation>
+        <translation>Push réussis :
+</translation>
     </message>
     <message>
         <source>Partial Push Completed</source>
-        <translation>Poussine partielle terminée</translation>
+        <translation>Push partiellement terminé</translation>
     </message>
     <message>
         <source>Some repositories pushed successfully.</source>
-        <translation>Certains référentiels ont poussé avec succès.</translation>
+        <translation>Certains dépôts ont été poussés avec succès.</translation>
     </message>
     <message>
         <source>Clone Repository</source>
-        <translation>Référentiel de clones</translation>
+        <translation>Cloner le dépôt</translation>
     </message>
     <message>
         <source>Do you want to clone this repository?</source>
-        <translation>Voulez-vous cloner ce référentiel?</translation>
+        <translation>Voulez-vous cloner ce dépôt ?</translation>
     </message>
     <message>
         <source>Clone</source>
@@ -2000,27 +2003,27 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Existing repository found</source>
-        <translation>Référentiel existant trouvé</translation>
+        <translation>Dépôt existant trouvé</translation>
     </message>
     <message>
         <source>An existing local repo that matches this repository was found:</source>
-        <translation>Un dépôt local existant qui correspond à ce référentiel a été trouvé:</translation>
+        <translation>Un dépôt local existant correspondant à ce dépôt a été trouvé :</translation>
     </message>
     <message>
         <source>{repo_folder}&lt;br/&gt;How would you like to handle? Choose option:&lt;br/&gt;&lt;br/&gt;1) Clone new repository (deletes existing and replaces)&lt;br/&gt;2) Update existing repository (in-place force-update)</source>
-        <translation>{repo_folder} &lt;br/&gt; Comment aimeriez-vous gérer? Choisissez l'option: &lt;br/&gt; &lt;br/&gt; 1) Clone nouveau référentiel (supprime existant et remplace) &lt;br/&gt; 2) Mettre à jour le référentiel existant (Force-Update en place)</translation>
+        <translation>{repo_folder}&lt;br/&gt;Comment souhaitez-vous procéder ? Choisissez une option :&lt;br/&gt;&lt;br/&gt;1) Cloner un nouveau dépôt (supprime et remplace le dépôt existant)&lt;br/&gt;2) Mettre à jour le dépôt existant (mise à jour forcée sur place)</translation>
     </message>
     <message>
         <source>Clone new</source>
-        <translation>Clone nouveau</translation>
+        <translation>Cloner un nouveau dépôt</translation>
     </message>
     <message>
         <source>Update existing</source>
-        <translation>Mettre à jour existant</translation>
+        <translation>Mettre à jour le dépôt existant</translation>
     </message>
     <message>
         <source>Download failed</source>
-        <translation>Le téléchargement a échoué</translation>
+        <translation>Échec du téléchargement</translation>
     </message>
     <message>
         <source>Failed to download database(s): {names}</source>
@@ -2048,39 +2051,39 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Repo retrieved</source>
-        <translation>Repo récupéré</translation>
+        <translation>Dépôt récupéré</translation>
     </message>
     <message>
         <source>The configured repository was cloned!</source>
-        <translation>Le référentiel configuré a été cloné!</translation>
+        <translation>Le dépôt configuré a été cloné !</translation>
     </message>
     <message>
         <source>Cloned to: {path}</source>
-        <translation>Cloné à: {path}</translation>
+        <translation>Cloné dans : {path}</translation>
     </message>
     <message>
         <source>Failed to clone repo!</source>
-        <translation>Impossible de cloner le repo!</translation>
+        <translation>Échec du clonage du dépôt !</translation>
     </message>
     <message>
         <source>Enter git repo</source>
-        <translation>Entrez Git Repo</translation>
+        <translation>Entrez un dépôt Git</translation>
     </message>
     <message>
         <source>Enter a git repository url (http/https) to clone to local mods:</source>
-        <translation>Entrez une URL du référentiel GIT (HTTP / HTTPS) pour clone sur les mods locaux:</translation>
+        <translation>Entrez l'URL d'un dépôt Git (HTTP / HTTPS) à cloner dans les mods locaux :</translation>
     </message>
     <message>
         <source>GitHub Rate Limit</source>
-        <translation>Limite de débit GitHub</translation>
+        <translation>Limite de requêtes GitHub</translation>
     </message>
     <message>
         <source>This repository is hosted on GitHub. You can install it as a GitHub Mod to track releases and manage versions, or clone it directly as a standard git mod.</source>
-        <translation>Ce référentiel est hébergé sur GitHub. Vous pouvez l'installer en tant que mod GitHub pour suivre les versions et gérer les versions, ou le cloner directement en tant que mod git standard.</translation>
+        <translation>Ce dépôt est hébergé sur GitHub. Vous pouvez l'installer en tant que mod GitHub pour suivre les releases et gérer les versions, ou le cloner directement en tant que mod Git standard.</translation>
     </message>
     <message>
         <source>No releases found for this repository. You can install it as a GitHub Mod tracking the latest commit (you'll be notified if releases are published in the future), or clone it directly as a standard git mod.</source>
-        <translation>Aucune version trouvée pour ce référentiel. Vous pouvez l'installer en tant que mod GitHub suivant le dernier commit (vous serez averti si des versions sont publiées à l'avenir), ou le cloner directement en tant que mod git standard.</translation>
+        <translation>Aucune release trouvée pour ce dépôt. Vous pouvez l'installer en tant que mod GitHub suivant le dernier commit (vous serez averti-e si des releases sont publiées à l'avenir), ou le cloner directement en tant que mod Git standard.</translation>
     </message>
     <message>
         <source>GitHub Repository Detected</source>
@@ -2092,15 +2095,15 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Install as GitHub Mod</source>
-        <translation>Installer en tant que module GitHub</translation>
+        <translation>Installer en tant que mod GitHub</translation>
     </message>
     <message>
         <source>Clone as Git Mod</source>
-        <translation>Cloner en tant que Git Mod</translation>
+        <translation>Cloner en tant que mod Git</translation>
     </message>
     <message>
         <source>Select Version</source>
-        <translation>Sélectionnez la version</translation>
+        <translation>Sélectionner une version</translation>
     </message>
     <message>
         <source>Choose a version to install:</source>
@@ -2108,23 +2111,23 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Select Asset</source>
-        <translation>Sélectionnez l'actif</translation>
+        <translation>Sélectionner un fichier</translation>
     </message>
     <message>
         <source>Multiple release assets found. Choose one:</source>
-        <translation>Plusieurs ressources de version trouvées. Choisissez-en un :</translation>
+        <translation>Plusieurs fichiers de release trouvés. Choisissez-en un :</translation>
     </message>
     <message>
         <source>No Release ZIP Found</source>
-        <translation>Aucun ZIP de version trouvé</translation>
+        <translation>Aucun fichier ZIP de release trouvé</translation>
     </message>
     <message>
         <source>Release {tag} has no ZIP assets. Install from HEAD (latest commit) instead?</source>
-        <translation>La version {tag} ne contient aucun élément ZIP. Installer à partir de HEAD (dernier commit) à la place ?</translation>
+        <translation>La release {tag} ne contient aucun fichier ZIP. Installer à partir de HEAD (dernier commit) à la place ?</translation>
     </message>
     <message>
         <source>The release only contains source archives, which may not work as a RimWorld mod.</source>
-        <translation>La version ne contient que des archives sources, qui peuvent ne pas fonctionner comme un mod RimWorld.</translation>
+        <translation>La release ne contient que des archives de code source, qui peuvent ne pas fonctionner en tant que mod RimWorld.</translation>
     </message>
     <message>
         <source>Existing mod found</source>
@@ -2132,19 +2135,19 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>A mod folder already exists at this location: {path}</source>
-        <translation>Un dossier mod existe déjà à cet emplacement : {path}</translation>
+        <translation>Un dossier de mod existe déjà à cet emplacement : {path}</translation>
     </message>
     <message>
         <source>Replace it with the GitHub mod?</source>
-        <translation>Le remplacer par le mod GitHub ?</translation>
+        <translation>Le remplacer par le mod GitHub ?</translation>
     </message>
     <message>
         <source>GitHub Install Failed</source>
-        <translation>Échec de l'installation de GitHub</translation>
+        <translation>Échec de l'installation depuis GitHub</translation>
     </message>
     <message>
         <source>Failed to install GitHub mod: {error}</source>
-        <translation>Échec de l'installation du mod GitHub :  {error}</translation>
+        <translation>Échec de l'installation du mod GitHub : {error}</translation>
     </message>
     <message>
         <source>GitHub Mod Installed</source>
@@ -2156,7 +2159,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Release {tag} has no ZIP assets. Switch to HEAD instead?</source>
-        <translation>La version {tag} ne contient aucun élément ZIP. Passer à HEAD à la place ?</translation>
+        <translation>La release {tag} ne contient aucun fichier ZIP. Passer à HEAD à la place ?</translation>
     </message>
     <message>
         <source>Version Switch Failed</source>
@@ -2164,63 +2167,63 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Failed to switch version: {error}</source>
-        <translation>Échec du changement de version :  {error}</translation>
+        <translation>Échec du changement de version : {error}</translation>
     </message>
     <message>
         <source>Version Switched</source>
-        <translation>Version commutée</translation>
+        <translation>Changement de version effectué</translation>
     </message>
     <message>
         <source>Switched {owner_repo} to {version}</source>
-        <translation>Passé de {owner_repo} à {version}</translation>
+        <translation>{owner_repo} est passé à la version {version}</translation>
     </message>
     <message>
         <source>Invalid repository</source>
-        <translation>Référentiel non valide</translation>
+        <translation>Dépôt invalide</translation>
     </message>
     <message>
         <source>Repository URL is empty or invalid.</source>
-        <translation>L'URL du référentiel est vide ou non valide.</translation>
+        <translation>L'URL du dépôt est vide ou invalide.</translation>
     </message>
     <message>
         <source>Please configure a valid repository URL in settings.</source>
-        <translation>Veuillez configurer une URL de référentiel valide dans les paramètres.</translation>
+        <translation>Veuillez configurer une URL de dépôt valide dans les paramètres.</translation>
     </message>
     <message>
         <source>An invalid repository was detected!</source>
-        <translation>Un référentiel non valide a été détecté!</translation>
+        <translation>Un dépôt invalide a été détecté !</translation>
     </message>
     <message>
         <source>Invalid repository URL</source>
-        <translation>URL du référentiel non valide</translation>
+        <translation>URL du dépôt invalide</translation>
     </message>
     <message>
         <source>Failed to parse repository information from URL.</source>
-        <translation>Échec de l'analyse des informations du référentiel de l'URL.</translation>
+        <translation>Impossible d'extraire les informations du dépôt à partir de l'URL.</translation>
     </message>
     <message>
         <source>GitHub credentials missing</source>
-        <translation>Les informations d'identification GitHub manquaient</translation>
+        <translation>Identifiants GitHub manquants</translation>
     </message>
     <message>
         <source>GitHub username and token are required for database upload.</source>
-        <translation>Le nom d'utilisateur GitHub et le jeton sont requis pour le téléchargement de la base de données.</translation>
+        <translation>Le nom d'utilisateur et le jeton GitHub sont requis pour uploader la base de données.</translation>
     </message>
     <message>
         <source>Please configure your GitHub credentials in settings.</source>
-        <translation>Veuillez configurer vos informations d'identification GitHub dans les paramètres.</translation>
+        <translation>Veuillez configurer vos identifiants GitHub dans les paramètres.</translation>
     </message>
     <message>
         <source>Repository not found</source>
-        <translation>Référentiel introuvable</translation>
+        <translation>Dépôt introuvable</translation>
     </message>
     <message>
         <source>Local repository does not exist.</source>
-        <translation>Le référentiel local n'existe pas.</translation>
+        <translation>Le dépôt local n'existe pas.</translation>
     </message>
     <message>
         <source>Would you like to clone the repository first?</source>
-        <translation>Souhaitez-vous d'abord cloner le référentiel?</translation>
+        <translation>Souhaitez-vous d'abord cloner le dépôt ?</translation>
     </message>
     <message>
         <source>File does not exist</source>
@@ -2228,11 +2231,11 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Please ensure the file exists and then try to upload again!</source>
-        <translation>Veuillez vous assurer que le fichier existe, puis essayez de télécharger à nouveau!</translation>
+        <translation>Veuillez vous assurer que le fichier existe, puis réessayez de l'uploader !</translation>
     </message>
     <message>
         <source>Invalid database</source>
-        <translation>Base de données non valide</translation>
+        <translation>Base de données invalide</translation>
     </message>
     <message>
         <source>Database file does not contain version or timestamp.</source>
@@ -2240,7 +2243,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>File: {file_path}</source>
-        <translation>Fichier: {file_path}</translation>
+        <translation>Fichier : {file_path}</translation>
     </message>
     <message>
         <source>Database parse error</source>
@@ -2260,51 +2263,51 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Fork created</source>
-        <translation>Fork Créé</translation>
+        <translation>Fork créé</translation>
     </message>
     <message>
         <source>Created fork of repository.</source>
-        <translation>Création de fourche du référentiel.</translation>
+        <translation>Le fork du dépôt a été créé.</translation>
     </message>
     <message>
         <source>Fork creation failed</source>
-        <translation>La création de fourche a échoué</translation>
+        <translation>Échec de la création du fork</translation>
     </message>
     <message>
         <source>Failed to create fork of repository.</source>
-        <translation>Échec de la création de la fourche du référentiel.</translation>
+        <translation>Échec de la création du fork du dépôt.</translation>
     </message>
     <message>
         <source>Fork error</source>
-        <translation>Erreur de fourchette</translation>
+        <translation>Erreur de fork</translation>
     </message>
     <message>
         <source>Could not access or create fork repository.</source>
-        <translation>Impossible d'accéder ou de créer un référentiel de fourche.</translation>
+        <translation>Impossible d'accéder au fork du dépôt ou de le créer.</translation>
     </message>
     <message>
         <source>Git repository error</source>
-        <translation>Erreur du référentiel GIT</translation>
+        <translation>Erreur de dépôt Git</translation>
     </message>
     <message>
         <source>Invalid git repository.</source>
-        <translation>Référentiel GIT non valide.</translation>
+        <translation>Dépôt Git invalide.</translation>
     </message>
     <message>
         <source>Stash failed</source>
-        <translation>La cachette a échoué</translation>
+        <translation>Échec du stash</translation>
     </message>
     <message>
         <source>Failed to stash uncommitted changes before pull.</source>
-        <translation>Échec de la rangement des modifications non engagées avant de tirer.</translation>
+        <translation>Échec du stash des modifications sans commit avant le pull.</translation>
     </message>
     <message>
         <source>Pull conflict</source>
-        <translation>Tirer un conflit</translation>
+        <translation>Conflit lors du pull</translation>
     </message>
     <message>
         <source>Merge conflicts encountered during pull operation.</source>
-        <translation>Merger les conflits rencontrés lors de l'opération de traction.</translation>
+        <translation>Des conflits de fusion ont été rencontrés lors du pull.</translation>
     </message>
     <message>
         <source>Please manually resolve conflicts and try again.</source>
@@ -2312,15 +2315,15 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Pull failed</source>
-        <translation>Le tir a échoué</translation>
+        <translation>Échec du pull</translation>
     </message>
     <message>
         <source>Failed to pull latest changes from remote.</source>
-        <translation>Impossible de tirer les dernières modifications de la télécommande.</translation>
+        <translation>Impossible de récupérer les dernières modifications du dépôt distant.</translation>
     </message>
     <message>
         <source>Conflicts Auto-Resolved</source>
-        <translation>Conflits à résolution automatique</translation>
+        <translation>Conflits résolus automatiquement</translation>
     </message>
     <message>
         <source>Merge conflicts were detected and automatically resolved.</source>
@@ -2328,55 +2331,55 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Your local changes conflicted with remote changes. The repository has been reset to a clean state with the latest remote changes. Your original changes are preserved in the database file and will be committed.</source>
-        <translation>Vos modifications locales en conflit avec les changements à distance. Le référentiel a été réinitialisé à un état propre avec les dernières modifications à distance. Vos modifications d'origine sont conservées dans le fichier de base de données et seront engagées.</translation>
+        <translation>Vos modifications locales étaient en conflit avec les modifications distantes. Le dépôt a été réinitialisé à un état propre avec les dernières modifications distantes. Vos modifications d'origine sont conservées dans le fichier de base de données et feront l'objet d'un commit.</translation>
     </message>
     <message>
         <source>Stash restore warning</source>
-        <translation>AVERTISSEMENT DE RESTAGE DE COUPE</translation>
+        <translation>Avertissement de restauration du stash</translation>
     </message>
     <message>
         <source>Failed to restore stashed changes, but no conflicts detected.</source>
-        <translation>N'a pas réussi à restaurer les changements cachés, mais aucun conflit n'a détecté.</translation>
+        <translation>Échec de la restauration des modifications mises en stash, mais aucun conflit n'a été détecté.</translation>
     </message>
     <message>
         <source>Continuing with current state. Your database changes should still be present.</source>
-        <translation>Continuer avec l'état actuel. Les modifications de votre base de données doivent toujours être présentes.</translation>
+        <translation>Poursuite avec l'état actuel. Les modifications de votre base de données devraient toujours être présentes.</translation>
     </message>
     <message>
         <source>Branch creation failed</source>
-        <translation>La création de branche a échoué</translation>
+        <translation>Échec de la création de la branche</translation>
     </message>
     <message>
         <source>Failed to create new branch for upload.</source>
-        <translation>Échec de la création d'une nouvelle branche pour le téléchargement.</translation>
+        <translation>Échec de la création d'une nouvelle branche pour l'upload.</translation>
     </message>
     <message>
         <source>Force push failed</source>
-        <translation>La poussée de force a échoué</translation>
+        <translation>Échec du push forcé</translation>
     </message>
     <message>
         <source>Failed to force push changes to fork.</source>
-        <translation>Échec de forcer les modifications de poussée à la fourche.</translation>
+        <translation>Échec du push forcé des modifications vers le fork.</translation>
     </message>
     <message>
         <source>Force push error</source>
-        <translation>Erreur de poussée de force</translation>
+        <translation>Erreur de push forcé</translation>
     </message>
     <message>
         <source>Error occurred while force pushing to remote.</source>
-        <translation>Une erreur s'est produite pendant que la force pousse vers la télécommande.</translation>
+        <translation>Une erreur s'est produite lors du push forcé vers le dépôt distant.</translation>
     </message>
     <message>
         <source>Push failed</source>
-        <translation>Échec de la poussée</translation>
+        <translation>Échec du push</translation>
     </message>
     <message>
         <source>Failed to push changes to fork.</source>
-        <translation>N'a pas réussi à pousser les modifications à Fork.</translation>
+        <translation>Échec du push des modifications vers le fork.</translation>
     </message>
     <message>
         <source>No changes</source>
-        <translation>Pas de changements</translation>
+        <translation>Aucune modification</translation>
     </message>
     <message>
         <source>No changes detected in database file.</source>
@@ -2384,63 +2387,67 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>The database appears to be up to date with the remote repository.</source>
-        <translation>La base de données semble être à jour avec le référentiel distant.</translation>
+        <translation>La base de données semble être à jour avec le dépôt distant.</translation>
     </message>
     <message>
         <source>Commit failed</source>
-        <translation>Commit a échoué</translation>
+        <translation>Échec du commit</translation>
     </message>
     <message>
         <source>Failed to stage and commit changes.</source>
-        <translation>Échec de la mise en scène et de la validation des changements.</translation>
+        <translation>Échec de l'ajout et du commit des modifications.</translation>
     </message>
     <message>
         <source>Git operation error</source>
-        <translation>Erreur de fonctionnement GIT</translation>
+        <translation>Erreur d'opération Git</translation>
     </message>
     <message>
         <source>Failed to perform git operations.</source>
-        <translation>N'a pas réussi à effectuer des opérations GIT.</translation>
+        <translation>Échec de l'exécution des opérations Git.</translation>
     </message>
     <message>
         <source>Pull request created</source>
-        <translation>Demande de traction créée</translation>
+        <translation>Pull request créée</translation>
     </message>
     <message>
         <source>Successfully created pull request!</source>
-        <translation>Création avec succès de la demande de traction!</translation>
+        <translation>Pull request créée avec succès !</translation>
     </message>
     <message>
         <source>Pull request failed</source>
-        <translation>La demande de traction a échoué</translation>
+        <translation>Échec de la pull request</translation>
     </message>
     <message>
         <source>Failed to create pull request.</source>
-        <translation>Impossible de créer une demande de traction.</translation>
+        <translation>Échec de la création de la pull request.</translation>
     </message>
     <message>
         <source>Upload Steam Workshop Database</source>
-        <translation>Télécharger la base de données de l'atelier Steam</translation>
+        <translation>Uploader la base de données du Steam Workshop</translation>
     </message>
     <message>
         <source>Are you sure you want to upload the Steam Workshop database to GitHub?</source>
-        <translation>Êtes-vous sûr que vous souhaitez télécharger la base de données de l'atelier Steam sur GitHub?</translation>
+        <translation>Êtes-vous sûr-e de vouloir uploader la base de données du Steam Workshop sur GitHub ?</translation>
     </message>
     <message>
         <source>This will create a pull request with your local database changes.</source>
-        <translation>Cela créera une demande de traction avec vos modifications de la base de données locales.</translation>
+        <translation>Cela créera une pull request avec les modifications de votre base de données locale.</translation>
     </message>
     <message>
         <source>Upload</source>
-        <translation>Télécharger</translation>
+        <translation>Uploader</translation>
     </message>
     <message>
         <source>Upload Community Rules Database</source>
-        <translation>Télécharger la base de données des règles de la communauté</translation>
+        <translation>Uploader la base de données des règles communautaires</translation>
     </message>
     <message>
         <source>{count} mod(s) were auto-updated.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;The updated versions won't appear until you refresh. Refresh now?</source>
-        <translation>{count} mod(s) ont été mis à jour automatiquement.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;Les versions mises à jour n'apparaîtront pas tant que vous n'aurez pas actualisé. Actualiser maintenant ?</translation>
+        <translation>{count} mod(s) ont été mis à jour automatiquement.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;Les versions mises à jour n'apparaîtront qu'après un rafraîchissement. Rafraîchir maintenant ?</translation>
+    </message>
+    <message>
+        <source>Errors occurred while checking for updates:&lt;br&gt;{errors}</source>
+        <translation>Des erreurs se sont produites lors de la vérification des mises à jour :&lt;br&gt;{errors}</translation>
     </message>
     <message>
         <source>Successful updates:&lt;br&gt;</source>
@@ -2452,11 +2459,11 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>The configured repo failed to clone/initialize!&lt;br&gt;&lt;br&gt;Are you connected to the Internet?&lt;br&gt;&lt;br&gt;Is your configured repo valid?</source>
-        <translation>Le dépôt configuré n'a pas pu être cloné/initialisé !&lt;br&gt;&lt;br&gt;Êtes-vous connecté à Internet ?&lt;br&gt;&lt;br&gt;Votre dépôt configuré est-il valide ?</translation>
+        <translation>Le dépôt configuré n'a pas pu être cloné/initialisé !&lt;br&gt;&lt;br&gt;Êtes-vous connecté-e à Internet ?&lt;br&gt;&lt;br&gt;Le dépôt configuré est-il valide ?</translation>
     </message>
     <message>
         <source>Please reconfigure a repository in settings!&lt;br&gt;A valid repository is a repository URL which is not empty and is prefixed with "http://" or "https://"</source>
-        <translation>Veuillez reconfigurer un référentiel dans les paramètres !&lt;br&gt;Un référentiel valide est une URL de référentiel qui n'est pas vide et qui est préfixée par "http://" ou "https://".</translation>
+        <translation>Veuillez reconfigurer un dépôt dans les paramètres !&lt;br&gt;Un dépôt valide est une URL de dépôt qui n'est pas vide et qui commence par "http://" ou "https://"</translation>
     </message>
     <message>
         <source>URL: {repo_url}&lt;br&gt;Error: {error}</source>
@@ -2464,7 +2471,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>File not found:&lt;br&gt;{file_full_path}&lt;br&gt;Repository:&lt;br&gt;{repo_url}</source>
-        <translation>Fichier introuvable :&lt;br&gt; {file_full_path} {repo_url} &lt;br&gt; &lt;br&gt;</translation>
+        <translation>Fichier introuvable :&lt;br&gt;{file_full_path}&lt;br&gt;Dépôt :&lt;br&gt;{repo_url}</translation>
     </message>
     <message>
         <source>Fork: {fork_name}&lt;br&gt;Please wait a moment for GitHub to set up the fork.</source>
@@ -2472,38 +2479,38 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Pull request created successfully.&lt;br&gt;Do you want to open it in your web browser?&lt;br&gt;&lt;br&gt;URL: {url}</source>
-        <translation>La demande d'extraction a été créée avec succès.&lt;br&gt;Voulez-vous l'ouvrir dans votre navigateur Web ?&lt;br&gt;&lt;br&gt;URL : {url}</translation>
+        <translation>La pull request a été créée avec succès.&lt;br&gt;Voulez-vous l'ouvrir dans votre navigateur Web ?&lt;br&gt;&lt;br&gt;URL : {url}</translation>
     </message>
     <message>
         <source>The changes were pushed to your fork successfully, but the pull request creation failed.&lt;br&gt;&lt;br&gt;You can manually create a pull request on GitHub.&lt;br&gt;&lt;br&gt;Error: {error}</source>
-        <translation>Les modifications ont été transmises à votre fork avec succès, mais la création de la demande d'extraction a échoué.&lt;br&gt;&lt;br&gt;Vous pouvez créer manuellement une demande d'extraction sur GitHub.&lt;br&gt;&lt;br&gt;Erreur :  {error}</translation>
+        <translation>Les modifications ont été poussées vers votre fork avec succès, mais la création de la pull request a échoué.&lt;br&gt;&lt;br&gt;Vous pouvez créer manuellement une pull request sur GitHub.&lt;br&gt;&lt;br&gt;Erreur : {error}</translation>
     </message>
     <message>
         <source>Are you sure you want to upload the Community Rules database to GitHub?</source>
-        <translation>Êtes-vous sûr que vous souhaitez télécharger la base de données des règles de la communauté sur GitHub?</translation>
+        <translation>Êtes-vous sûr-e de vouloir uploader la base de données des règles communautaires sur GitHub ?</translation>
     </message>
     <message>
         <source>{count} repositories were updated with their latest commits:</source>
-        <translation>Les référentiels ont été mis à jour avec leurs derniers engagements: {count}</translation>
+        <translation>{count} dépôts ont été mis à jour avec leurs derniers commits :</translation>
     </message>
     <message>
         <source>Updating databases...</source>
-        <translation type="unfinished"></translation>
+        <translation>Mise à jour des bases de données…</translation>
     </message>
     <message>
         <source>Failed to update databases</source>
-        <translation type="unfinished"></translation>
+        <translation>Échec de la mise à jour des bases de données</translation>
     </message>
     <message>
         <source>Database updates finished</source>
-        <translation type="unfinished"></translation>
+        <translation>Mise à jour des bases de données terminée</translation>
     </message>
 </context>
 <context>
     <name>MainWindow</name>
     <message>
         <source>Refresh</source>
-        <translation>Actualiser</translation>
+        <translation>Rafraîchir</translation>
     </message>
     <message>
         <source>Clear</source>
@@ -2523,11 +2530,11 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Save (unsaved changes)</source>
-        <translation type="unfinished"></translation>
+        <translation>Enregistrer (modifications non enregistrées)</translation>
     </message>
     <message>
         <source>Run</source>
-        <translation>Exécuter</translation>
+        <translation>Démarrer</translation>
     </message>
     <message>
         <source>Main Content</source>
@@ -2543,19 +2550,19 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Steam Client Integration</source>
-        <translation>Intégration de client vapeur</translation>
+        <translation>Intégration du client Steam</translation>
     </message>
     <message>
         <source>&lt;h3&gt;Would you like to enable Steam Client Integration for this instance?&lt;/h3&gt;</source>
-        <translation>&lt;h3&gt; Souhaitez-vous activer l'intégration du client Steam pour cette instance? &lt;/h3&gt;</translation>
+        <translation>&lt;h3&gt;Souhaitez-vous activer l'intégration du client Steam pour cette instance ?&lt;/h3&gt;</translation>
     </message>
     <message>
         <source>This will allow you to use RimSort features that require the Steam Client. This includes, among other things, unsubscribing from workshop mods and opening workshop links via the Steam Client. 
                 &lt;br&gt;&lt;br&gt;
                 You can change this in the settings under the Advanced tab.</source>
-        <translation>Cela vous permettra d'utiliser des fonctionnalités RimSort qui nécessitent le client Steam. Cela comprend, entre autres choses, le désabonnement des mods d'atelier et les liens d'atelier d'ouverture via le client Steam. 
-                &lt;br&gt; &lt;br&gt;
-                Vous pouvez le modifier dans les paramètres sous l'onglet Avancé.</translation>
+        <translation>Cela vous permettra d'utiliser les fonctionnalités de RimSort qui nécessitent le client Steam, comme le désabonnement des mods du Workshop et l'ouverture des liens du Workshop via le client Steam. 
+                &lt;br&gt;&lt;br&gt;
+                Vous pouvez modifier ce choix dans les paramètres, sous l'onglet Avancé.</translation>
     </message>
     <message>
         <source>ACF Log Reader</source>
@@ -2563,11 +2570,11 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Player Log</source>
-        <translation>Journal des joueurs</translation>
+        <translation>Journal du joueur</translation>
     </message>
     <message>
         <source>RimSort {version} is available. Click to update.</source>
-        <translation type="unfinished"></translation>
+        <translation>RimSort {version} est disponible. Cliquez pour mettre à jour.</translation>
     </message>
 </context>
 <context>
@@ -2578,11 +2585,11 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Open Mod List…</source>
-        <translation>Ouvrir la liste de mods…</translation>
+        <translation>Ouvrir une liste de mods…</translation>
     </message>
     <message>
         <source>Append Mod List…</source>
-        <translation>Append Mod List…</translation>
+        <translation>Ajouter une liste de mods…</translation>
     </message>
     <message>
         <source>Save Mod List As…</source>
@@ -2598,7 +2605,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>From Workshop collection</source>
-        <translation>Depuis la collection Workshop</translation>
+        <translation>Depuis une collection du Workshop</translation>
     </message>
     <message>
         <source>Export</source>
@@ -2614,11 +2621,11 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Mod List History…</source>
-        <translation>Historique de la liste des modules…</translation>
+        <translation>Historique des listes de mods…</translation>
     </message>
     <message>
         <source>Open...</source>
-        <translation>Ouvrir...</translation>
+        <translation>Ouvrir…</translation>
     </message>
     <message>
         <source>RimSort</source>
@@ -2630,23 +2637,23 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Root Directory</source>
-        <translation>Répertoire racine</translation>
+        <translation>Dossier racine</translation>
     </message>
     <message>
         <source>Config Directory</source>
-        <translation>Répertoire de configuration</translation>
+        <translation>Dossier de configuration</translation>
     </message>
     <message>
         <source>Logs Directory</source>
-        <translation>Répertoire des journaux</translation>
+        <translation>Dossier des journaux</translation>
     </message>
     <message>
         <source>Local Mods Directory</source>
-        <translation>Répertoire des mods locaux</translation>
+        <translation>Dossier des mods locaux</translation>
     </message>
     <message>
         <source>Steam Mods Directory</source>
-        <translation>Répertoire des mods Steam</translation>
+        <translation>Dossier des mods Steam</translation>
     </message>
     <message>
         <source>Settings…</source>
@@ -2658,7 +2665,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Edit</source>
-        <translation>Éditer</translation>
+        <translation>Édition</translation>
     </message>
     <message>
         <source>Cut</source>
@@ -2678,19 +2685,19 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Ignore JSON Editor…</source>
-        <translation>Ignorer l'éditeur JSON…</translation>
+        <translation>Éditeur de la liste des mods ignorés…</translation>
     </message>
     <message>
         <source>Reset Warning Toggles</source>
-        <translation>Réinitialiser les avertissements</translation>
+        <translation>Réinitialiser les avertissements masqués</translation>
     </message>
     <message>
         <source>Auto-add Translations</source>
-        <translation>Ajouter automatiquement des traductions</translation>
+        <translation>Ajouter automatiquement les traductions</translation>
     </message>
     <message>
         <source>View</source>
-        <translation>Voir</translation>
+        <translation>Affichage</translation>
     </message>
     <message>
         <source>Show Translation Status</source>
@@ -2702,7 +2709,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Download RimWorld Version</source>
-        <translation>Télécharger la version RimWorld</translation>
+        <translation>Télécharger une version de RimWorld</translation>
     </message>
     <message>
         <source>Add Git Mod</source>
@@ -2718,7 +2725,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Update Workshop Mods</source>
-        <translation>Mettre à jour les mods Workshop</translation>
+        <translation>Mettre à jour les mods du Workshop</translation>
     </message>
     <message>
         <source>Update Git Mods</source>
@@ -2738,7 +2745,7 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Current: "Default"</source>
-        <translation>Actuel : "Par défaut"</translation>
+        <translation>Actuelle : "Par défaut"</translation>
     </message>
     <message>
         <source>Backup Instance…</source>
@@ -2794,22 +2801,22 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>From Save file…</source>
-        <translation>À partir du fichier de sauvegarde…</translation>
+        <translation>Depuis un fichier de sauvegarde…</translation>
     </message>
     <message>
         <source>RimSort GitHub…</source>
-        <translation>Rimsort Github…</translation>
+        <translation>GitHub de RimSort…</translation>
     </message>
     <message>
         <source>Reset Mod Colors</source>
-        <translation>Réinitialiser les couleurs du mod</translation>
+        <translation>Réinitialiser les couleurs des mods</translation>
     </message>
 </context>
 <context>
     <name>MenuBarController</name>
     <message>
         <source>Current: {current_instance}</source>
-        <translation>Actuel: {current_instance}</translation>
+        <translation>Actuelle : {current_instance}</translation>
     </message>
     <message>
         <source>Verify Game Files</source>
@@ -2817,14 +2824,14 @@ Manage mods installed from GitHub releases.</source>
     </message>
     <message>
         <source>Are you sure you want to verify RimWorld's game files through Steam?&lt;br&gt;&lt;br&gt;This process cannot be canceled once it has started.</source>
-        <translation>Êtes-vous sûr de vouloir vérifier les fichiers du jeu RimWorld via Steam ?&lt;br&gt;&lt;br&gt;Ce processus ne peut pas être annulé une fois qu'il a commencé.</translation>
+        <translation>Êtes-vous sûr-e de vouloir vérifier les fichiers du jeu RimWorld via Steam ?&lt;br&gt;&lt;br&gt;Ce processus ne peut pas être annulé une fois démarré.</translation>
     </message>
 </context>
 <context>
     <name>MetadataController</name>
     <message>
         <source>RimSort could not read or validate ModsConfig.xml.</source>
-        <translation type="unfinished"></translation>
+        <translation>RimSort n'a pas pu lire ou valider ModsConfig.xml.</translation>
     </message>
 </context>
 <context>
@@ -2841,15 +2848,15 @@ Sélectionnez les dépendances manquantes à ajouter à votre liste de mods acti
     </message>
     <message>
         <source>Show dependencies that are already fulfilled, in addition to missing ones</source>
-        <translation>Afficher les dépendances déjà remplies, en plus de celles manquantes</translation>
+        <translation>Afficher les dépendances déjà satisfaites, en plus des dépendances manquantes</translation>
     </message>
     <message>
         <source>Select All</source>
-        <translation>Sélectionnez tout</translation>
+        <translation>Tout sélectionner</translation>
     </message>
     <message>
         <source>Add Selected &amp;&amp; Sort</source>
-        <translation>Ajouter SELECT &amp;&amp; tri</translation>
+        <translation>Ajouter la sélection &amp;&amp; trier</translation>
     </message>
     <message>
         <source>Sort Without Adding</source>
@@ -2857,31 +2864,31 @@ Sélectionnez les dépendances manquantes à ajouter à votre liste de mods acti
     </message>
     <message>
         <source>No dependencies found for any active mod.</source>
-        <translation>Aucune dépendance trouvée pour un mod actif.</translation>
+        <translation>Aucune dépendance trouvée pour les mods actifs.</translation>
     </message>
     <message>
         <source>&lt;b&gt;Summary:&lt;/b&gt; {total_deps} total dependencies across {mods_with_deps} mods — ✅ {total_satisfied} fulfilled, ⚠️ {total_missing} missing ({total_local} local, {total_download} download) across {total_missing_per_mod} mod(s)</source>
-        <translation>&lt;b&gt;Résumé :&lt;/b&gt; {total_deps} dépendances totales sur les mods {mods_with_deps} — ✅ {total_satisfied} remplis, ⚠️ {total_missing} manquants ({total_local} local, {total_download} téléchargement) sur {total_missing_per_mod} mod(s)</translation>
+        <translation>&lt;b&gt;Résumé :&lt;/b&gt; {total_deps} dépendances au total pour {mods_with_deps} mods — ✅ {total_satisfied} satisfaites, ⚠️ {total_missing} manquantes ({total_local} en local, {total_download} à télécharger) pour {total_missing_per_mod} mod(s)</translation>
     </message>
     <message>
         <source>&lt;b&gt;Summary:&lt;/b&gt; {total_deps} total dependencies across {mods_with_deps} mods — ✅ All {total_satisfied} dependencies fulfilled</source>
-        <translation>&lt;b&gt;Résumé :&lt;/b&gt; {total_deps} dépendances totales sur {mods_with_deps} mods — ✅ Toutes les dépendances {total_satisfied} remplies</translation>
+        <translation>&lt;b&gt;Résumé :&lt;/b&gt; {total_deps} dépendances au total pour {mods_with_deps} mods — ✅ Les {total_satisfied} dépendances sont toutes satisfaites</translation>
     </message>
     <message>
         <source>  ✅ Satisfied: </source>
-        <translation>✅ Satisfait :</translation>
+        <translation>  ✅ Satisfaites : </translation>
     </message>
     <message>
         <source>Available locally - add to active list</source>
-        <translation>Disponible localement - ajouter à la liste active</translation>
+        <translation>Disponible localement - ajouter à la liste des mods actifs</translation>
     </message>
     <message>
         <source>Needs to be downloaded - requires SteamCMD</source>
-        <translation>Doit être téléchargé – nécessite SteamCMD</translation>
+        <translation>Doit être téléchargé - nécessite SteamCMD</translation>
     </message>
     <message>
         <source>Open Workshop</source>
-        <translation>Atelier ouvert</translation>
+        <translation>Ouvrir le Workshop</translation>
     </message>
     <message>
         <source>Download</source>
@@ -2889,23 +2896,24 @@ Sélectionnez les dépendances manquantes à ajouter à votre liste de mods acti
     </message>
     <message>
         <source>Workshop ID not found — open Workshop to find manually</source>
-        <translation>ID d'atelier introuvable : ouvrez l'atelier pour le rechercher manuellement</translation>
+        <translation>ID du Workshop introuvable — ouvrez le Workshop pour le rechercher manuellement</translation>
     </message>
     <message>
         <source>
 All dependencies are satisfied. No missing dependencies found.</source>
-        <translation>Toutes les dépendances sont satisfaites. Aucune dépendance manquante trouvée.</translation>
+        <translation>
+Toutes les dépendances sont satisfaites. Aucune dépendance manquante trouvée.</translation>
     </message>
     <message>
         <source>Dependency Manager</source>
-        <translation>Manager de dépendance</translation>
+        <translation>Gestionnaire de dépendances</translation>
     </message>
 </context>
 <context>
     <name>MissingModPropertiesPanel</name>
     <message>
         <source>RimSort - Mods with Missing Properties</source>
-        <translation>RimSort - Mods avec propriétés manquantes</translation>
+        <translation>RimSort - Mods avec des propriétés manquantes</translation>
     </message>
     <message>
         <source>Mods with Missing Properties detected!</source>
@@ -2918,31 +2926,31 @@ All dependencies are satisfied. No missing dependencies found.</source>
 • Missing Publish Field ID: Workshop mods without a Publish Field ID may not support redownloads and update checking.
 
 Please contact the mod authors to add these properties to their mods.</source>
-        <translation>Il manque des propriétés importantes aux mods suivants qui peuvent causer des problèmes :
+        <translation>Il manque aux mods suivants des propriétés importantes, ce qui peut causer des problèmes :
 
-• ID de package manquant : les modules sans ID de package valide dans About.xml peuvent avoir des problèmes de dépendance et de compatibilité.
-• ID de champ de publication manquant : les mods d'atelier sans ID de champ de publication peuvent ne pas prendre en charge les retéléchargements et la vérification des mises à jour.
+• ID de package manquant : les mods sans ID de package valide dans About.xml peuvent avoir des problèmes de dépendance et de compatibilité.
+• PublishedFileId manquant : les mods du Workshop sans PublishedFileId peuvent ne pas prendre en charge le retéléchargement et la vérification des mises à jour.
 
-Veuillez contacter les auteurs de mods pour ajouter ces propriétés à leurs mods.</translation>
+Veuillez contacter les auteurs des mods pour qu'ils ajoutent ces propriétés.</translation>
     </message>
     <message>
         <source>Delete Mods</source>
-        <translation>Supprimer des modules</translation>
+        <translation>Supprimer les mods</translation>
     </message>
     <message>
         <source>Add to Ignore List</source>
-        <translation>Ajouter à la liste des ignorés</translation>
+        <translation>Ajouter à la liste des mods ignorés</translation>
     </message>
 </context>
 <context>
     <name>MissingModsPrompt</name>
     <message>
         <source>RimSort - Missing mods found</source>
-        <translation>Rimsort - mods manquants trouvés</translation>
+        <translation>RimSort - Mods manquants trouvés</translation>
     </message>
     <message>
         <source>There are mods missing from the active mods list!</source>
-        <translation>Il manque des mods dans la liste des mods actifs!</translation>
+        <translation>Il manque des mods dans la liste des mods actifs !</translation>
     </message>
     <message>
         <source>
@@ -2951,23 +2959,24 @@ User-configured SteamDB database was queried. The following table displays mods 
 Rimworld mods on Steam Workshop that share a packageId are "variants". Please keep this in mind before downloading. 
 
 Please select your preferred mod variant in the table below. You can also open each variant in Steam/Web browser to verify.</source>
-        <translation>La base de données SteamDB configurée par l'utilisateur a été interrogé. Le tableau suivant affiche des mods disponibles en téléchargement à partir de Steam. 
+        <translation>
+La base de données SteamDB configurée par l'utilisateur-ice a été interrogée. Le tableau suivant affiche les mods disponibles au téléchargement depuis Steam. 
 
-Rimworld mods on Steam Workshop qui partage un packageid sont des "variantes". Veuillez garder cela à l'esprit avant le téléchargement. 
+Les mods RimWorld du Steam Workshop qui partagent un même packageId sont des « variantes ». Veuillez garder cela à l'esprit avant de télécharger. 
 
-Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dessous. Vous pouvez également ouvrir chaque variante du navigateur Steam / Web pour vérifier.</translation>
+Veuillez sélectionner votre variante préférée dans le tableau ci-dessous. Vous pouvez également ouvrir chaque variante dans Steam ou dans votre navigateur Web pour vérifier.</translation>
     </message>
     <message>
         <source># Variants</source>
-        <translation># Variantes</translation>
+        <translation>Nb de variantes</translation>
     </message>
     <message>
         <source>Download with SteamCMD</source>
-        <translation>Télécharger avec Steamcmd</translation>
+        <translation>Télécharger avec SteamCMD</translation>
     </message>
     <message>
         <source>Download with Steam client</source>
-        <translation>Télécharger avec un client Steam</translation>
+        <translation>Télécharger avec le client Steam</translation>
     </message>
 </context>
 <context>
@@ -2978,11 +2987,11 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>RimSort</source>
-        <translation>Rimsort</translation>
+        <translation>RimSort</translation>
     </message>
     <message>
         <source>Mod directory was not empty. Please close all programs accessing files or subfolders in the directory (including your file manager) and try again.</source>
-        <translation>Le répertoire du mod n'était pas vide. Veuillez fermer tous les programmes accédant aux fichiers ou sous-dossiers dans le répertoire (y compris votre gestionnaire de fichiers) et réessayez.</translation>
+        <translation>Le dossier du mod n'était pas vide. Veuillez fermer tous les programmes accédant aux fichiers ou sous-dossiers de ce dossier (y compris votre gestionnaire de fichiers) et réessayer.</translation>
     </message>
     <message>
         <source>Unable to delete mod</source>
@@ -2994,23 +3003,23 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Delete mod (keep .dds textures)</source>
-        <translation>Supprimer le mod (Keep .DDS Textures)</translation>
+        <translation>Supprimer le mod (conserver les textures .dds)</translation>
     </message>
     <message>
         <source>Delete mod and unsubscribe from Steam</source>
-        <translation>Supprimer le mod et désabonner de la vapeur</translation>
+        <translation>Supprimer le mod et se désabonner via Steam</translation>
     </message>
     <message>
         <source>Delete mod and resubscribe using Steam</source>
-        <translation>Supprimer le mod et soumettre à l'aide de vapeur</translation>
+        <translation>Supprimer le mod et se réabonner via Steam</translation>
     </message>
     <message>
         <source>An OS error occurred while deleting the mod.</source>
-        <translation>Une erreur de système d'exploitation s'est produite lors de la suppression du mod.</translation>
+        <translation>Une erreur du système d'exploitation s'est produite lors de la suppression du mod.</translation>
     </message>
     <message>
         <source>No mods selected</source>
-        <translation>Aucun mods sélectionné</translation>
+        <translation>Aucun mod sélectionné</translation>
     </message>
     <message>
         <source>Confirm Complete Deletion</source>
@@ -3022,7 +3031,7 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Confirm DDS Deletion</source>
-        <translation>Confirmer la suppression du DDS</translation>
+        <translation>Confirmer la suppression des DDS</translation>
     </message>
     <message>
         <source>Confirm Selective Deletion</source>
@@ -3030,7 +3039,7 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>An error occurred while trying to {action} from Steam Workshop mods.</source>
-        <translation>Une erreur s'est produite en essayant de  à partir des mods de l'atelier Steam. {action}</translation>
+        <translation>Une erreur s'est produite lors de l'opération de {action} des mods du Steam Workshop.</translation>
     </message>
     <message>
         <source>Deletion options</source>
@@ -3038,39 +3047,39 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Steam {action}</source>
-        <translation>Steam  {action}</translation>
+        <translation>Steam - {action}</translation>
     </message>
     <message>
         <source>{action} Error</source>
-        <translation>Erreur {action}</translation>
+        <translation>Erreur - {action}</translation>
     </message>
     <message>
         <source>You have selected {selected_count} mod(s) for deletion.&lt;br&gt;{steam_count} of these are Steam Workshop mods that will also be {action_past}.</source>
-        <translation>Vous avez sélectionné {selected_count} mod(s) à supprimer.&lt;br&gt;{steam_count} d'entre eux sont des mods Steam Workshop qui seront également {action_past}.</translation>
+        <translation>Vous avez sélectionné {selected_count} mod(s) à supprimer.&lt;br&gt;{steam_count} d'entre eux sont des mods du Steam Workshop dont l'abonnement sera également {action_past}.</translation>
     </message>
     <message>
         <source>&lt;br&gt;This operation will:&lt;br&gt;• Delete the selected mod directories from your filesystem&lt;br&gt;• {action_capitalized} Steam Workshop mods from your Steam account&lt;br&gt;&lt;br&gt;Do you want to proceed?</source>
-        <translation>&lt;br&gt;Cette opération va :&lt;br&gt;• Supprimer les répertoires de mods sélectionnés de votre système de fichiers&lt;br&gt;• {action_capitalized} mods Steam Workshop de votre compte Steam&lt;br&gt;&lt;br&gt;Voulez-vous continuer ?</translation>
+        <translation>&lt;br&gt;Cette opération effectuera les actions suivantes :&lt;br&gt;• Suppression des dossiers des mods sélectionnés de votre système de fichiers&lt;br&gt;• {action_capitalized} des mods du Steam Workshop sur votre compte Steam&lt;br&gt;&lt;br&gt;Voulez-vous continuer ?</translation>
     </message>
     <message>
         <source>unsubscribe</source>
-        <translation>se désabonner</translation>
-    </message>
-    <message>
-        <source>resubscribe</source>
         <translation>désabonnement</translation>
     </message>
     <message>
+        <source>resubscribe</source>
+        <translation>réabonnement</translation>
+    </message>
+    <message>
         <source>unsubscribed</source>
-        <translation>non abonné</translation>
+        <translation>résilié</translation>
     </message>
     <message>
         <source>resubscribed</source>
-        <translation>soumis à nouveau</translation>
+        <translation>renouvelé</translation>
     </message>
     <message>
         <source>Successfully deleted {result.success_count} selected mods.</source>
-        <translation>Supprimé avec succès  Mods sélectionné. {result.success_count}</translation>
+        <translation>{result.success_count} mods sélectionnés supprimés avec succès.</translation>
     </message>
     <message>
         <source>Deletion Incomplete</source>
@@ -3078,23 +3087,23 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Failed to delete {result.failed_count} mod(s). Check logs for details.</source>
-        <translation>Échec de la suppression de {result.failed_count} mod (s). Vérifiez les journaux pour plus de détails.</translation>
+        <translation>Échec de la suppression de {result.failed_count} mod(s). Consultez les journaux pour plus de détails.</translation>
     </message>
     <message>
         <source>{error_message} occurred at {path} with error code {error_code}.</source>
-        <translation>? {error_code} {path} {error_message}</translation>
+        <translation>Erreur « {error_message} » pour {path} (code d'erreur : {error_code}).</translation>
     </message>
     <message>
         <source>You have selected {selected_count} mod(s) for complete deletion.</source>
-        <translation>Vous avez sélectionné {selected_count} mod (s) pour la suppression complète.</translation>
+        <translation>Vous avez sélectionné {selected_count} mod(s) pour une suppression complète.</translation>
     </message>
     <message>
         <source>&lt;br&gt;This operation will permanently delete the selected mod directories from the filesystem.&lt;br&gt;&lt;br&gt;Do you want to proceed?</source>
-        <translation>&lt;br&gt;Cette opération supprimera définitivement les répertoires de mod sélectionnés du système de fichiers.&lt;br&gt;&lt;br&gt;Voulez-vous continuer ?</translation>
+        <translation>&lt;br&gt;Cette opération supprimera définitivement les dossiers des mods sélectionnés du système de fichiers.&lt;br&gt;&lt;br&gt;Voulez-vous continuer ?</translation>
     </message>
     <message>
         <source>You have selected {selected_count} mod(s) for DDS texture deletion.</source>
-        <translation>Vous avez sélectionné {selected_count} mod (s) pour la suppression de texture DDS.</translation>
+        <translation>Vous avez sélectionné {selected_count} mod(s) pour la suppression des textures DDS.</translation>
     </message>
     <message>
         <source>&lt;br&gt;This operation will only delete optimized textures (.dds files) from the selected mods.&lt;br&gt;&lt;br&gt;Do you want to proceed?</source>
@@ -3102,19 +3111,19 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>You have selected {selected_count} mod(s) for selective deletion.</source>
-        <translation>Vous avez sélectionné {selected_count} mod (s) pour la suppression sélective.</translation>
+        <translation>Vous avez sélectionné {selected_count} mod(s) pour une suppression sélective.</translation>
     </message>
     <message>
         <source>&lt;br&gt;This operation will delete all mod files except for .dds texture files.&lt;br&gt;The .dds files will be preserved.&lt;br&gt;&lt;br&gt;Do you want to proceed?</source>
-        <translation>&lt;br&gt;Cette opération supprimera tous les fichiers mod à l'exception des fichiers de texture .dds.&lt;br&gt;Les fichiers .dds seront conservés.&lt;br&gt;&lt;br&gt;Voulez-vous continuer ?</translation>
+        <translation>&lt;br&gt;Cette opération supprimera tous les fichiers des mods à l'exception des textures .dds.&lt;br&gt;Les fichiers .dds seront conservés.&lt;br&gt;&lt;br&gt;Voulez-vous continuer ?</translation>
     </message>
     <message>
         <source>Successfully initiated {action} from {len} Steam Workshop mod(s).&lt;br&gt;The process may take a few moments to complete.</source>
-        <translation>{action} lancée avec succès à partir de {len} mod(s) Steam Workshop.&lt;br&gt;Le processus peut prendre quelques instants.</translation>
+        <translation>{action} démarré avec succès pour {len} mod(s) du Steam Workshop.&lt;br&gt;Le processus peut prendre quelques instants.</translation>
     </message>
     <message>
         <source>Confirm Deletion and {action_capitalized}</source>
-        <translation>Confirmer la suppression et  {action_capitalized}</translation>
+        <translation>Confirmation - Suppression et {action_capitalized}</translation>
     </message>
     <message>
         <source>Unknown error</source>
@@ -3125,19 +3134,19 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     <name>ModInfoPanel</name>
     <message>
         <source>Name:</source>
-        <translation>Nom:</translation>
+        <translation>Nom :</translation>
     </message>
     <message>
         <source>Summary:</source>
-        <translation>Résumé:</translation>
+        <translation>Résumé :</translation>
     </message>
     <message>
         <source>PackageID:</source>
-        <translation>ID du paquet :</translation>
+        <translation>ID de package :</translation>
     </message>
     <message>
         <source>Authors:</source>
-        <translation>Auteurs :</translation>
+        <translation>Auteur-es :</translation>
     </message>
     <message>
         <source>Tags:</source>
@@ -3145,11 +3154,11 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Mod Version:</source>
-        <translation>Version modifiée :</translation>
+        <translation>Version du mod :</translation>
     </message>
     <message>
         <source>Supported Version:</source>
-        <translation>Version prise en charge :</translation>
+        <translation>Versions prises en charge :</translation>
     </message>
     <message>
         <source>Folder Size:</source>
@@ -3157,7 +3166,7 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Path:</source>
-        <translation>Chemin:</translation>
+        <translation>Chemin :</translation>
     </message>
     <message>
         <source>Steam URL:</source>
@@ -3169,19 +3178,19 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Version:</source>
-        <translation>Version:</translation>
+        <translation>Version :</translation>
     </message>
     <message>
         <source>Last Touched:</source>
-        <translation>Dernière touche :</translation>
+        <translation>Dernier accès :</translation>
     </message>
     <message>
         <source>Filesystem Modified:</source>
-        <translation>Système de fichiers modifié :</translation>
+        <translation>Modifié sur le disque :</translation>
     </message>
     <message>
         <source>Workshop Times:</source>
-        <translation>Horaires des ateliers :</translation>
+        <translation>Dates du Workshop :</translation>
     </message>
     <message>
         <source>Welcome to RimSort!</source>
@@ -3189,7 +3198,7 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Put your personal mod notes here!</source>
-        <translation>Mettez vos notes de mod personnelles ici !</translation>
+        <translation>Écrivez vos notes personnelles sur le mod ici !</translation>
     </message>
     <message>
         <source>(Update available)</source>
@@ -3201,30 +3210,30 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Calculating...</source>
-        <translation>Calculateur...</translation>
+        <translation>Calcul en cours…</translation>
     </message>
 </context>
 <context>
     <name>ModListItemInner</name>
     <message>
         <source>Contains custom C# assemblies (custom code)</source>
-        <translation>Contient des assemblages C # personnalisés (code personnalisé)</translation>
+        <translation>Contient des assemblies C# personnalisées (code personnalisé)</translation>
     </message>
     <message>
         <source>Contains custom content (textures / XML)</source>
-        <translation>Contient du contenu personnalisé (Textures / XML)</translation>
+        <translation>Contient du contenu personnalisé (textures / XML)</translation>
     </message>
     <message>
         <source>Local mod that contains a git repository</source>
-        <translation>Mod local qui contient un référentiel GIT</translation>
+        <translation>Mod local contenant un dépôt Git</translation>
     </message>
     <message>
         <source>Local mod that can be used with SteamCMD</source>
-        <translation>Mod local qui peut être utilisé avec Steamcmd</translation>
+        <translation>Mod local pouvant être utilisé avec SteamCMD</translation>
     </message>
     <message>
         <source>Official RimWorld content by Ludeon Studios</source>
-        <translation>Contenu officiel de Rimworld par Ludeon Studios</translation>
+        <translation>Contenu officiel de RimWorld par Ludeon Studios</translation>
     </message>
     <message>
         <source>Installed locally</source>
@@ -3232,11 +3241,11 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Subscribed via Steam</source>
-        <translation>Abonné via Steam</translation>
+        <translation>Abonnement via Steam</translation>
     </message>
     <message>
         <source>Translation available - This mod has a translation or is already localized</source>
-        <translation>Traduction disponible - Ce mod a une traduction ou est déjà localisé</translation>
+        <translation>Traduction disponible - Ce mod a une traduction ou est déjà traduit</translation>
     </message>
     <message>
         <source>No translation found - This mod does not have a translation installed</source>
@@ -3244,34 +3253,34 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Updated {time_ago}. Click to open the Workshop changelog.</source>
-        <translation>Mise à jour {time_ago}. Cliquez pour ouvrir le journal des modifications de l'atelier.</translation>
+        <translation>Mis à jour : {time_ago}. Cliquez pour ouvrir le journal des modifications du Workshop.</translation>
     </message>
     <message>
         <source>Recently updated</source>
-        <translation>Récemment mis à jour</translation>
+        <translation>Mis à jour récemment</translation>
     </message>
     <message>
         <source>Not in latest save</source>
-        <translation>Pas dans la dernière sauvegarde</translation>
+        <translation>Absent de la dernière sauvegarde</translation>
     </message>
     <message>
         <source>In latest save</source>
-        <translation>Dans la dernière sauvegarde</translation>
+        <translation>Présent dans la dernière sauvegarde</translation>
     </message>
 </context>
 <context>
     <name>ModListWidget</name>
     <message>
         <source>Open folder</source>
-        <translation>Dossier ouvert</translation>
+        <translation>Ouvrir le dossier</translation>
     </message>
     <message>
         <source>Add new tags...</source>
-        <translation>Ajouter de nouvelles balises...</translation>
+        <translation>Ajouter de nouvelles balises…</translation>
     </message>
     <message>
         <source>Replace all tags...</source>
-        <translation>Remplacer toutes les balises...</translation>
+        <translation>Remplacer toutes les balises…</translation>
     </message>
     <message>
         <source>Remove all tags</source>
@@ -3279,7 +3288,7 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Open URL in browser</source>
-        <translation>URL ouverte dans le navigateur</translation>
+        <translation>Ouvrir l'URL dans le navigateur</translation>
     </message>
     <message>
         <source>Copy URL to clipboard</source>
@@ -3287,19 +3296,19 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Open mod in Steam</source>
-        <translation>Mod ouvert en vapeur</translation>
+        <translation>Ouvrir le mod dans Steam</translation>
     </message>
     <message>
         <source>Convert local mod to SteamCMD</source>
-        <translation>Convertir le mod local en Steamcmd</translation>
+        <translation>Convertir le mod local en mod SteamCMD</translation>
     </message>
     <message>
         <source>Convert SteamCMD mod to local</source>
-        <translation>Convertir le mod Steamcmd en local</translation>
+        <translation>Convertir le mod SteamCMD en mod local</translation>
     </message>
     <message>
         <source>Re-download mod with SteamCMD</source>
-        <translation>RE-TELORD MOD avec Steamcmd</translation>
+        <translation>Retélécharger le mod avec SteamCMD</translation>
     </message>
     <message>
         <source>Update mod with git</source>
@@ -3307,15 +3316,15 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Convert Steam mod to local</source>
-        <translation>Convertir le mod Steam en local</translation>
+        <translation>Convertir le mod Steam en mod local</translation>
     </message>
     <message>
         <source>Re-subscribe mod with Steam</source>
-        <translation>Re-Subscribe Mod avec Steam</translation>
+        <translation>Se réabonner au mod via Steam</translation>
     </message>
     <message>
         <source>Unsubscribe mod with Steam</source>
-        <translation>Mod de désabonnement avec vapeur</translation>
+        <translation>Se désabonner du mod via Steam</translation>
     </message>
     <message>
         <source>Remove mod from SteamDB blacklist</source>
@@ -3323,11 +3332,11 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Add mod to SteamDB blacklist</source>
-        <translation>Ajouter un mod à la liste noire SteamDB</translation>
+        <translation>Ajouter le mod à la liste noire SteamDB</translation>
     </message>
     <message>
         <source>Copy packageId to clipboard</source>
-        <translation>Copier PackageId dans le presse-papiers</translation>
+        <translation>Copier le packageId dans le presse-papiers</translation>
     </message>
     <message>
         <source>Edit mod with Rule Editor</source>
@@ -3335,7 +3344,7 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Toggle warning</source>
-        <translation>Avertissement de basculement</translation>
+        <translation>Activer/désactiver l'avertissement</translation>
     </message>
     <message>
         <source>Find translations</source>
@@ -3343,43 +3352,43 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Open folder(s)</source>
-        <translation>Dossier ouvert (s)</translation>
+        <translation>Ouvrir le(s) dossier(s)</translation>
     </message>
     <message>
         <source>Open URL(s) in browser</source>
-        <translation>URL ouverte dans le navigateur</translation>
+        <translation>Ouvrir les URL dans le navigateur</translation>
     </message>
     <message>
         <source>Convert local mod(s) to SteamCMD</source>
-        <translation>Convertir les mod locaux en SteamCMD</translation>
+        <translation>Convertir les mods locaux en mods SteamCMD</translation>
     </message>
     <message>
         <source>Convert SteamCMD mod(s) to local</source>
-        <translation>Convertir le (s) mod (s) Steamcmd en local</translation>
+        <translation>Convertir les mods SteamCMD en mods locaux</translation>
     </message>
     <message>
         <source>Re-download mod(s) with SteamCMD</source>
-        <translation>Redécouttez le (s) mod (s) avec Steamcmd</translation>
+        <translation>Retélécharger les mods avec SteamCMD</translation>
     </message>
     <message>
         <source>Update mod(s) with git</source>
-        <translation>Mettre à jour les mod (s) avec Git</translation>
+        <translation>Mettre à jour les mods avec Git</translation>
     </message>
     <message>
         <source>Toggle warning(s)</source>
-        <translation>Avertissement de basculement (s)</translation>
+        <translation>Activer/désactiver les avertissements</translation>
     </message>
     <message>
         <source>Convert Steam mod(s) to local</source>
-        <translation>Convertir le (s) mod (s) à vapeur en local</translation>
+        <translation>Convertir les mods Steam en mods locaux</translation>
     </message>
     <message>
         <source>Re-subscribe mod(s) with Steam</source>
-        <translation>Re-Subscribe Mod (s) avec vapeur</translation>
+        <translation>Se réabonner aux mods via Steam</translation>
     </message>
     <message>
         <source>Unsubscribe mod(s) with Steam</source>
-        <translation>Mod (s) de désabonnement avec vapeur</translation>
+        <translation>Se désabonner du/des mods via Steam</translation>
     </message>
     <message>
         <source>Tags</source>
@@ -3391,11 +3400,11 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Clipboard options</source>
-        <translation>Options de presse-papiers</translation>
+        <translation>Options du presse-papiers</translation>
     </message>
     <message>
         <source>Workshop mods options</source>
-        <translation>Options de mods d'atelier</translation>
+        <translation>Options des mods du Workshop</translation>
     </message>
     <message>
         <source>Add divider here</source>
@@ -3403,39 +3412,39 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Add Divider</source>
-        <translation>Ajouter un diviseur</translation>
+        <translation>Ajouter un séparateur</translation>
     </message>
     <message>
         <source>Divider name:</source>
-        <translation>Nom du diviseur :</translation>
+        <translation>Nom du séparateur :</translation>
     </message>
     <message>
         <source>Are you sure?</source>
-        <translation>Es-tu sûr?</translation>
+        <translation>Êtes-vous sûr-e ?</translation>
     </message>
     <message>
         <source>You have selected {len} git mods to be updated.</source>
-        <translation>Vous avez sélectionné des mods  Git à mettre à jour. {len}</translation>
+        <translation>Vous avez sélectionné {len} mods Git à mettre à jour.</translation>
     </message>
     <message>
         <source>Do you want to proceed?</source>
-        <translation>Voulez-vous continuer?</translation>
+        <translation>Voulez-vous continuer ?</translation>
     </message>
     <message>
         <source>You have selected {len} mods for deletion + re-download.</source>
-        <translation>Vous avez sélectionné des mods  pour la suppression + refonte. {len}</translation>
+        <translation>Vous avez sélectionné {len} mods à supprimer et retélécharger.</translation>
     </message>
     <message>
         <source>You have selected {len} mods for unsubscribe.</source>
-        <translation>Vous avez sélectionné des mods  pour désabonner. {len}</translation>
+        <translation>Vous avez sélectionné {len} mods pour un désabonnement.</translation>
     </message>
     <message>
         <source>Enter a comment providing your reasoning for wanting to blacklist this mod: </source>
-        <translation>Entrez un commentaire fournissant votre raisonnement pour vouloir liste noire ce mod:</translation>
+        <translation>Entrez un commentaire expliquant pourquoi vous souhaitez ajouter ce mod à la liste noire : </translation>
     </message>
     <message>
         <source>This will remove the selected mod, </source>
-        <translation>Cela supprimera le mod sélectionné,</translation>
+        <translation>Cela retirera le mod sélectionné, </translation>
     </message>
     <message>
         <source>Replace tags</source>
@@ -3447,7 +3456,7 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Rename divider</source>
-        <translation>Renommer le diviseur</translation>
+        <translation>Renommer le séparateur</translation>
     </message>
     <message>
         <source>Expand</source>
@@ -3455,7 +3464,7 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Collapse</source>
-        <translation>Effondrement</translation>
+        <translation>Réduire</translation>
     </message>
     <message>
         <source>Delete divider</source>
@@ -3463,27 +3472,29 @@ Veuillez sélectionner votre variante de mod préférée dans le tableau ci-dess
     </message>
     <message>
         <source>Rename Divider</source>
-        <translation>Renommer le diviseur</translation>
+        <translation>Renommer le séparateur</translation>
     </message>
     <message>
         <source>New name:</source>
-        <translation>Nouveau nom :</translation>
+        <translation>Nouveau nom :</translation>
     </message>
     <message>
         <source>
 Missing Dependencies:</source>
-        <translation>Dépendances manquantes:</translation>
+        <translation>
+Dépendances manquantes :</translation>
     </message>
     <message>
         <source>
 Incompatibilities:</source>
-        <translation>Incompatibilités:</translation>
+        <translation>
+Incompatibilités :</translation>
     </message>
     <message>
         <source>
 Waylith provides compatibility stubs for 1.6</source>
         <translation>
-Waylith fournit des talons de compatibilité pour 1.6</translation>
+Waylith fournit une couche de compatibilité pour la 1.6</translation>
     </message>
     <message>
         <source>Startup impact: {time}</source>
@@ -3491,19 +3502,19 @@ Waylith fournit des talons de compatibilité pour 1.6</translation>
     </message>
     <message>
         <source>Off-thread (loading screen): {time}</source>
-        <translation>Hors fil (écran de chargement) : {time}</translation>
+        <translation>Hors thread principal (écran de chargement) : {time}</translation>
     </message>
     <message>
         <source>Measured {datetime} — total game startup: {time}</source>
-        <translation>Mesuré {datetime} – démarrage total du jeu : {time}</translation>
+        <translation>Mesuré le {datetime} — démarrage total du jeu : {time}</translation>
     </message>
     <message>
         <source>Measured {datetime}</source>
-        <translation>Mesuré {datetime}</translation>
+        <translation>Mesuré le {datetime}</translation>
     </message>
     <message>
         <source>Add comment</source>
-        <translation>Ajouter des commentaires</translation>
+        <translation>Ajouter un commentaire</translation>
     </message>
     <message>
         <source>Database not available</source>
@@ -3511,7 +3522,7 @@ Waylith fournit des talons de compatibilité pour 1.6</translation>
     </message>
     <message>
         <source>Steam Workshop metadata database is not loaded. Please build the database first using the Database Builder.</source>
-        <translation>La base de données de métadonnées de Steam Workshop n'est pas chargée. Veuillez d'abord créer la base de données à l'aide du générateur de base de données.</translation>
+        <translation>La base de données des métadonnées du Steam Workshop n'est pas chargée. Veuillez d'abord la créer à l'aide du générateur de base de données.</translation>
     </message>
     <message>
         <source>No translations found</source>
@@ -3519,15 +3530,15 @@ Waylith fournit des talons de compatibilité pour 1.6</translation>
     </message>
     <message>
         <source>No translation mods were found for this mod in the Steam Workshop database.</source>
-        <translation>Aucun mod de traduction n'a été trouvé pour ce mod dans la base de données Steam Workshop.</translation>
+        <translation>Aucun mod de traduction n'a été trouvé pour ce mod dans la base de données du Steam Workshop.</translation>
     </message>
     <message>
         <source>Select Translation</source>
-        <translation>Sélectionnez la traduction</translation>
+        <translation>Sélectionner une traduction</translation>
     </message>
     <message>
         <source>Found {count} translation(s). Select one to open:</source>
-        <translation>{count} traduction(s) trouvée(s). Sélectionnez-en un à ouvrir :</translation>
+        <translation>{count} traduction(s) trouvée(s). Sélectionnez-en une à ouvrir :</translation>
     </message>
     <message>
         <source>Open</source>
@@ -3539,15 +3550,15 @@ Waylith fournit des talons de compatibilité pour 1.6</translation>
     </message>
     <message>
         <source>&lt;br&gt;This operation will recursively delete all mod files, except for .dds textures found, and attempt to re-download the mods via SteamCMD. Do you want to proceed?</source>
-        <translation>&lt;br&gt;Cette opération supprimera récursivement tous les fichiers de mod, à l'exception des textures .dds trouvées, et tentera de retélécharger les mods via SteamCMD. Voulez-vous continuer ?</translation>
+        <translation>&lt;br&gt;Cette opération supprimera récursivement tous les fichiers des mods, à l'exception des textures .dds trouvées, et tentera de retélécharger les mods via SteamCMD. Voulez-vous continuer ?</translation>
     </message>
     <message>
         <source>You have selected {len} mods for resubscribe:(unsubscribe + subscribe).</source>
-        <translation>Vous avez sélectionné les mods {len} pour vous réabonner :(désabonnement + abonnement).</translation>
+        <translation>Vous avez sélectionné {len} mods pour un réabonnement (désabonnement + abonnement).</translation>
     </message>
     <message>
         <source>&lt;br&gt;This operation will potentially delete .dds textures leftover. Steam is unreliable for this. Do you want to proceed?</source>
-        <translation>&lt;br&gt;Cette opération supprimera potentiellement les textures .dds restantes. Steam n'est pas fiable pour cela. Voulez-vous continuer ?</translation>
+        <translation>&lt;br&gt;Cette opération peut supprimer les textures .dds restantes. Steam n'est pas fiable pour cela. Voulez-vous continuer ?</translation>
     </message>
     <message>
         <source>&lt;br&gt;Do you want to proceed?</source>
@@ -3559,22 +3570,25 @@ Waylith fournit des talons de compatibilité pour 1.6</translation>
     </message>
     <message>
         <source>Comment was not provided or entry was cancelled. Comments are REQUIRED for this action!</source>
-        <translation>Le commentaire n'a pas été fourni ou l'entrée a été annulée. Des commentaires sont requis pour cette action!</translation>
+        <translation>Aucun commentaire n'a été fourni ou la saisie a été annulée. Un commentaire est OBLIGATOIRE pour cette action !</translation>
     </message>
     <message>
         <source>
 Incompatible (per other mod's rules):</source>
-        <translation>Incompatible (selon les règles des autres mods) :</translation>
+        <translation>
+Incompatible (selon les règles d'autres mods) :</translation>
     </message>
     <message>
         <source>
 Should be Loaded After:</source>
-        <translation>Doit être chargé après:</translation>
+        <translation>
+Doit être chargé après :</translation>
     </message>
     <message>
         <source>
 Should be Loaded Before:</source>
-        <translation>Doit être chargé avant:</translation>
+        <translation>
+Doit être chargé avant :</translation>
     </message>
     <message>
         <source>Change mod color</source>
@@ -3587,42 +3601,45 @@ Should be Loaded Before:</source>
     <message>
         <source>
 Mod and Game Version Mismatch</source>
-        <translation>Mod et jeu de jeux.</translation>
+        <translation>
+Versions du mod et du jeu incompatibles</translation>
     </message>
     <message>
         <source>
 An alternative updated mod is recommended:
 {alternative}</source>
-        <translation>Un autre mod mis à jour est recommandé:
+        <translation>
+Une alternative à jour de ce mod est recommandée :
 {alternative}</translation>
     </message>
     <message>
         <source>
 Alternative Dependencies:</source>
-        <translation>Dépendances alternatives:</translation>
+        <translation>
+Dépendances alternatives :</translation>
     </message>
     <message>
         <source>Open folder in text editor</source>
-        <translation>Dossier ouvert dans l'éditeur de texte</translation>
+        <translation>Ouvrir le dossier dans l'éditeur de texte</translation>
     </message>
     <message>
         <source>Open folder(s) in text editor</source>
-        <translation>Dossier ouvert (s) dans l'éditeur de texte</translation>
+        <translation>Ouvrir le(s) dossier(s) dans l'éditeur de texte</translation>
     </message>
 </context>
 <context>
     <name>ModlistHistoryPanel</name>
     <message>
         <source>Mod List History</source>
-        <translation>Historique de la liste des modules</translation>
+        <translation>Historique des listes de mods</translation>
     </message>
     <message>
         <source>Every save writes a snapshot of your mod list. Select a snapshot to compare it with the one before it, or hold Ctrl and select two snapshots to compare them directly.</source>
-        <translation>Chaque sauvegarde écrit un instantané de votre liste de mods.Sélectionnez un instantané pour le comparer avec celui qui le précède, ou maintenez Ctrl et sélectionnez deux instantanés pour les comparer directement.</translation>
+        <translation>Chaque enregistrement crée un instantané de votre liste de mods. Sélectionnez un instantané pour le comparer avec celui qui le précède, ou maintenez Ctrl et sélectionnez deux instantanés pour les comparer directement.</translation>
     </message>
     <message>
         <source>Change</source>
-        <translation>Changement</translation>
+        <translation>Modification</translation>
     </message>
     <message>
         <source>Mod</source>
@@ -3642,7 +3659,7 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Open History Folder</source>
-        <translation>Ouvrir le dossier historique</translation>
+        <translation>Ouvrir le dossier de l'historique</translation>
     </message>
     <message>
         <source>Close</source>
@@ -3650,11 +3667,11 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>No snapshots yet</source>
-        <translation>Pas encore d'instantanés</translation>
+        <translation>Aucun instantané pour le moment</translation>
     </message>
     <message>
         <source>Save your mod list to create one</source>
-        <translation>Enregistrez votre liste de mods pour en créer une</translation>
+        <translation>Enregistrez votre liste de mods pour en créer un</translation>
     </message>
     <message>
         <source>Oldest snapshot</source>
@@ -3662,7 +3679,7 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Nothing to compare against</source>
-        <translation>Rien à comparer</translation>
+        <translation>Aucun élément de comparaison</translation>
     </message>
     <message>
         <source>Comparing</source>
@@ -3670,7 +3687,7 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>{old} → {new}</source>
-        <translation>→  {old} {new}</translation>
+        <translation>{old} → {new}</translation>
     </message>
     <message>
         <source>No differences</source>
@@ -3678,23 +3695,23 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Added to active ({n})</source>
-        <translation>Ajouté aux actifs ({n})</translation>
+        <translation>Ajoutés aux mods actifs ({n})</translation>
     </message>
     <message>
         <source>Removed from active ({n})</source>
-        <translation>Retiré de l'actif ({n})</translation>
+        <translation>Retirés des mods actifs ({n})</translation>
     </message>
     <message>
         <source>Reordered ({n})</source>
-        <translation>Réorganisé ({n})</translation>
+        <translation>Réordonnés ({n})</translation>
     </message>
     <message>
         <source>Newly installed / disabled ({n})</source>
-        <translation>Récemment installé/désactivé ({n})</translation>
+        <translation>Récemment installés / désactivés ({n})</translation>
     </message>
     <message>
         <source>No longer installed ({n})</source>
-        <translation>N'est plus installé ({n})</translation>
+        <translation>Désinstallés ({n})</translation>
     </message>
     <message>
         <source>Source: {src}</source>
@@ -3702,7 +3719,7 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Restore Mod List</source>
-        <translation>Restaurer la liste des modules</translation>
+        <translation>Restaurer la liste de mods</translation>
     </message>
     <message>
         <source>Load the active mod list from this snapshot ({ts})?</source>
@@ -3710,7 +3727,7 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>This replaces the mods currently loaded in RimSort. Nothing is written to disk until you press Save.</source>
-        <translation>Cela remplace les mods actuellement chargés dans RimSort.Rien n'est écrit sur le disque jusqu'à ce que vous appuyiez sur Enregistrer.</translation>
+        <translation>Cela remplace les mods actuellement chargés dans RimSort. Rien n'est écrit sur le disque tant que vous n'appuyez pas sur Enregistrer.</translation>
     </message>
     <message>
         <source>Restore</source>
@@ -3718,7 +3735,7 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Restore failed</source>
-        <translation>La restauration a échoué</translation>
+        <translation>Échec de la restauration</translation>
     </message>
     <message>
         <source>Could not restore the selected snapshot.</source>
@@ -3726,23 +3743,23 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Export snapshot</source>
-        <translation>Exporter un instantané</translation>
+        <translation>Exporter l'instantané</translation>
     </message>
     <message>
         <source>Export failed</source>
-        <translation>Échec de l'exportation</translation>
+        <translation>Échec de l'export</translation>
     </message>
     <message>
         <source>Could not write the snapshot file.</source>
-        <translation>Impossible d'écrire le fichier d'instantané.</translation>
+        <translation>Impossible d'écrire le fichier de l'instantané.</translation>
     </message>
     <message>
         <source>Snapshot Note</source>
-        <translation>Remarque sur l'instantané</translation>
+        <translation>Note de l'instantané</translation>
     </message>
     <message>
         <source>Note for {ts}:</source>
-        <translation>Remarque pour {ts} :</translation>
+        <translation>Note pour {ts} :</translation>
     </message>
     <message>
         <source>Could not save note</source>
@@ -3750,18 +3767,18 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>The snapshot note could not be written.</source>
-        <translation>La note d'instantané n'a pas pu être écrite.</translation>
+        <translation>La note de l'instantané n'a pas pu être écrite.</translation>
     </message>
 </context>
 <context>
     <name>ModsPanel</name>
     <message>
         <source>Hide Filter Disabled</source>
-        <translation>Masquer le filtre désactivé</translation>
+        <translation>Masquage par filtre désactivé</translation>
     </message>
     <message>
         <source>Active [0]</source>
-        <translation>Actif [0]</translation>
+        <translation>Actifs [0]</translation>
     </message>
     <message>
         <source>Tags</source>
@@ -3781,7 +3798,7 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Workshop Updated</source>
-        <translation>Atelier mis à jour</translation>
+        <translation>Mise à jour Workshop</translation>
     </message>
     <message>
         <source>{padding}{count} updated</source>
@@ -3793,7 +3810,7 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Steam Workshop metadata database is not loaded. Please build the database first using the Database Builder.</source>
-        <translation>La base de données de métadonnées de Steam Workshop n'est pas chargée. Veuillez d'abord créer la base de données à l'aide du générateur de base de données.</translation>
+        <translation>La base de données des métadonnées du Steam Workshop n'est pas chargée. Veuillez d'abord la créer à l'aide du générateur de base de données.</translation>
     </message>
     <message>
         <source>No Translations Found</source>
@@ -3801,7 +3818,7 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>No applicable translation mods were found for your active mod list.</source>
-        <translation>Aucun mod de traduction applicable n'a été trouvé pour votre liste de mods active.</translation>
+        <translation>Aucun mod de traduction applicable n'a été trouvé pour votre liste de mods actifs.</translation>
     </message>
     <message>
         <source>Translations Added</source>
@@ -3809,7 +3826,7 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Successfully added {count} translation mods to the active list.</source>
-        <translation>{count} mods de traduction ont été ajoutés avec succès à la liste active.</translation>
+        <translation>{count} mods de traduction ont été ajoutés avec succès à la liste des mods actifs.</translation>
     </message>
     <message>
         <source>No New Translations</source>
@@ -3821,11 +3838,11 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Hide Filter Enabled</source>
-        <translation>Masquer le filtre activé</translation>
+        <translation>Masquage par filtre activé</translation>
     </message>
     <message>
         <source>Inactive [0]</source>
-        <translation>Inactif [0]</translation>
+        <translation>Inactifs [0]</translation>
     </message>
     <message>
         <source>Modified Time</source>
@@ -3841,27 +3858,27 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Notes</source>
-        <translation>Remarques</translation>
+        <translation>Notes</translation>
     </message>
     <message>
         <source>Toggle sort order</source>
-        <translation>Basculer l'ordre de tri</translation>
+        <translation>Inverser l'ordre de tri</translation>
     </message>
     <message>
         <source>Desc</source>
-        <translation>Desc</translation>
+        <translation>Desc.</translation>
     </message>
     <message>
         <source>Asc</source>
-        <translation>Asc</translation>
+        <translation>Asc.</translation>
     </message>
     <message>
         <source>Calculating folder sizes...</source>
-        <translation>Calcul des tailles des dossiers...</translation>
+        <translation>Calcul de la taille des dossiers…</translation>
     </message>
     <message>
         <source>Search by...</source>
-        <translation>Recherche par ...</translation>
+        <translation>Rechercher par…</translation>
     </message>
     <message>
         <source>Name</source>
@@ -3869,15 +3886,15 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>PackageId</source>
-        <translation>Package</translation>
+        <translation>PackageId</translation>
     </message>
     <message>
         <source>Author(s)</source>
-        <translation>Auteur (s)</translation>
+        <translation>Auteur-e(s)</translation>
     </message>
     <message>
         <source>PublishedFileId</source>
-        <translation>PubligéFileId</translation>
+        <translation>PublishedFileId</translation>
     </message>
     <message>
         <source>Version</source>
@@ -3885,7 +3902,7 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>0 warnings</source>
-        <translation>0 avertissements</translation>
+        <translation>0 avertissement</translation>
     </message>
     <message>
         <source>Click to only show mods with warnings</source>
@@ -3897,7 +3914,7 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Check "Use This Instead" Database</source>
-        <translation>Vérifiez la base de données "Utiliser ceci à la place"</translation>
+        <translation>Vérifier la base de données « Utiliser ceci à la place »</translation>
     </message>
     <message>
         <source>Color</source>
@@ -3909,11 +3926,11 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Active</source>
-        <translation>Actif</translation>
+        <translation>Actifs</translation>
     </message>
     <message>
         <source>Inactive</source>
-        <translation>Inactif</translation>
+        <translation>Inactifs</translation>
     </message>
     <message>
         <source>Sort inactive mods by</source>
@@ -3921,11 +3938,11 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>0 new</source>
-        <translation>0 Nouveau</translation>
+        <translation>0 nouveau</translation>
     </message>
     <message>
         <source>Click to only show active mods not in latest save</source>
-        <translation>Cliquez pour afficher uniquement les mods actifs non dans la dernière sauvegarde</translation>
+        <translation>Cliquez pour afficher uniquement les mods actifs absents de la dernière sauvegarde</translation>
     </message>
     <message>
         <source>{padding}{num} warning(s)</source>
@@ -3937,18 +3954,18 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>{padding}{count} new</source>
-        <translation>{padding} {count} Nouveau</translation>
+        <translation>{padding}{count} nouveau(x)</translation>
     </message>
 </context>
 <context>
     <name>ModsPanelController</name>
     <message>
         <source>Confirm Resetting Warning Toggles</source>
-        <translation>Confirmer la réinitialisation des bascules d'avertissement</translation>
+        <translation>Confirmer la réinitialisation des avertissements masqués</translation>
     </message>
     <message>
         <source>Are you sure you want to reset all warning/error toggles?</source>
-        <translation>Êtes-vous sûr de vouloir réinitialiser tous les boutons d'avertissement/d'erreur ?</translation>
+        <translation>Êtes-vous sûr-e de vouloir réinitialiser tous les avertissements/erreurs masqués ?</translation>
     </message>
     <message>
         <source>Reset All</source>
@@ -3960,30 +3977,30 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Confirm Resetting Mod Colors</source>
-        <translation>Confirmer la réinitialisation des couleurs du module</translation>
+        <translation>Confirmer la réinitialisation des couleurs des mods</translation>
     </message>
     <message>
         <source>Are you sure you want to reset all mod colors?</source>
-        <translation>Êtes-vous sûr de vouloir réinitialiser toutes les couleurs du mod ?</translation>
+        <translation>Êtes-vous sûr-e de vouloir réinitialiser les couleurs de tous les mods ?</translation>
     </message>
 </context>
 <context>
     <name>PlayerLogTab</name>
     <message>
         <source>File Info</source>
-        <translation>Informations sur le dossier</translation>
+        <translation>Informations sur le fichier</translation>
     </message>
     <message>
         <source>Path:</source>
-        <translation>Chemin:</translation>
+        <translation>Chemin :</translation>
     </message>
     <message>
         <source>Size:</source>
-        <translation>Taille:</translation>
+        <translation>Taille :</translation>
     </message>
     <message>
         <source>Modified:</source>
-        <translation>Modifié:</translation>
+        <translation>Modifié :</translation>
     </message>
     <message>
         <source>Statistics</source>
@@ -3991,47 +4008,47 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Loading file... %p%</source>
-        <translation>Chargement du fichier... %p%</translation>
+        <translation>Chargement du fichier… %p%</translation>
     </message>
     <message>
         <source>Total Lines: {total_lines}</source>
-        <translation>Total Lignes:  {total_lines}</translation>
+        <translation>Nombre de lignes : {total_lines}</translation>
     </message>
     <message>
         <source>Infos: {infos}</source>
-        <translation>Infos: {infos}</translation>
+        <translation>Infos : {infos}</translation>
     </message>
     <message>
         <source>Keybinds: {keybinds}</source>
-        <translation>Keybinds: {keybinds}</translation>
+        <translation>Raccourcis clavier : {keybinds}</translation>
     </message>
     <message>
         <source>Mod Issues: {mod_issues}</source>
-        <translation>Problèmes de mod: {mod_issues}</translation>
+        <translation>Problèmes de mods : {mod_issues}</translation>
     </message>
     <message>
         <source>Warnings: {warnings}</source>
-        <translation>Avertissements:  {warnings}</translation>
+        <translation>Avertissements : {warnings}</translation>
     </message>
     <message>
         <source>Errors: {errors}</source>
-        <translation>Erreurs:  {errors}</translation>
+        <translation>Erreurs : {errors}</translation>
     </message>
     <message>
         <source>Exceptions: {exceptions}</source>
-        <translation>Exceptions:  {exceptions}</translation>
+        <translation>Exceptions : {exceptions}</translation>
     </message>
     <message>
         <source>All Issues: {all_issues}</source>
-        <translation>Tous les problèmes: {all_issues}</translation>
+        <translation>Tous les problèmes : {all_issues}</translation>
     </message>
     <message>
         <source>Auto Load Game Log on Startup</source>
-        <translation>Le jeu du jeu de chargement automatique au démarrage</translation>
+        <translation>Charger automatiquement le journal du jeu au démarrage</translation>
     </message>
     <message>
         <source>If checked, the Game log will be loaded automatically on startup.</source>
-        <translation>S'il est vérifié, le journal des jeux sera chargé automatiquement au démarrage.</translation>
+        <translation>Si cette case est cochée, le journal du jeu sera chargé automatiquement au démarrage.</translation>
     </message>
     <message>
         <source>Enable Real-Time Log Monitoring</source>
@@ -4055,35 +4072,35 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Load Game Log</source>
-        <translation>Journal des jeux de chargement</translation>
+        <translation>Charger le journal du jeu</translation>
     </message>
     <message>
         <source>Loads the game's Player.log file.</source>
-        <translation>Charge le fichier Plate-Log.log du jeu.</translation>
+        <translation>Charge le fichier Player.log du jeu.</translation>
     </message>
     <message>
         <source>Load Log from File</source>
-        <translation>Chargez le journal à partir du fichier</translation>
+        <translation>Charger un journal depuis un fichier</translation>
     </message>
     <message>
         <source>Open a file dialog to select a log file</source>
-        <translation>Ouvrez une boîte de dialogue de fichier pour sélectionner un fichier journal</translation>
+        <translation>Ouvre une boîte de dialogue pour sélectionner un fichier journal</translation>
     </message>
     <message>
         <source>Load Log from Link</source>
-        <translation>Chargez le journal à partir du lien</translation>
+        <translation>Charger un journal depuis un lien</translation>
     </message>
     <message>
         <source>Load log content from a URL</source>
-        <translation>Chargez le contenu du journal d'une URL</translation>
+        <translation>Charge le contenu d'un journal depuis une URL</translation>
     </message>
     <message>
         <source>Search and Filter</source>
-        <translation>Recherche et filtre</translation>
+        <translation>Recherche et filtres</translation>
     </message>
     <message>
         <source>Search log entries...</source>
-        <translation>Rechercher les entrées du journal ...</translation>
+        <translation>Rechercher dans le journal…</translation>
     </message>
     <message>
         <source>All Entries</source>
@@ -4095,11 +4112,11 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Keybinds Only</source>
-        <translation>KeyBinds uniquement</translation>
+        <translation>Raccourcis clavier uniquement</translation>
     </message>
     <message>
         <source>Mod Issues</source>
-        <translation>Problèmes de mod</translation>
+        <translation>Problèmes de mods</translation>
     </message>
     <message>
         <source>Warnings Only</source>
@@ -4119,15 +4136,15 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Filter by mod name...</source>
-        <translation>Filtre par nom de mod ...</translation>
+        <translation>Filtrer par nom de mod…</translation>
     </message>
     <message>
         <source>Highlight Color</source>
-        <translation>Couleur en surbrillance</translation>
+        <translation>Couleur de surbrillance</translation>
     </message>
     <message>
         <source>Pick color for search and navigation highlighting</source>
-        <translation>Choisissez la couleur de la recherche et de la navigation en surbrillance</translation>
+        <translation>Choisir la couleur de surbrillance pour la recherche et la navigation</translation>
     </message>
     <message>
         <source>Previous</source>
@@ -4143,87 +4160,87 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Scroll to End</source>
-        <translation>Faites défiler pour se terminer</translation>
+        <translation>Aller à la fin</translation>
     </message>
     <message>
         <source>Scroll to the end of the log display</source>
-        <translation>Faites défiler jusqu'à la fin de l'écran du journal</translation>
+        <translation>Aller à la fin du journal affiché</translation>
     </message>
     <message>
         <source>Reading file... %p%</source>
-        <translation>Lecture du fichier... %p%</translation>
+        <translation>Lecture du fichier… %p%</translation>
     </message>
     <message>
         <source>Path: Loaded from URL: {url}</source>
-        <translation>Chemin: chargé de l'URL:  {url}</translation>
+        <translation>Chemin : chargé depuis l'URL : {url}</translation>
     </message>
     <message>
         <source>Path: Loaded from URL</source>
-        <translation>Chemin: chargé de l'URL</translation>
+        <translation>Chemin : chargé depuis une URL</translation>
     </message>
     <message>
         <source>Size: {size:,} bytes</source>
-        <translation>Taille:  octets {size:,}</translation>
+        <translation>Taille : {size:,} octets</translation>
     </message>
     <message>
         <source>Modified: N/A</source>
-        <translation>Modifié: n / a</translation>
+        <translation>Modifié : N/A</translation>
     </message>
     <message>
         <source>Path: N/A</source>
-        <translation>Chemin: N / A</translation>
+        <translation>Chemin : N/A</translation>
     </message>
     <message>
         <source>Size: N/A</source>
-        <translation>Taille: N / A</translation>
+        <translation>Taille : N/A</translation>
     </message>
     <message>
         <source>Player log file not found.</source>
-        <translation>Fichier journal des joueurs introuvable.</translation>
+        <translation>Fichier journal du joueur introuvable.</translation>
     </message>
     <message>
         <source>Reading log from URL... %p%</source>
-        <translation>Lecture du journal à partir de l'URL... %p%</translation>
+        <translation>Lecture du journal depuis l'URL… %p%</translation>
     </message>
     <message>
         <source>Enter URL:</source>
-        <translation>Entrez l'URL:</translation>
+        <translation>Entrez une URL :</translation>
     </message>
     <message>
         <source>Log loaded successfully from URL</source>
-        <translation>Journal chargé avec succès à partir de l'URL</translation>
+        <translation>Journal chargé avec succès depuis l'URL</translation>
     </message>
     <message>
         <source>Failed to load log from URL</source>
-        <translation>Échec de chargement du journal de l'URL</translation>
+        <translation>Échec du chargement du journal depuis l'URL</translation>
     </message>
     <message>
         <source>Failed due to error: {error}</source>
-        <translation>Échec en raison de l'erreur:  {error}</translation>
+        <translation>Échec dû à l'erreur : {error}</translation>
     </message>
     <message>
         <source>Path: {path_str}</source>
-        <translation>Chemin: {path_str}</translation>
+        <translation>Chemin : {path_str}</translation>
     </message>
     <message>
         <source>Size: {size_str}</source>
-        <translation>Taille: {size_str}</translation>
+        <translation>Taille : {size_str}</translation>
     </message>
     <message>
         <source>Modified: {modified_str}</source>
-        <translation>Modified:  {modified_str}</translation>
+        <translation>Modifié : {modified_str}</translation>
     </message>
     <message>
         <source>Info</source>
-        <translation>Informations</translation>
+        <translation>Info</translation>
     </message>
     <message>
         <source>Keybind</source>
-        <translation>Bind</translation>
+        <translation>Raccourci clavier</translation>
     </message>
     <message>
         <source>Mod_issue</source>
-        <translation>Mod_issue</translation>
+        <translation>Problème de mod</translation>
     </message>
     <message>
         <source>Warning</source>
@@ -4239,43 +4256,43 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Jump to previous {lower} entry</source>
-        <translation>Sautez à l'entrée  {lower}</translation>
+        <translation>Aller à l'entrée précédente : {lower}</translation>
     </message>
     <message>
         <source>Jump to next {lower} entry</source>
-        <translation>Sautez à la prochaine entrée  {lower}</translation>
+        <translation>Aller à l'entrée suivante : {lower}</translation>
     </message>
     <message>
         <source>Total Lines: 0</source>
-        <translation>Lignes totales: 0</translation>
+        <translation>Nombre de lignes : 0</translation>
     </message>
     <message>
         <source>Infos: 0</source>
-        <translation>Infos: 0</translation>
+        <translation>Infos : 0</translation>
     </message>
     <message>
         <source>Keybinds: 0</source>
-        <translation>KeyBinds: 0</translation>
+        <translation>Raccourcis clavier : 0</translation>
     </message>
     <message>
         <source>Mod Issues: 0</source>
-        <translation>Problèmes de mod: 0</translation>
+        <translation>Problèmes de mods : 0</translation>
     </message>
     <message>
         <source>Warnings: 0</source>
-        <translation>Avertissements: 0</translation>
+        <translation>Avertissements : 0</translation>
     </message>
     <message>
         <source>Errors: 0</source>
-        <translation>Erreurs: 0</translation>
+        <translation>Erreurs : 0</translation>
     </message>
     <message>
         <source>Exceptions: 0</source>
-        <translation>Exceptions: 0</translation>
+        <translation>Exceptions : 0</translation>
     </message>
     <message>
         <source>All Issues: 0</source>
-        <translation>Tous les problèmes: 0</translation>
+        <translation>Tous les problèmes : 0</translation>
     </message>
     <message>
         <source>Controls</source>
@@ -4290,53 +4307,53 @@ Alternative Dependencies:</source>
     <name>Rentry Auth Code Not Found </name>
     <message>
         <source>RimSort can work without rentry auth code. But To enable full functionality of renry.co you need to email support@rentry.co and request an auth code. Then paste it into Settings -&gt; Advanced -&gt; Rentry Auth.</source>
-        <translation>Rimsort peut fonctionner sans code Auth Rentry. Mais pour activer la pleine fonctionnalité de Renry.co, vous devez envoyer un e-mail à support@rentry.co et demander un code d'automne. Ensuite, collez-le en paramètres -&gt; Advanced -&gt; Rentry Auth.</translation>
+        <translation>RimSort peut fonctionner sans code d'authentification Rentry. Mais pour activer toutes les fonctionnalités de Rentry.co, vous devez envoyer un e-mail à support@rentry.co pour demander un code d'authentification. Collez-le ensuite dans Paramètres -&gt; Avancé -&gt; Authentification Rentry.</translation>
     </message>
 </context>
 <context>
     <name>RentryError</name>
     <message>
         <source>Failed to fetch Rentry Content</source>
-        <translation>Échec de l'obtention du contenu de la location</translation>
+        <translation>Échec de la récupération du contenu Rentry</translation>
     </message>
     <message>
         <source>Rentry returned status code: {code}</source>
-        <translation>Code d'état renvoyé Rentry: {code}</translation>
+        <translation>Rentry a renvoyé le code d'état : {code}</translation>
     </message>
     <message>
         <source>RimSort failed to fetch the content from the provided Rentry link. This may be due to an invalid link, your internet connection, or Rentry.co being down. It may also be the result of a captcha. Please try again later.</source>
-        <translation>Rimsort n'a pas réussi à récupérer le contenu de la liaison de location fournie. Cela peut être dû à un lien non valide, à votre connexion Internet ou à Rentry.co en panne. Cela peut également être le résultat d'un captcha. Veuillez réessayer plus tard.</translation>
+        <translation>RimSort n'a pas réussi à récupérer le contenu du lien Rentry fourni. Cela peut être dû à un lien invalide, à votre connexion Internet ou à une panne de Rentry.co. Cela peut également être causé par un captcha. Veuillez réessayer plus tard.</translation>
     </message>
     <message>
         <source>Network Error</source>
-        <translation>Erreur de réseau</translation>
+        <translation>Erreur réseau</translation>
     </message>
     <message>
         <source>Network error occurred while processing Rentry, Please check your internet connection.</source>
-        <translation>L'erreur de réseau s'est produite lors du traitement de la location, veuillez vérifier votre connexion Internet.</translation>
+        <translation>Une erreur réseau s'est produite lors du traitement de Rentry. Veuillez vérifier votre connexion Internet.</translation>
     </message>
     <message>
         <source>Rentry Auth Code Not Found</source>
-        <translation>Code de l'authentification Rentry introuvable</translation>
+        <translation>Code d'authentification Rentry introuvable</translation>
     </message>
 </context>
 <context>
     <name>RentryImport</name>
     <message>
         <source>Enter Rentry.co link</source>
-        <translation>Entrez le lien Rentry.co</translation>
+        <translation>Entrez un lien Rentry.co</translation>
     </message>
     <message>
         <source>Enter the Rentry.co link:</source>
-        <translation>Entrez le lien Rentry.co:</translation>
+        <translation>Entrez le lien Rentry.co :</translation>
     </message>
     <message>
         <source>Invalid Rentry Link</source>
-        <translation>Lien de location non valide</translation>
+        <translation>Lien Rentry invalide</translation>
     </message>
     <message>
         <source>Invalid Rentry link, Please enter a valid Rentry link.</source>
-        <translation>Lien de location non valide, veuillez saisir un lien de location valide.</translation>
+        <translation>Lien Rentry invalide. Veuillez saisir un lien Rentry valide.</translation>
     </message>
     <message>
         <source>Error</source>
@@ -4344,7 +4361,7 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>An error occurred: {e}</source>
-        <translation>Une erreur s'est produite: {e}</translation>
+        <translation>Une erreur s'est produite : {e}</translation>
     </message>
 </context>
 <context>
@@ -4355,14 +4372,14 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>An error occurred: {e}</source>
-        <translation>Une erreur s'est produite: {e}</translation>
+        <translation>Une erreur s'est produite : {e}</translation>
     </message>
 </context>
 <context>
     <name>RimSort</name>
     <message>
         <source>RimSort Already Running</source>
-        <translation>RimSort déjà en cours d'exécution</translation>
+        <translation>RimSort est déjà en cours d'exécution</translation>
     </message>
     <message>
         <source>Another instance of RimSort is already running.</source>
@@ -4381,31 +4398,31 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>About.xml (loadAfter)</source>
-        <translation>À propos de.xml (Loadafter)</translation>
+        <translation>About.xml (loadAfter)</translation>
     </message>
     <message>
         <source>About.xml (loadBefore)</source>
-        <translation>À propos de.xml (LoadBefore)</translation>
+        <translation>About.xml (loadBefore)</translation>
     </message>
     <message>
         <source>Community Rules (loadAfter)</source>
-        <translation>Règles de la communauté (Loadafter)</translation>
+        <translation>Règles communautaires (loadAfter)</translation>
     </message>
     <message>
         <source>Community Rules (loadBefore)</source>
-        <translation>Règles de la communauté (LoadBefore)</translation>
+        <translation>Règles communautaires (loadBefore)</translation>
     </message>
     <message>
         <source>Force load at bottom of list</source>
-        <translation>Force la charge en bas de la liste</translation>
+        <translation>Forcer le chargement en bas de la liste</translation>
     </message>
     <message>
         <source>User Rules (loadAfter)</source>
-        <translation>Règles de l'utilisateur (Loadafter)</translation>
+        <translation>Règles utilisateur (loadAfter)</translation>
     </message>
     <message>
         <source>User Rules (loadBefore)</source>
-        <translation>Règles de l'utilisateur (LoadBefore)</translation>
+        <translation>Règles utilisateur (loadBefore)</translation>
     </message>
     <message>
         <source>Name</source>
@@ -4413,11 +4430,11 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>PackageId</source>
-        <translation>Package</translation>
+        <translation>PackageId</translation>
     </message>
     <message>
         <source>Rule source</source>
-        <translation>Source de règle</translation>
+        <translation>Source de la règle</translation>
     </message>
     <message>
         <source>Rule type</source>
@@ -4429,11 +4446,11 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Save rules to communityRules.json</source>
-        <translation>Économisez des règles sur CommunityRules.json</translation>
+        <translation>Enregistrer les règles dans communityRules.json</translation>
     </message>
     <message>
         <source>Save rules to userRules.json</source>
-        <translation>Enregistrer les règles sur userrules.json</translation>
+        <translation>Enregistrer les règles dans userRules.json</translation>
     </message>
     <message>
         <source>Search mods by name</source>
@@ -4449,25 +4466,25 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Tried to add duplicate rule.</source>
-        <translation>J'ai essayé d'ajouter une règle en double.</translation>
+        <translation>Tentative d'ajout d'une règle en double.</translation>
     </message>
     <message>
         <source>Skipping creation of duplicate rule!</source>
-        <translation>Sauter la création d'une règle en double!</translation>
+        <translation>La création de la règle en double a été ignorée !</translation>
     </message>
     <message>
         <source>Enter comment</source>
-        <translation>Entrez le commentaire</translation>
+        <translation>Entrez un commentaire</translation>
     </message>
     <message>
         <source>Enter a comment to annotate why this rule exists.
                       This is useful for your own records, as well as others.</source>
-        <translation>Entrez un commentaire pour annoter pourquoi cette règle existe.
-                      Ceci est utile pour vos propres dossiers, ainsi que pour les autres.</translation>
+        <translation>Entrez un commentaire pour expliquer pourquoi cette règle existe.
+                      Cela est utile pour vous, ainsi que pour les autres.</translation>
     </message>
     <message>
         <source>Rules from mods's About.xml cannot be modified. Only 'Community Rules' and 'User Rules' are allowed.</source>
-        <translation>Les règles des mods à propos de.xml ne peuvent pas être modifiées. Seules les «règles de la communauté» et les «règles des utilisateurs» sont autorisées.</translation>
+        <translation>Les règles provenant du fichier About.xml des mods ne peuvent pas être modifiées. Seules les « Règles communautaires » et les « Règles utilisateur » peuvent l'être.</translation>
     </message>
     <message>
         <source>Rules can be Modified.</source>
@@ -4475,11 +4492,11 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Enter a comment to annotate why this rule exists.This is useful for your own records, as well as others.</source>
-        <translation>Entrez un commentaire pour annoter pourquoi cette règle existe. C'est utile pour vos propres dossiers, ainsi que pour d'autres.</translation>
+        <translation>Entrez un commentaire pour expliquer pourquoi cette règle existe. Cela est utile pour vous, ainsi que pour les autres.</translation>
     </message>
     <message>
         <source>Enter a comment to annotate why this rule exists. This is useful for your own records, as well as others.</source>
-        <translation>Entrez un commentaire pour annoter pourquoi cette règle existe. Ceci est utile pour vos propres dossiers, ainsi que pour les autres.</translation>
+        <translation>Entrez un commentaire pour expliquer pourquoi cette règle existe. Cela est utile pour vous, ainsi que pour les autres.</translation>
     </message>
     <message>
         <source>Remove this rule</source>
@@ -4487,66 +4504,66 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Editing rules for: {name}</source>
-        <translation>Édition de règles pour:  {name}</translation>
+        <translation>Modification des règles pour : {name}</translation>
     </message>
     <message>
         <source>Show About.xml rules</source>
-        <translation>Montrer les règles.xml</translation>
+        <translation>Afficher les règles d'About.xml</translation>
     </message>
     <message>
         <source>Edit Community Rules</source>
-        <translation>Modifier les règles de la communauté</translation>
+        <translation>Modifier les règles communautaires</translation>
     </message>
     <message>
         <source>Edit User Rules</source>
-        <translation>Modifier les règles des utilisateurs</translation>
+        <translation>Modifier les règles utilisateur</translation>
     </message>
     <message>
         <source>Hide About.xml rules</source>
-        <translation>Masquer les règles de.xml</translation>
+        <translation>Masquer les règles d'About.xml</translation>
     </message>
     <message>
         <source>Lock Community Rules</source>
-        <translation>Verrouiller les règles de la communauté</translation>
+        <translation>Verrouiller les règles communautaires</translation>
     </message>
     <message>
         <source>Lock User Rules</source>
-        <translation>Verrouiller les règles des utilisateurs</translation>
+        <translation>Verrouiller les règles utilisateur</translation>
     </message>
     <message>
         <source>Open this mod in the editor</source>
-        <translation>Ouvrez ce mod dans l'éditeur</translation>
+        <translation>Ouvrir ce mod dans l'éditeur</translation>
     </message>
     <message>
         <source>About.xml (incompatibilitiesWith)</source>
-        <translation>À propos de.xml (incompatibilités avec)</translation>
+        <translation>About.xml (incompatibilitiesWith)</translation>
     </message>
     <message>
         <source>Community Rules (incompatibilitiesWith)</source>
-        <translation>Règles de la communauté (incompatibilités avec)</translation>
+        <translation>Règles communautaires (incompatibilitiesWith)</translation>
     </message>
     <message>
         <source>User Rules (incompatibilitiesWith)</source>
-        <translation>Règles utilisateur (incompatibilités avec)</translation>
+        <translation>Règles utilisateur (incompatibilitiesWith)</translation>
     </message>
     <message>
         <source>Force load at top of list</source>
-        <translation>Force la charge en haut de la liste</translation>
+        <translation>Forcer le chargement en haut de la liste</translation>
     </message>
 </context>
 <context>
     <name>RunnerPanel</name>
     <message>
         <source>Clear the text currently displayed by the runner</source>
-        <translation>Effacer le texte actuellement affiché par le coureur</translation>
+        <translation>Effacer le texte actuellement affiché par le runner</translation>
     </message>
     <message>
         <source>Re-run the process last used by the runner</source>
-        <translation>Re-piste le processus utilisé pour la dernière fois par le coureur</translation>
+        <translation>Relancer le dernier processus utilisé par le runner</translation>
     </message>
     <message>
         <source>Kill a process currently being executed by the runner</source>
-        <translation>Tuez un processus actuellement exécuté par le coureur</translation>
+        <translation>Arrêter le processus en cours d'exécution par le runner</translation>
     </message>
     <message>
         <source>Save the current output to a file</source>
@@ -4554,54 +4571,54 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Save Runner Output</source>
-        <translation>Enregistrer la sortie du coureur</translation>
+        <translation>Enregistrer la sortie du runner</translation>
     </message>
     <message>
         <source>Text files (*.txt)</source>
-        <translation>Fichiers texte (* .txt)</translation>
+        <translation>Fichiers texte (*.txt)</translation>
     </message>
     <message>
         <source>SteamCMD downloader</source>
-        <translation>Téléchargeur Steamcmd</translation>
+        <translation>Outil de téléchargement SteamCMD</translation>
     </message>
     <message>
         <source>SteamCMD failed to download mod(s)! Would you like to retry download of the mods that failed?&lt;br&gt;&lt;br&gt;Click 'Show Details' to see a list of mods that failed.</source>
-        <translation>SteamCMD n'a pas réussi à télécharger les mods ! Souhaitez-vous réessayer de télécharger les mods qui ont échoué ?&lt;br&gt;&lt;br&gt;Cliquez sur « Afficher les détails » pour voir une liste des mods qui ont échoué.</translation>
+        <translation>SteamCMD n'a pas réussi à télécharger certains mods ! Souhaitez-vous réessayer de télécharger les mods qui ont échoué ?&lt;br&gt;&lt;br&gt;Cliquez sur « Afficher les détails » pour voir la liste des mods qui ont échoué.</translation>
     </message>
     <message>
         <source>Process Complete</source>
-        <translation>Processus complet</translation>
+        <translation>Processus terminé</translation>
     </message>
     <message>
         <source>Process complete, you can close the window.</source>
-        <translation>Processus complet, vous pouvez fermer la fenêtre.</translation>
+        <translation>Processus terminé, vous pouvez fermer la fenêtre.</translation>
     </message>
     <message>
         <source>Close Window</source>
-        <translation>Fermeture</translation>
+        <translation>Fermer la fenêtre</translation>
     </message>
     <message>
         <source>Ok</source>
-        <translation>D'accord</translation>
+        <translation>Ok</translation>
     </message>
     <message>
         <source>SteamCMD Downloader Login error</source>
-        <translation>Erreur de connexion à téléchargeur SteamCMD</translation>
+        <translation>Erreur de connexion de l'outil de téléchargement SteamCMD</translation>
     </message>
     <message>
         <source>SteamCMD reported a login error. Please ensure you are connected to internet and steamcmd is not blocked by your firewall.</source>
-        <translation>SteamCMD a signalé une erreur de connexion. Veuillez vous assurer que vous êtes connecté à Internet et SteamCMD n'est pas bloqué par votre pare-feu.</translation>
+        <translation>SteamCMD a signalé une erreur de connexion. Veuillez vous assurer que vous êtes connecté-e à Internet et que SteamCMD n'est pas bloqué par votre pare-feu.</translation>
     </message>
 </context>
 <context>
     <name>SearchWorker</name>
     <message>
         <source>Searching in: {root_path}</source>
-        <translation>Recherche dans: {root_path}</translation>
+        <translation>Recherche dans : {root_path}</translation>
     </message>
     <message>
         <source>Search complete</source>
-        <translation>Recherche complète</translation>
+        <translation>Recherche terminée</translation>
     </message>
 </context>
 <context>
@@ -4616,7 +4633,7 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Proceed</source>
-        <translation>Procéder</translation>
+        <translation>Continuer</translation>
     </message>
     <message>
         <source>Exit RimSort</source>
@@ -4636,15 +4653,15 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>RimSort found a backup at {backup_path}. Do you want to attempt to recover your settings from this backup?</source>
-        <translation>RimSort a trouvé une sauvegarde sur {backup_path}. Voulez-vous tenter de récupérer vos paramètres à partir de cette sauvegarde ?</translation>
+        <translation>RimSort a trouvé une sauvegarde dans {backup_path}. Voulez-vous tenter de récupérer vos paramètres à partir de cette sauvegarde ?</translation>
     </message>
     <message>
         <source>RimSort found an old backup at {backup_path}. Do you want to attempt to recover your settings from this backup?</source>
-        <translation>RimSort a trouvé une ancienne sauvegarde sur {backup_path}. Voulez-vous tenter de récupérer vos paramètres à partir de cette sauvegarde ?</translation>
+        <translation>RimSort a trouvé une ancienne sauvegarde dans {backup_path}. Voulez-vous tenter de récupérer vos paramètres à partir de cette sauvegarde ?</translation>
     </message>
     <message>
         <source>No backup file was found, RimSort will reset your settings to defaults.</source>
-        <translation>Aucun fichier de sauvegarde n'a été trouvé, RimSort réinitialisera vos paramètres par défaut.</translation>
+        <translation>Aucun fichier de sauvegarde n'a été trouvé, RimSort réinitialisera vos paramètres à leurs valeurs par défaut.</translation>
     </message>
 </context>
 <context>
@@ -4659,15 +4676,15 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Are you sure you want to reset all settings to their default values?</source>
-        <translation>Êtes-vous sûr de souhaiter réinitialiser tous les paramètres de leurs valeurs par défaut?</translation>
+        <translation>Êtes-vous sûr-e de vouloir réinitialiser tous les paramètres à leurs valeurs par défaut ?</translation>
     </message>
     <message>
         <source>The selected game folder does not contain a valid RimWorld executable.&lt;br&gt;&lt;br&gt;Please select a valid game location.&lt;br&gt;&lt;br&gt;Windows: RimWorld.exe, RimWorldWin64.exe or RimWorldWin.exe&lt;br&gt;&lt;br&gt;Mac: RimWorld.app or RimWorldMac.app&lt;br&gt;&lt;br&gt;Linux: RimWorld, RimWorldLinux64 or RimWorldLinux&lt;br&gt;&lt;br&gt;RimWorld.exe, RimWorldWin64.exe or RimWorldWin.exe for Windows builds on Linux</source>
-        <translation>Le dossier de jeu sélectionné ne contient pas d'exécutable RimWorld valide.&lt;br&gt;&lt;br&gt;Veuillez sélectionner un emplacement de jeu valide.&lt;br&gt;&lt;br&gt;Windows : RimWorld.exe, RimWorldWin64.exe ou RimWorldWin.exe&lt;br&gt;&lt;br&gt;Mac : RimWorld.app ou RimWorldMac.app&lt;br&gt;&lt;br&gt;Linux : RimWorld, RimWorldLinux64 ou RimWorldLinux&lt;br&gt;&lt;br&gt;RimWorld.exe, RimWorldWin64.exe ou RimWorldWin.exe pour Windows s'appuie sur Linux</translation>
+        <translation>Le dossier de jeu sélectionné ne contient pas d'exécutable RimWorld valide.&lt;br&gt;&lt;br&gt;Veuillez sélectionner un emplacement de jeu valide.&lt;br&gt;&lt;br&gt;Windows : RimWorld.exe, RimWorldWin64.exe ou RimWorldWin.exe&lt;br&gt;&lt;br&gt;Mac : RimWorld.app ou RimWorldMac.app&lt;br&gt;&lt;br&gt;Linux : RimWorld, RimWorldLinux64 ou RimWorldLinux&lt;br&gt;&lt;br&gt;RimWorld.exe, RimWorldWin64.exe ou RimWorldWin.exe pour les versions Windows sous Linux</translation>
     </message>
     <message>
         <source>The selected local mods folder location is not a valid directory.&lt;br&gt;&lt;br&gt;Please select a valid folder for local mods.&lt;br&gt;&lt;br&gt;The local mods folder should be the 'Mods' subfolder within the game content directory.</source>
-        <translation>L'emplacement du dossier des mods locaux sélectionné n'est pas un répertoire valide.&lt;br&gt;&lt;br&gt;Veuillez sélectionner un dossier valide pour les mods locaux.&lt;br&gt;&lt;br&gt;Le dossier des mods locaux doit être le sous-dossier « Mods » dans le répertoire de contenu du jeu.</translation>
+        <translation>L'emplacement sélectionné pour les mods locaux n'est pas un dossier valide.&lt;br&gt;&lt;br&gt;Veuillez sélectionner un dossier valide pour les mods locaux.&lt;br&gt;&lt;br&gt;Le dossier des mods locaux doit être le sous-dossier « Mods » dans le dossier du contenu du jeu.</translation>
     </message>
     <message>
         <source>Game content not found</source>
@@ -4679,11 +4696,11 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Version and mod discovery are incomplete. Check the game content paths.</source>
-        <translation>La découverte des versions et des mods est incomplète. Vérifiez les chemins du contenu du jeu.</translation>
+        <translation>La détection de la version et des mods est incomplète. Vérifiez les chemins du contenu du jeu.</translation>
     </message>
     <message>
         <source>The selected config folder is not a directory.&lt;br&gt;&lt;br&gt;Please select an existing config folder.</source>
-        <translation type="unfinished"></translation>
+        <translation>L'emplacement sélectionné pour la configuration n'est pas un dossier.&lt;br&gt;&lt;br&gt;Veuillez sélectionner un dossier de configuration existant.</translation>
     </message>
     <message>
         <source>Invalid Game Location</source>
@@ -4691,11 +4708,11 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Could not save the Save button blinking preference.</source>
-        <translation type="unfinished"></translation>
+        <translation>Impossible d'enregistrer la préférence de clignotement du bouton Enregistrer.</translation>
     </message>
     <message>
         <source>Invalid Local Mods Folder</source>
-        <translation>Dossier de modules locaux invalide</translation>
+        <translation>Dossier de mods locaux invalide</translation>
     </message>
     <message>
         <source>Invalid Config Folder</source>
@@ -4718,11 +4735,11 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>OK</source>
-        <translation>D'ACCORD</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <source>Locations</source>
-        <translation>Lieux</translation>
+        <translation>Emplacements</translation>
     </message>
     <message>
         <source>Clear All Locations</source>
@@ -4730,7 +4747,7 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Autodetect</source>
-        <translation>Automatiquement</translation>
+        <translation>Détection automatique</translation>
     </message>
     <message>
         <source>Open…</source>
@@ -4742,15 +4759,15 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Clear…</source>
-        <translation>Clair…</translation>
+        <translation>Effacer…</translation>
     </message>
     <message>
         <source>Launch game via Steam protocol (enables Steam overlay)</source>
-        <translation>Lancer le jeu via le protocole Steam (active la superposition Steam)</translation>
+        <translation>Lancer le jeu via le protocole Steam (active l'overlay Steam)</translation>
     </message>
     <message>
         <source>If enabled, RimSort will launch the game using the Steam protocol (steam://rungameid/294100) instead of directly running the executable. This enables the Steam overlay. Note: This requires Steam to be running and will ignore custom launch arguments.</source>
-        <translation>S'il est activé, RimSort lancera le jeu en utilisant le protocole Steam (steam://rungameid/294100) au lieu d'exécuter directement l'exécutable. Cela active la superposition Steam. Remarque : Cela nécessite que Steam soit en cours d'exécution et ignorera les arguments de lancement personnalisés.</translation>
+        <translation>Si cette option est activée, RimSort lancera le jeu en utilisant le protocole Steam (steam://rungameid/294100) au lieu de démarrer directement l'exécutable. Cela active l'overlay Steam. Remarque : Steam doit être en cours d'exécution et les arguments de lancement personnalisés seront ignorés.</translation>
     </message>
     <message>
         <source>Enter launch options using Steam-style syntax with optional %command% placeholder:
@@ -4772,13 +4789,13 @@ Alternative Dependencies:</source>
  NOTE: wrapper commands will be ignored on macOS
 
  NOTE: These arguments are ignored if 'Launch game via Steam protocol' is enabled</source>
-        <translation>Entrez les options de lancement en utilisant la syntaxe de style Steam avec l'espace réservé facultatif %command% :
+        <translation>Entrez les options de lancement en utilisant la syntaxe de Steam, avec %command% comme paramètre facultatif :
 
  Exemples de base (arguments du jeu uniquement) :
 
-   -fichier journal /tmp/log -popupwindow
+   -logfile /tmp/log -popupwindow
 
-   -savedatafolder=/chemin/vers/savedata
+   -savedatafolder=/path/to/savedata
 
  Exemples avancés (avec %command%, variables d'environnement, wrappers) :
 
@@ -4788,9 +4805,9 @@ Alternative Dependencies:</source>
 
    DXVK_HUD=1 mangohud %command% -popupwindow
 
- REMARQUE : les commandes du wrapper seront ignorées sur macOS
+ REMARQUE : les commandes de wrapper seront ignorées sur macOS
 
- REMARQUE : ces arguments sont ignorés si « Lancer le jeu via le protocole Steam » est activé.</translation>
+ REMARQUE : ces arguments sont ignorés si « Lancer le jeu via le protocole Steam » est activé</translation>
     </message>
     <message>
         <source>Databases</source>
@@ -4798,19 +4815,19 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>None</source>
-        <translation>Aucun</translation>
+        <translation>Aucune</translation>
     </message>
     <message>
         <source>No {none_lbl} will be used.</source>
-        <translation>Aucun  ne sera utilisé. {none_lbl}</translation>
+        <translation>Ne pas utiliser : {none_lbl}</translation>
     </message>
     <message>
         <source>GitHub</source>
-        <translation>Github</translation>
+        <translation>GitHub</translation>
     </message>
     <message>
         <source>Upload…</source>
-        <translation>Télécharger…</translation>
+        <translation>Uploader…</translation>
     </message>
     <message>
         <source>Download…</source>
@@ -4818,35 +4835,35 @@ Alternative Dependencies:</source>
     </message>
     <message>
         <source>Local File</source>
-        <translation>Dossier local</translation>
+        <translation>Fichier local</translation>
     </message>
     <message>
         <source>Community Rules database</source>
-        <translation>Base de données de règles communautaires</translation>
+        <translation>Base de données des règles communautaires</translation>
     </message>
     <message>
         <source>community rules database</source>
-        <translation>base de données de règles communautaires</translation>
+        <translation>base de données des règles communautaires</translation>
     </message>
     <message>
         <source>Steam Workshop database</source>
-        <translation>Base de données Steam Workshop</translation>
+        <translation>Base de données du Steam Workshop</translation>
     </message>
     <message>
         <source>Alphabetical sorting may produce incorrect results with complex mod lists. Topological sorting is recommended.</source>
-        <translation>Le tri alphabétique peut produire des résultats incorrects avec des listes de modules complexes. Un tri topologique est recommandé.</translation>
+        <translation>Le tri alphabétique peut produire des résultats incorrects avec des listes de mods complexes. Le tri topologique est recommandé.</translation>
     </message>
     <message>
         <source>(Deprecated — use Topological instead)</source>
-        <translation>(Obsolète – utilisez plutôt Topological)</translation>
+        <translation>(Obsolète — utilisez plutôt le tri topologique)</translation>
     </message>
     <message>
         <source>Mods you wish to update must be installed, as the initial DB is built including data from mods' About.xml files.</source>
-        <translation>Les mods que vous souhaitez mettre à jour doivent être installés, car la base de données initiale est construite, y compris les données des fichiers mods à propos de.xml.</translation>
+        <translation>Les mods que vous souhaitez mettre à jour doivent être installés, car la base de données initiale est construite à partir des données des fichiers About.xml des mods.</translation>
     </message>
     <message>
         <source>Mods to be updated don't have to be installed, as the initial DB is built by scraping the Steam Workshop.</source>
-        <translation>Les mods à mettre à jour ne doivent pas être installés, car la base de données initiale est construite en raclant l'atelier de vapeur.</translation>
+        <translation>Les mods à mettre à jour n'ont pas besoin d'être installés, car la base de données initiale est construite en parcourant le Steam Workshop.</translation>
     </message>
     <message>
         <source>Internal Tools</source>
@@ -4856,11 +4873,11 @@ Alternative Dependencies:</source>
         <source>Automatically clear the depot cache before downloading mods through SteamCMD.
 This may potentially prevent some issues with downloading mods such as download failures and deleted mods repopulating.</source>
         <translation>Effacer automatiquement le cache de dépôt avant de télécharger des mods via SteamCMD.
-Cela peut potentiellement empêcher certains problèmes de téléchargement de mods tels que les défaillances de téléchargement et les mods supprimés repeupler.</translation>
+Cela peut éviter certains problèmes de téléchargement de mods, tels que des échecs de téléchargement ou la réapparition de mods supprimés.</translation>
     </message>
     <message>
         <source>Clear the depot cache manually. This may be useful if you encounter issues with downloading mods through SteamCMD.</source>
-        <translation>Effacer le cache de dépôt manuellement. Cela peut être utile si vous rencontrez des problèmes avec le téléchargement des mods via SteamCMD.</translation>
+        <translation>Effacer manuellement le cache de dépôt. Cela peut être utile si vous rencontrez des problèmes lors du téléchargement de mods via SteamCMD.</translation>
     </message>
     <message>
         <source>Appearance</source>
@@ -4868,7 +4885,7 @@ Cela peut potentiellement empêcher certains problèmes de téléchargement de m
     </message>
     <message>
         <source>Disable Save button blinking</source>
-        <translation type="unfinished"></translation>
+        <translation>Désactiver le clignotement du bouton Enregistrer</translation>
     </message>
     <message>
         <source>To add your own theme / stylesheet 
@@ -4884,30 +4901,31 @@ Name of folder will be used as name of the theme and any invalid theme will be i
 </source>
         <translation>Pour ajouter votre propre thème / feuille de style 
 
-1) Créez un nouveau dossier dans le dossier «thèmes» dans votre dossier de configuration «Rimsort» 
-2) En utilisant le thème «Rimpy» par défaut, copiez-le dans le dossier que vous avez créé 
-3) Modifier le «style.qss» copié selon votre imagination 
-4) Démarrez «Rimsort» et sélectionnez votre thème dans Dropdown 
-5) Cliquez sur «OK» pour enregistrer les paramètres et appliquer le thème sélectionné 
+1) Créez un nouveau dossier dans le dossier 'themes' de votre dossier de configuration 'RimSort' 
+2) Copiez le thème par défaut 'RimPy' dans le dossier que vous avez créé 
+3) Modifiez le fichier 'style.qss' copié selon vos envies 
+4) Démarrez 'RimSort' et sélectionnez votre thème dans la liste déroulante 
+5) Cliquez sur 'OK' pour enregistrer les paramètres et appliquer le thème sélectionné 
 
-NOTE 
-Le nom du dossier sera utilisé comme nom du thème et tout thème non valide sera ignoré</translation>
+REMARQUE 
+Le nom du dossier sera utilisé comme nom du thème et tout thème invalide sera ignoré 
+</translation>
     </message>
     <message>
         <source>Enable this option to render Unity Rich Text in mod descriptions. Images will not be displayed.</source>
-        <translation>Activez cette option pour rendre un texte riche en unité en descriptions de mod. Les images ne seront pas affichées.</translation>
+        <translation>Activez cette option pour afficher le Rich Text Unity dans les descriptions des mods. Les images ne seront pas affichées.</translation>
     </message>
     <message>
         <source>"No Version Warning" Database</source>
-        <translation>Base de données "sans version"</translation>
+        <translation>Base de données « No Version Warning »</translation>
     </message>
     <message>
         <source>Use Default</source>
-        <translation>Utiliser par défaut</translation>
+        <translation>Utiliser la valeur par défaut</translation>
     </message>
     <message>
         <source>Leave empty to use default location</source>
-        <translation>Laisser vide pour utiliser l'emplacement par défaut</translation>
+        <translation>Laissez vide pour utiliser l'emplacement par défaut</translation>
     </message>
     <message>
         <source>Game Launch</source>
@@ -4915,19 +4933,19 @@ Le nom du dossier sera utilisé comme nom du thème et tout thème non valide se
     </message>
     <message>
         <source>Automatically backup saves on first daily launch</source>
-        <translation>Sauvegarde automatique des sauvegardes lors du premier lancement quotidien</translation>
+        <translation>Archiver automatiquement les sauvegardes au premier lancement de la journée</translation>
     </message>
     <message>
         <source>If enabled, RimSort will automatically backup saves on the first daily launch.</source>
-        <translation>S'il est activé, RimSort sauvegardera automatiquement les sauvegardes lors du premier lancement quotidien.</translation>
+        <translation>Si cette option est activée, RimSort archivera automatiquement les sauvegardes du jeu au premier lancement de la journée.</translation>
     </message>
     <message>
         <source>Number of backups to keep:</source>
-        <translation>Nombre de sauvegardes à conserver :</translation>
+        <translation>Nombre d'archives à conserver :</translation>
     </message>
     <message>
         <source>The number of backups to keep. Set to -1 to keep all backups, 0 to delete all.</source>
-        <translation>Le nombre de sauvegardes à conserver. Réglez sur -1 pour conserver toutes les sauvegardes, 0 pour tout supprimer.</translation>
+        <translation>Le nombre d'archives à conserver. Indiquez -1 pour toutes les conserver, 0 pour toutes les supprimer.</translation>
     </message>
     <message>
         <source>Number of saves to compress:</source>
@@ -4935,7 +4953,7 @@ Le nom du dossier sera utilisé comme nom du thème et tout thème non valide se
     </message>
     <message>
         <source>The number of recent saves to include in the backup. Set to -1 to compress all saves, 0 to compress none.</source>
-        <translation>Le nombre de sauvegardes récentes à inclure dans la sauvegarde. Réglez sur -1 pour compresser toutes les sauvegardes, 0 pour n'en compresser aucune.</translation>
+        <translation>Le nombre de sauvegardes récentes à inclure dans l'archive. Indiquez -1 pour compresser toutes les sauvegardes, 0 pour n'en compresser aucune.</translation>
     </message>
     <message>
         <source>URL</source>
@@ -4947,7 +4965,7 @@ Le nom du dossier sera utilisé comme nom du thème et tout thème non valide se
     </message>
     <message>
         <source>"Use This Instead" Database</source>
-        <translation>Base de données "Utilisez ceci à la place"</translation>
+        <translation>Base de données « Utiliser ceci à la place »</translation>
     </message>
     <message>
         <source>Sorting</source>
@@ -4955,19 +4973,19 @@ Le nom du dossier sera utilisé comme nom du thème et tout thème non valide se
     </message>
     <message>
         <source>Alphabetically</source>
-        <translation>Alphabétiquement</translation>
+        <translation>Alphabétique</translation>
     </message>
     <message>
         <source>Topologically</source>
-        <translation>Topologiquement</translation>
+        <translation>Topologique</translation>
     </message>
     <message>
         <source>Game location</source>
-        <translation>Lieu du jeu</translation>
+        <translation>Emplacement du jeu</translation>
     </message>
     <message>
         <source>Config location</source>
-        <translation>Emplacement de configuration</translation>
+        <translation>Emplacement de la configuration</translation>
     </message>
     <message>
         <source>Steam mods location</source>
@@ -4979,7 +4997,7 @@ Le nom du dossier sera utilisé comme nom du thème et tout thème non valide se
     </message>
     <message>
         <source>Instance folder location (optional)</source>
-        <translation>Emplacement du dossier d'instance (facultatif)</translation>
+        <translation>Emplacement du dossier de l'instance (facultatif)</translation>
     </message>
     <message>
         <source>Backup Settings</source>
@@ -4991,15 +5009,15 @@ Le nom du dossier sera utilisé comme nom du thème et tout thème non valide se
     </message>
     <message>
         <source>Mod list history</source>
-        <translation>Historique de la liste des modules</translation>
+        <translation>Historique des listes de mods</translation>
     </message>
     <message>
         <source>Save a snapshot of the mod list every time it is saved</source>
-        <translation>Enregistrez un instantané de la liste des mods à chaque fois qu'elle est enregistrée</translation>
+        <translation>Enregistrer un instantané de la liste de mods à chaque enregistrement</translation>
     </message>
     <message>
         <source>If enabled, RimSort writes a timestamped copy of the active and inactive mod lists on every save so you can compare them later (File → Mod List History…).</source>
-        <translation>S'il est activé, RimSort écrit une copie horodatée des listes de mods actives et inactives sur chaque sauvegarde afin que vous puissiez les comparer plus tard (Fichier → Historique de la liste de mods…).</translation>
+        <translation>Si cette option est activée, RimSort écrit une copie horodatée des listes de mods actifs et inactifs à chaque enregistrement afin que vous puissiez les comparer plus tard (Fichier → Historique des listes de mods…).</translation>
     </message>
     <message>
         <source>Number of snapshots to keep:</source>
@@ -5007,7 +5025,7 @@ Le nom du dossier sera utilisé comme nom du thème et tout thème non valide se
     </message>
     <message>
         <source>The number of mod list snapshots to keep. Set to -1 to keep all.</source>
-        <translation>Le nombre d'instantanés de liste de mods à conserver.Réglez sur -1 pour tout conserver.</translation>
+        <translation>Le nombre d'instantanés de la liste de mods à conserver. Indiquez -1 pour tous les conserver.</translation>
     </message>
     <message>
         <source>RimWorld Versions Database</source>
@@ -5015,7 +5033,7 @@ Le nom du dossier sera utilisé comme nom du thème et tout thème non valide se
     </message>
     <message>
         <source>Auxiliary Metadata DB deletion time limit in seconds. (Delete instantly 0, Never Delete -1)</source>
-        <translation>Délai de suppression de la base de données de métadonnées auxiliaires, en secondes. (Supprimer instantanément 0, ne jamais supprimer -1)</translation>
+        <translation>Délai de suppression de la base de données des métadonnées auxiliaires, en secondes. (0 : supprimer instantanément, -1 : ne jamais supprimer)</translation>
     </message>
     <message>
         <source>To enable editing of this time limit, enable the checkbox (Enable editing) on the right.
@@ -5023,11 +5041,11 @@ After a mod is deleted, this is the time we wait until this mod item is deleted 
 This Auxiliary DB contains info for mod colors, toggled warning, user notes etc.
 This basically preserves your mod coloring, user notes etc. for this many seconds after deletion.
 (This applies to deletion outside of RimSort too)</source>
-        <translation>Pour permettre la modification de ce délai, cochez la case (Activer la modification) à droite.
-Après la suppression d'un mod, c'est le temps que nous attendons jusqu'à ce que cet élément de mod soit supprimé de la base de données de métadonnées auxiliaires.
-Cette base de données auxiliaire contient des informations sur les couleurs des mods, les avertissements activés, les notes utilisateur, etc.
-Cela préserve essentiellement la coloration de votre mod, les notes de l'utilisateur, etc. pendant autant de secondes après la suppression.
-(Cela s'applique également à la suppression en dehors de RimSort)</translation>
+        <translation>Pour modifier ce délai, cochez la case (Activer la modification) à droite.
+Il s'agit du temps d'attente entre la suppression d'un mod et celle de ses données dans la base de données des métadonnées auxiliaires.
+Cette base de données contient les couleurs des mods, les avertissements masqués, les notes personnelles, etc.
+Ces informations sont donc conservées pendant ce nombre de secondes après la suppression du mod.
+(Cela s'applique également aux suppressions effectuées en dehors de RimSort)</translation>
     </message>
     <message>
         <source>Sorting Method</source>
@@ -5035,31 +5053,31 @@ Cela préserve essentiellement la coloration de votre mod, les notes de l'utilis
     </message>
     <message>
         <source>Dependencies Handling Behavior</source>
-        <translation>Comportement de gestion des dépendances</translation>
+        <translation>Gestion des dépendances</translation>
     </message>
     <message>
         <source>Use dependency rules for sorting.</source>
-        <translation>Utilisez des règles de dépendance pour le tri.</translation>
+        <translation>Utiliser les règles de dépendance pour le tri.</translation>
     </message>
     <message>
         <source>If enabled, also uses moddependencies as loadTheseBefore, and mods will be sorted such that dependencies are loaded before the dependent mod.</source>
-        <translation>S'il est activé, utilise également les moddeppenduces comme un chargement avant, et les mods seront triés de telle sorte que les dépendances soient chargées avant le mod dépendant.</translation>
+        <translation>Si cette option est activée, utilise également modDependencies comme loadTheseBefore : les mods seront triés de sorte que les dépendances soient chargées avant les mods qui en dépendent.</translation>
     </message>
     <message>
         <source>Prompt user to download dependencies when click in Sort</source>
-        <translation>Inviter l'utilisateur à télécharger les dépendances lorsque vous cliquez en tri</translation>
+        <translation>Proposer de télécharger les dépendances lors d'un clic sur Trier</translation>
     </message>
     <message>
         <source>XML Parsing Behavior</source>
-        <translation>Comportement d'analyse XML</translation>
+        <translation>Analyse XML</translation>
     </message>
     <message>
         <source>When enabled, *ByVersion tags take precedence over the base tags, 
 If a matching version tag exists but is empty, the base tag is ignored. 
 e.g.(modDependenciesByVersion, loadAfterByVersion, loadBeforeByVersion, incompatibleWithByVersion, descriptionsByVersion)</source>
-        <translation>Lorsqu'elles sont activées, les balises *ByVersion ont priorité sur les balises de base, 
+        <translation>Si cette option est activée, les balises *ByVersion ont priorité sur les balises de base. 
 Si une balise de version correspondante existe mais est vide, la balise de base est ignorée. 
-par exemple (modDependenciesByVersion,loadAfterByVersion,loadBeforeByVersion, incompatibleWithByVersion, descriptionsByVersion)</translation>
+Par exemple : (modDependenciesByVersion, loadAfterByVersion, loadBeforeByVersion, incompatibleWithByVersion, descriptionsByVersion)</translation>
     </message>
     <message>
         <source>Case-insensitive About.xml lookup</source>
@@ -5071,51 +5089,51 @@ Some mods use incorrect casing (e.g., about/about.xml) which breaks on
 case-sensitive filesystems (Linux). Per the RimWorld modding spec, the
 correct path is About/About.xml.
 See: https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</source>
-        <translation>Activez la recherche insensible à la casse pour About/About.xml.
-Certains mods utilisent une casse incorrecte (par exemple, about/about.xml) qui se casse
-systèmes de fichiers sensibles à la casse (Linux). Selon la spécification de modding RimWorld, le
+        <translation>Activer la recherche insensible à la casse pour About/About.xml.
+Certains mods utilisent une casse incorrecte (par exemple, about/about.xml), ce qui pose problème sur
+les systèmes de fichiers sensibles à la casse (Linux). Selon la spécification de modding de RimWorld,
 le chemin correct est About/About.xml.
 Voir : https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translation>
     </message>
     <message>
         <source>Mod list options</source>
-        <translation>Options de la liste de modules</translation>
+        <translation>Options de la liste de mods</translation>
     </message>
     <message>
         <source>Notifies to download mods that may be missing in the active modlist</source>
-        <translation>Notifie le téléchargement des mods qui peuvent manquer dans la liste de mods active</translation>
+        <translation>Propose de télécharger les mods qui peuvent manquer dans la liste des mods actifs</translation>
     </message>
     <message>
         <source>Notifies and displays the mods that have the same packageid</source>
-        <translation>Notifie et affiche les mods qui ont le même packageid</translation>
+        <translation>Signale et affiche les mods qui ont le même packageId</translation>
     </message>
     <message>
         <source>Show recently updated mods indicator</source>
-        <translation>Afficher l'indicateur de mods récemment mis à jour</translation>
+        <translation>Afficher l'indicateur des mods récemment mis à jour</translation>
     </message>
     <message>
         <source>Shows an icon on Steam Workshop mods that were updated within the configured number of days. The update time is refreshed when RimSort refreshes its metadata.</source>
-        <translation>Affiche une icône sur les mods Steam Workshop qui ont été mis à jour dans le nombre de jours configuré. L'heure de mise à jour est actualisée lorsque RimSort actualise ses métadonnées.</translation>
+        <translation>Affiche une icône sur les mods du Steam Workshop qui ont été mis à jour durant le nombre de jours configuré. La date de mise à jour est actualisée lorsque RimSort rafraîchit ses métadonnées.</translation>
     </message>
     <message>
         <source>Days to consider a mod recently updated:</source>
-        <translation>Jours pour considérer un mod récemment mis à jour :</translation>
+        <translation>Nombre de jours pendant lesquels un mod est considéré comme récemment mis à jour :</translation>
     </message>
     <message>
         <source>Show startup load time per mod</source>
-        <translation>Afficher le temps de chargement au démarrage par mod</translation>
+        <translation>Afficher le temps de chargement au démarrage de chaque mod</translation>
     </message>
     <message>
         <source>Shows each mod's game startup time, measured by the 'Loading Progress' mod. Requires that mod with its 'Track startup loading impact' setting enabled, and a saved startup impact report (StartupImpactData.xml in the RimWorld save data folder).</source>
-        <translation>Affiche le temps de démarrage du jeu de chaque mod, mesuré par le mod "Loading Progress". Nécessite ce mod avec son paramètre « Suivre l'impact du chargement au démarrage » activé et un rapport d'impact de démarrage enregistré (StartupImpactData.xml dans le dossier de données de sauvegarde de RimWorld).</translation>
+        <translation>Affiche le temps de chargement de chaque mod au démarrage du jeu, mesuré par le mod « Loading Progress ». Nécessite ce mod avec son paramètre « Track startup loading impact » activé, ainsi qu'un rapport enregistré de l'impact au démarrage (StartupImpactData.xml dans le dossier des données de sauvegarde de RimWorld).</translation>
     </message>
     <message>
         <source>Hides invalid mods, not recommended to enable</source>
-        <translation>Hides invalid mods, not recommended to enable</translation>
+        <translation>Masque les mods invalides. Il n'est pas recommandé d'activer cette option</translation>
     </message>
     <message>
         <source>Inactive Mods Sorting</source>
-        <translation>Tri des modules inactifs</translation>
+        <translation>Tri des mods inactifs</translation>
     </message>
     <message>
         <source>Save inactive mods sort state</source>
@@ -5123,7 +5141,7 @@ Voir : https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translati
     </message>
     <message>
         <source>DB Builder</source>
-        <translation>Db constructeur</translation>
+        <translation>Générateur de base de données</translation>
     </message>
     <message>
         <source>When building the database:</source>
@@ -5131,51 +5149,51 @@ Voir : https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translati
     </message>
     <message>
         <source>Get PublishedFileIDs from locally installed mods.</source>
-        <translation>Obtenez des fichiers publiés à partir de mods installés localement.</translation>
+        <translation>Obtenir les PublishedFileIDs à partir des mods installés localement.</translation>
     </message>
     <message>
         <source>Get PublishedFileIDs from the Steam Workshop.</source>
-        <translation>Obtenez des fichiers publiés de l'atelier Steam.</translation>
+        <translation>Obtenir les PublishedFileIDs à partir du Steam Workshop.</translation>
     </message>
     <message>
         <source>Query DLC dependency data with Steamworks API</source>
-        <translation>Requête les données de dépendance DLC avec l'API Steamworks</translation>
+        <translation>Récupérer les données de dépendance aux DLC via l'API Steamworks</translation>
     </message>
     <message>
         <source>Update database instead of overwriting</source>
-        <translation>Mettre à jour la base de données au lieu de l'écrasement</translation>
+        <translation>Mettre à jour la base de données au lieu de l'écraser</translation>
     </message>
     <message>
         <source>Steam API key:</source>
-        <translation>Clé de l'API Steam:</translation>
+        <translation>Clé Steam WebAPI :</translation>
     </message>
     <message>
         <source>Download all published Workshop mods via:</source>
-        <translation>Téléchargez tous les mods d'atelier publiés via:</translation>
+        <translation>Télécharger tous les mods publiés sur le Workshop via :</translation>
     </message>
     <message>
         <source>SteamCMD</source>
-        <translation>Steamcmd</translation>
+        <translation>SteamCMD</translation>
     </message>
     <message>
         <source>Steam</source>
-        <translation>Vapeur</translation>
+        <translation>Steam</translation>
     </message>
     <message>
         <source>Compare Databases</source>
-        <translation>Comparez les bases de données</translation>
+        <translation>Comparer les bases de données</translation>
     </message>
     <message>
         <source>Merge Databases</source>
-        <translation>Fusion des bases de données</translation>
+        <translation>Fusionner les bases de données</translation>
     </message>
     <message>
         <source>Build Database</source>
-        <translation>Créer une base de données</translation>
+        <translation>Construire la base de données</translation>
     </message>
     <message>
         <source>Database expiry in seconds for example, 604800 for 7 days. and 0 for no expiry.</source>
-        <translation>Expiration de la base de données en secondes, par exemple 604 800 pendant 7 jours. et 0 pour aucune expiration.</translation>
+        <translation>Expiration de la base de données en secondes. Par exemple, 604800 pour 7 jours et 0 pour aucune expiration.</translation>
     </message>
     <message>
         <source>Validate downloaded mods</source>
@@ -5191,35 +5209,35 @@ Voir : https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translati
     </message>
     <message>
         <source>Clear depot cache</source>
-        <translation>Cache de dépôt effacer</translation>
+        <translation>Effacer le cache de dépôt</translation>
     </message>
     <message>
         <source>Import .acf</source>
-        <translation>Importer .ACF</translation>
+        <translation>Importer le .acf</translation>
     </message>
     <message>
         <source>Delete .acf</source>
-        <translation>Supprimer .ACF</translation>
+        <translation>Supprimer le .acf</translation>
     </message>
     <message>
         <source>Install SteamCMD</source>
-        <translation>Installer Steamcmd</translation>
+        <translation>Installer SteamCMD</translation>
     </message>
     <message>
         <source>todds</source>
-        <translation>todds</translation>
+        <translation>ToDDS</translation>
     </message>
     <message>
         <source>Quality preset</source>
-        <translation>Qualité prédéfinie</translation>
+        <translation>Préréglage de qualité</translation>
     </message>
     <message>
         <source>Optimized - Recommended for RimWorld</source>
-        <translation>Optimisé - recommandé pour Rimworld</translation>
+        <translation>Optimisé - Recommandé pour RimWorld</translation>
     </message>
     <message>
         <source>If -p as in path is not specified, path from current active or all mods selection will be used.</source>
-        <translation>Si -p comme dans path n'est pas spécifié, le chemin de la sélection actuelle active ou de tous les mods sera utilisé.</translation>
+        <translation>Si -p (pour path) n'est pas spécifié, le chemin de la sélection actuelle (mods actifs ou tous les mods) sera utilisé.</translation>
     </message>
     <message>
         <source>When optimizing textures</source>
@@ -5235,7 +5253,7 @@ Voir : https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translati
     </message>
     <message>
         <source>Enable dry-run mode</source>
-        <translation>Activer le mode à sec</translation>
+        <translation>Activer le mode simulation (dry-run)</translation>
     </message>
     <message>
         <source>Overwrite existing optimized textures</source>
@@ -5243,7 +5261,7 @@ Voir : https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translati
     </message>
     <message>
         <source>Automatically run todds before launching the game</source>
-        <translation>Exécuter automatiquement Todds avant de lancer le jeu</translation>
+        <translation>Exécuter automatiquement todds avant de lancer le jeu</translation>
     </message>
     <message>
         <source>Text Editor command location</source>
@@ -5255,11 +5273,11 @@ Voir : https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translati
     </message>
     <message>
         <source>Enable to use theme / stylesheet instead of system Theme</source>
-        <translation>Activer d'utiliser le thème / la feuille de style au lieu du thème du système</translation>
+        <translation>Utiliser un thème / une feuille de style au lieu du thème du système</translation>
     </message>
     <message>
         <source>Open Theme Location</source>
-        <translation>Emplacement du thème ouvert</translation>
+        <translation>Ouvrir l'emplacement du thème</translation>
     </message>
     <message>
         <source>Font Settings</source>
@@ -5267,7 +5285,7 @@ Voir : https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translati
     </message>
     <message>
         <source>Font Family</source>
-        <translation>Famille de polices</translation>
+        <translation>Police</translation>
     </message>
     <message>
         <source>Font Size</source>
@@ -5283,27 +5301,27 @@ Voir : https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translati
     </message>
     <message>
         <source>Select Language (Restart required to apply changes)</source>
-        <translation>Sélectionnez la langue (redémarrer requise pour appliquer les modifications)</translation>
+        <translation>Sélectionnez la langue (redémarrage requis pour appliquer les changements)</translation>
     </message>
     <message>
         <source>RimSort restart required for some settings</source>
-        <translation>Redémarrage de RimSort requis pour certains paramètres</translation>
+        <translation>Certains paramètres nécessitent un redémarrage de RimSort</translation>
     </message>
     <message>
         <source>Constrain dialogues to main window monitor</source>
-        <translation>Contraindre les dialogues au moniteur de la fenêtre principale</translation>
+        <translation>Limiter les boîtes de dialogue à l'écran de la fenêtre principale</translation>
     </message>
     <message>
         <source>Main Window Launch State</source>
-        <translation>État de lancement de la fenêtre principale</translation>
+        <translation>État de la fenêtre principale au lancement</translation>
     </message>
     <message>
         <source>Browser Window Launch State</source>
-        <translation>État de lancement de la fenêtre du navigateur</translation>
+        <translation>État de la fenêtre du navigateur au lancement</translation>
     </message>
     <message>
         <source>Settings Window Launch State</source>
-        <translation>État de lancement de la fenêtre Paramètres</translation>
+        <translation>État de la fenêtre des paramètres au lancement</translation>
     </message>
     <message>
         <source>Custom Width:</source>
@@ -5319,23 +5337,23 @@ Voir : https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translati
     </message>
     <message>
         <source>Enable debug logging</source>
-        <translation>Activer la journalisation de débogage</translation>
+        <translation>Activer les journaux de débogage</translation>
     </message>
     <message>
         <source>Enable watchdog file monitor daemon</source>
-        <translation>Activer le moniteur de fichiers de surveillance</translation>
+        <translation>Activer la surveillance des fichiers (watchdog)</translation>
     </message>
     <message>
         <source>Hide invalid mods when filtering</source>
-        <translation>Masquer les mods non valides lors du filtrage</translation>
+        <translation>Masquer les mods invalides lors du filtrage</translation>
     </message>
     <message>
         <source>Show duplicate mods warning</source>
-        <translation>Afficher les mods en double avertissement</translation>
+        <translation>Afficher l'avertissement de doublons de mods</translation>
     </message>
     <message>
         <source>Check for mod updates on refresh</source>
-        <translation>Vérifiez les mises à jour du mod lors de rafraîchissement</translation>
+        <translation>Vérifier les mises à jour des mods lors du rafraîchissement</translation>
     </message>
     <message>
         <source>Enable Steam client integration</source>
@@ -5347,59 +5365,59 @@ Voir : https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translati
     </message>
     <message>
         <source>Render Unity Rich Text in mod descriptions</source>
-        <translation>Rendre un texte riche en unité dans les descriptions de mod</translation>
+        <translation>Afficher le Rich Text Unity dans les descriptions des mods</translation>
     </message>
     <message>
         <source>Update databases on startup</source>
-        <translation>Mettre à jour les bases de données sur le démarrage</translation>
+        <translation>Mettre à jour les bases de données au démarrage</translation>
     </message>
     <message>
         <source>Enable this option to automatically update enabled databases when RimSort starts. This will check for updates and download them if available.</source>
-        <translation>Activez cette option pour mettre à jour automatiquement les bases de données activées lorsque Rimsort démarre. Cela vérifiera les mises à jour et les téléchargera si disponible.</translation>
+        <translation>Activez cette option pour mettre à jour automatiquement les bases de données activées au démarrage de RimSort. Les mises à jour seront recherchées et téléchargées si elles sont disponibles.</translation>
     </message>
     <message>
         <source>Rentry Auth:</source>
-        <translation>Rentry Auth:</translation>
+        <translation>Authentification Rentry :</translation>
     </message>
     <message>
         <source>Obtain rentry auth code by emailing: support@rentry.co</source>
-        <translation>Obtenez le code Auth Rentry par e-mail: support@rentry.co</translation>
+        <translation>Obtenez un code d'authentification Rentry en écrivant à : support@rentry.co</translation>
     </message>
     <message>
         <source>GitHub username:</source>
-        <translation>Nom d'utilisateur GitHub:</translation>
+        <translation>Nom d'utilisateur GitHub :</translation>
     </message>
     <message>
         <source>GitHub personal access token:</source>
-        <translation>Jeton d'accès personnel GitHub:</translation>
+        <translation>Jeton d'accès personnel GitHub :</translation>
     </message>
     <message>
         <source>Edit Game Run Arguments:</source>
-        <translation>Modifier les arguments du jeu:</translation>
+        <translation>Modifier les arguments de lancement du jeu :</translation>
     </message>
     <message>
         <source>Should be like: C:\Program Files (x86)\Steam\steamapps\common\RimWorld</source>
-        <translation>Devrait être comme: C: \ Program Files (x86) \ Steam \ Steamapps \ Common \ Rimworld</translation>
+        <translation>Devrait ressembler à : C:\Program Files (x86)\Steam\steamapps\common\RimWorld</translation>
     </message>
     <message>
         <source>Should be like: C:\Users\UserName\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Config</source>
-        <translation>Devrait être comme: C: \ Users \ Username \ AppData \ Locallow \ Ludeon Studios \ Rimworld par Ludeon Studios \ Config</translation>
+        <translation>Devrait ressembler à : C:\Users\UserName\AppData\LocalLow\Ludeon Studios\RimWorld by Ludeon Studios\Config</translation>
     </message>
     <message>
         <source>Only if you use steam should be like: C:\Program Files (x86)\Steam\steamapps\workshop\content\294100</source>
-        <translation>Seulement si vous utilisez Steam devrait être comme: C: \ Program Files (x86) \ Steam \ Steamapps \ Workshop \ Content \ 294100</translation>
+        <translation>Uniquement si vous utilisez Steam, devrait ressembler à : C:\Program Files (x86)\Steam\steamapps\workshop\content\294100</translation>
     </message>
     <message>
         <source>should be like: C:\Program Files (x86)\Steam\steamapps\common\Rimworld\Mods</source>
-        <translation>devrait être comme: C: \ Program Files (x86) \ Steam \ Steamapps \ Common \ Rimworld \ MODS</translation>
+        <translation>Devrait ressembler à : C:\Program Files (x86)\Steam\steamapps\common\Rimworld\Mods</translation>
     </message>
     <message>
         <source>Enable editing</source>
-        <translation>Activer l'édition</translation>
+        <translation>Activer la modification</translation>
     </message>
     <message>
         <source>This enables the editing of the time limit for Aux Metadata DB data deletion.</source>
-        <translation>Cela permet l'édition de la limite de temps pour la suppression des données DB de métadonnées AUX.</translation>
+        <translation>Permet de modifier le délai de suppression des données de la base de données des métadonnées auxiliaires.</translation>
     </message>
     <message>
         <source>Delete before update</source>
@@ -5407,15 +5425,15 @@ Voir : https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translati
     </message>
     <message>
         <source>This is useful if you want to ensure clean mod updates.</source>
-        <translation>Ceci est utile si vous souhaitez assurer des mises à jour de mod Clean.</translation>
+        <translation>Ceci est utile si vous souhaitez garantir des mises à jour propres des mods.</translation>
     </message>
     <message>
         <source>Min is {MIN_SIZE} and Max is {MAX_SIZE}. Values outside this range will be reset to defaults.</source>
-        <translation>Min est  et max est . Les valeurs en dehors de cette plage seront réinitialisées aux valeurs par défaut. {MAX_SIZE} {MIN_SIZE}</translation>
+        <translation>Le minimum est {MIN_SIZE} et le maximum est {MAX_SIZE}. Les valeurs en dehors de cette plage seront réinitialisées aux valeurs par défaut.</translation>
     </message>
     <message>
         <source>Maximized</source>
-        <translation>Maximisé</translation>
+        <translation>Maximisée</translation>
     </message>
     <message>
         <source>Normal</source>
@@ -5427,23 +5445,23 @@ Voir : https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translati
     </message>
     <message>
         <source>Apply mod coloring to background instead of text</source>
-        <translation>Appliquer la coloration du mod sur l'arrière-plan au lieu du texte</translation>
+        <translation>Appliquer la couleur du mod à l'arrière-plan au lieu du texte</translation>
     </message>
     <message>
         <source>Compare mod lists with the recent save file</source>
-        <translation>Comparez les listes de mod avec le fichier de sauvegarde récent</translation>
+        <translation>Comparer les listes de mods avec le fichier de sauvegarde récent</translation>
     </message>
     <message>
         <source>Clear also moves DLC</source>
-        <translation>Clear déplace également le DLC</translation>
+        <translation>« Effacer » déplace également les DLC</translation>
     </message>
     <message>
         <source>Custom todds command</source>
-        <translation>Commande Todds personnalisée</translation>
+        <translation>Commande todds personnalisée</translation>
     </message>
     <message>
         <source>eg: {todds_example}</source>
-        <translation>par exemple: {todds_example}</translation>
+        <translation>par exemple : {todds_example}</translation>
     </message>
     <message>
         <source>Automatically delete .dds files if no corresponding .png file exists</source>
@@ -5453,13 +5471,13 @@ Voir : https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translati
         <source>This will delete .dds files that are not paired with a .png file,
 
 This checks may take few seconds depending on the number of .dds files present.</source>
-        <translation>Cela supprimera les fichiers .dds qui ne sont pas associés à un fichier .png,
+        <translation>Cela supprimera les fichiers .dds qui ne sont pas associés à un fichier .png.
 
-Ces vérifications peuvent prendre quelques secondes en fonction du nombre de fichiers .dds présents.</translation>
+Cette vérification peut prendre quelques secondes en fonction du nombre de fichiers .dds présents.</translation>
     </message>
     <message>
         <source>Prefer versioned About.xml tags over base tags</source>
-        <translation>Préférer les balises vers les étiquettes sur les balises de base sur les balises de base</translation>
+        <translation>Préférer les balises versionnées d'About.xml aux balises de base</translation>
     </message>
     <message>
         <source>External Tools</source>
@@ -5467,54 +5485,54 @@ Ces vérifications peuvent prendre quelques secondes en fonction du nombre de fi
     </message>
     <message>
         <source>Additional Arguments (Opening Folders)</source>
-        <translation>Arguments supplémentaires (dossiers d'ouverture)</translation>
+        <translation>Arguments supplémentaires (ouverture de dossiers)</translation>
     </message>
     <message>
         <source>Additional Arguments (Opening Single File)</source>
-        <translation>Arguments supplémentaires (ouvrir un seul fichier)</translation>
+        <translation>Arguments supplémentaires (ouverture d'un seul fichier)</translation>
     </message>
     <message>
         <source>Use alternativePackageIds as satisfying dependencies</source>
-        <translation>Utilisez AlternativePackageids comme dépendances satisfaisantes</translation>
+        <translation>Utiliser alternativePackageIds pour satisfaire les dépendances</translation>
     </message>
     <message>
         <source>If enabled, an alternativePackageIds entry in About.xml can satisfy a mod's dependency when the main dependency is missing. 
 E.g., 'oels.vehiclemapframework', alternatives: 'oels.vehiclemapframework.dev'</source>
-        <translation>S'il est activé, une entrée alternativepackageids dans environ.xml peut satisfaire la dépendance d'un mod lorsque la dépendance principale est manquante. 
-Par exemple, «Oels.VehiclemapFramework», alternatives: «oels.vehiclemapframework.dev»</translation>
+        <translation>Si cette option est activée, une entrée alternativePackageIds dans About.xml peut satisfaire la dépendance d'un mod lorsque la dépendance principale est manquante. 
+Par exemple, 'oels.vehiclemapframework', alternatives : 'oels.vehiclemapframework.dev'</translation>
     </message>
     <message>
         <source>Include mod notes in mod name search filter</source>
-        <translation>Inclure les notes de mod dans le filtre de recherche de nom de mod</translation>
+        <translation>Inclure les notes des mods dans la recherche par nom de mod</translation>
     </message>
     <message>
         <source>This option will include searching mod notes when searching by mod name.</source>
-        <translation>Cette option inclura la recherche de notes de mod lors de la recherche par nom de mod.</translation>
+        <translation>Cette option inclura les notes des mods dans la recherche par nom de mod.</translation>
     </message>
     <message>
         <source>Create backup before RimSort update</source>
-        <translation>Créer une sauvegarde avant la mise à jour de Rimsort</translation>
+        <translation>Créer une sauvegarde avant la mise à jour de RimSort</translation>
     </message>
     <message>
         <source>Recommended to keep this enabled as it creates a backup before updating RimSort, This helps prevent any unwanted changes or data getting deleted.</source>
-        <translation>Recommandé pour que cela soit activé car il crée une sauvegarde avant de mettre à jour Rimsort, cela aide à prévenir les modifications ou les données indésirables supprimées.</translation>
+        <translation>Il est recommandé de laisser cette option activée, car elle crée une sauvegarde avant de mettre à jour RimSort. Cela permet d'éviter des modifications indésirables ou des pertes de données.</translation>
     </message>
     <message>
         <source>Maximum number of backups to keep:</source>
-        <translation>Nombre maximum de sauvegardes à conserver:</translation>
+        <translation>Nombre maximum de sauvegardes à conserver :</translation>
     </message>
 </context>
 <context>
     <name>SettingsFailureDialog</name>
     <message>
         <source>Open Settings</source>
-        <translation>Paramètres ouvrir</translation>
+        <translation>Ouvrir les paramètres</translation>
     </message>
     <message>
         <source>Your RimSort settings file is corrupt.
 Please choose one of the following options to proceed.</source>
         <translation>Votre fichier de paramètres RimSort est corrompu.
-Veuillez choisir l'une des options suivantes à procéder.</translation>
+Veuillez choisir l'une des options suivantes pour continuer.</translation>
     </message>
     <message>
         <source>Unable to parse settings file!</source>
@@ -5522,7 +5540,7 @@ Veuillez choisir l'une des options suivantes à procéder.</translation>
     </message>
     <message>
         <source>Open Settings Folder</source>
-        <translation>OUVERT DOSSIER DES PARAMENTS</translation>
+        <translation>Ouvrir le dossier des paramètres</translation>
     </message>
     <message>
         <source>Reset Settings</source>
@@ -5530,25 +5548,25 @@ Veuillez choisir l'une des options suivantes à procéder.</translation>
     </message>
     <message>
         <source>Exit RimSort</source>
-        <translation>Sortir de Rimsort</translation>
+        <translation>Quitter RimSort</translation>
     </message>
 </context>
 <context>
     <name>Status</name>
     <message>
         <source>Update available</source>
-        <translation type="unfinished"></translation>
+        <translation>Mise à jour disponible</translation>
     </message>
     <message>
         <source>Restored mod list to last saved ModsConfig.xml state</source>
-        <translation type="unfinished"></translation>
+        <translation>Liste de mods restaurée au dernier état enregistré de ModsConfig.xml</translation>
     </message>
 </context>
 <context>
     <name>SteamBrowser</name>
     <message>
         <source>Mod Downloader</source>
-        <translation>Téléchargeur de mod</translation>
+        <translation>Outil de téléchargement de mods</translation>
     </message>
     <message>
         <source>Add to List</source>
@@ -5556,15 +5574,15 @@ Veuillez choisir l'une des options suivantes à procéder.</translation>
     </message>
     <message>
         <source>Clear List</source>
-        <translation>Liste claire</translation>
+        <translation>Effacer la liste</translation>
     </message>
     <message>
         <source>Download mod(s) (SteamCMD)</source>
-        <translation>Télécharger les mod (s) (Steamcmd)</translation>
+        <translation>Télécharger les mods (SteamCMD)</translation>
     </message>
     <message>
         <source>Download mod(s) (Steam app)</source>
-        <translation>Télécharger les mod (s) (application Steam)</translation>
+        <translation>Télécharger les mods (application Steam)</translation>
     </message>
     <message>
         <source>Add to list</source>
@@ -5572,23 +5590,23 @@ Veuillez choisir l'une des options suivantes à procéder.</translation>
     </message>
     <message>
         <source>Enter one or more Workshop IDs (one per line or separated by commas):</source>
-        <translation>Saisissez un ou plusieurs identifiants d'atelier (un par ligne ou séparés par des virgules) :</translation>
+        <translation>Saisissez un ou plusieurs ID du Workshop (un par ligne ou séparés par des virgules) :</translation>
     </message>
     <message>
         <source>No publishedfileid found</source>
-        <translation>Aucun filed publié trouvé</translation>
+        <translation>Aucun PublishedFileId trouvé</translation>
     </message>
     <message>
         <source>Unable to parse publishedfileid from url, Please check if url is in the correct format</source>
-        <translation>Impossible d'analyser PublishedFileId à partir de l'URL, veuillez vérifier si l'URL est dans le bon format</translation>
+        <translation>Impossible d'extraire le PublishedFileId de l'URL. Veuillez vérifier que l'URL est au bon format</translation>
     </message>
     <message>
         <source>Add Collection</source>
-        <translation>Ajouter la collecte</translation>
+        <translation>Ajouter une collection</translation>
     </message>
     <message>
         <source>How would you like to add the collection?</source>
-        <translation>Comment aimeriez-vous ajouter la collection?</translation>
+        <translation>Comment souhaitez-vous ajouter la collection ?</translation>
     </message>
     <message>
         <source>You can choose to add all mods from the collection or only the ones you don't have installed.</source>
@@ -5600,54 +5618,54 @@ Veuillez choisir l'une des options suivantes à procéder.</translation>
     </message>
     <message>
         <source>Add Mods by Workshop ID</source>
-        <translation>Ajouter des mods par ID d'atelier</translation>
+        <translation>Ajouter des mods par ID du Workshop</translation>
     </message>
     <message>
         <source>Add Missing Mods</source>
-        <translation>Ajouter des mods manquants</translation>
+        <translation>Ajouter les mods manquants</translation>
     </message>
     <message>
         <source>SteamCMD downloader</source>
-        <translation>Téléchargeur Steamcmd</translation>
+        <translation>Outil de téléchargement SteamCMD</translation>
     </message>
     <message>
         <source>Empty list of mods returned, unable to add collection to list!</source>
-        <translation>Liste vide des mods retournés, incapable d'ajouter la collection à la liste!</translation>
+        <translation>La liste de mods renvoyée est vide, impossible d'ajouter la collection à la liste !</translation>
     </message>
     <message>
         <source>Please reach out to us on Github Issues page or&lt;br&gt;#rimsort-testing on the Rocketman/CAI discord</source>
-        <translation>Veuillez nous contacter sur la page des problèmes Github ou&lt;br&gt;#rimsort-testing sur le discord Rocketman/CAI</translation>
+        <translation>Veuillez nous contacter sur la page des issues GitHub ou&lt;br&gt;#rimsort-testing sur le Discord Rocketman/CAI</translation>
     </message>
     <message>
         <source>You already have these mods in your download list!</source>
-        <translation>Vous avez déjà ces mods dans votre liste de téléchargement!</translation>
+        <translation>Vous avez déjà ces mods dans votre liste de téléchargement !</translation>
     </message>
     <message>
         <source>Skipping the following mods which are already present in your download list!</source>
-        <translation>Sauter les mods suivants qui sont déjà présents dans votre liste de téléchargement!</translation>
+        <translation>Les mods suivants, déjà présents dans votre liste de téléchargement, ont été ignorés !</translation>
     </message>
     <message>
         <source>Remove mod from list</source>
-        <translation>Supprimer le mod de la liste</translation>
+        <translation>Retirer le mod de la liste</translation>
     </message>
 </context>
 <context>
     <name>SteamcmdInterface</name>
     <message>
         <source>RimSort - SteamCMD setup</source>
-        <translation>Rimsort - Configuration SteamCMD</translation>
+        <translation>RimSort - Configuration SteamCMD</translation>
     </message>
     <message>
         <source>Do you want to setup SteamCMD?</source>
-        <translation>Voulez-vous configurer SteamCMD?</translation>
+        <translation>Voulez-vous configurer SteamCMD ?</translation>
     </message>
     <message>
         <source>Depot Cache Cleared</source>
-        <translation>Cache de dépôt effacée</translation>
+        <translation>Cache de dépôt effacé</translation>
     </message>
     <message>
         <source>SteamCMD depot cache was already cleared.</source>
-        <translation>Le cache de dépôt Steamcmd a déjà été éliminé.</translation>
+        <translation>Le cache de dépôt SteamCMD était déjà vide.</translation>
     </message>
     <message>
         <source>SteamCMD depot cache has been cleared.</source>
@@ -5667,43 +5685,43 @@ Veuillez choisir l'une des options suivantes à procéder.</translation>
     </message>
     <message>
         <source>SteamCMD binary: {binary}</source>
-        <translation>Binaire SteamCMD :  {binary}</translation>
+        <translation>Binaire SteamCMD : {binary}</translation>
     </message>
     <message>
         <source>Re-create Symlink?</source>
-        <translation>Recréer un lien de symbolique?</translation>
+        <translation>Recréer le lien symbolique ?</translation>
     </message>
     <message>
         <source>An existing symlink already exists. Would you like to delete and re-create the symlink?</source>
-        <translation>Un lien symbolique existant existe déjà. Souhaitez-vous supprimer et recréer le lien de symbolique?</translation>
+        <translation>Un lien symbolique existe déjà. Souhaitez-vous le supprimer et le recréer ?</translation>
     </message>
     <message>
         <source>The symlink makes SteamCMD download mods to the local mods folder and is required for SteamCMD mod downloads to work correctly.</source>
-        <translation>Le SymLink fait des mods de téléchargement SteamCMD dans le dossier des mods locaux et est requis pour les téléchargements de mod SteamCMD pour fonctionner correctement.</translation>
+        <translation>Le lien symbolique permet à SteamCMD de télécharger les mods dans le dossier des mods locaux. Il est nécessaire au bon fonctionnement des téléchargements de mods via SteamCMD.</translation>
     </message>
     <message>
         <source>Existing symlink: {symlink_destination_path}&lt;br&gt;&lt;br&gt;New symlink:&lt;br&gt;[{symlink_source_path}] -&gt; </source>
-        <translation>Lien symbolique existant : ] -&gt; {symlink_source_path} {symlink_destination_path} &lt;br&gt; &lt;br&gt; &lt;br&gt;</translation>
+        <translation>Lien symbolique existant : {symlink_destination_path}&lt;br&gt;&lt;br&gt;Nouveau lien symbolique :&lt;br&gt;[{symlink_source_path}] -&gt; </translation>
     </message>
     <message>
         <source>Existing destination: {symlink_destination_path}&lt;br&gt;&lt;br&gt;New symlink:&lt;br&gt;[{symlink_source_path}] -&gt; </source>
-        <translation>Destination existante : ] -&gt; {symlink_source_path} {symlink_destination_path} &lt;br&gt; &lt;br&gt; &lt;br&gt;</translation>
+        <translation>Destination existante : {symlink_destination_path}&lt;br&gt;&lt;br&gt;Nouveau lien symbolique :&lt;br&gt;[{symlink_source_path}] -&gt; </translation>
     </message>
     <message>
         <source>New symlink:&lt;br&gt;[{symlink_source_path}] -&gt; </source>
-        <translation>Nouveau lien symbolique :&lt;br&gt;[{symlink_source_path}] -&gt;</translation>
+        <translation>Nouveau lien symbolique :&lt;br&gt;[{symlink_source_path}] -&gt; </translation>
     </message>
     <message>
         <source>The symlink destination path already exists. Would you like to remove the existing destination and create a new symlink in it's place?</source>
-        <translation>Le chemin de destination SymLink existe déjà. Souhaitez-vous supprimer la destination existante et créer un nouveau lien symbolique à sa place?</translation>
+        <translation>Le chemin de destination du lien symbolique existe déjà. Souhaitez-vous supprimer la destination existante et créer un nouveau lien symbolique à la place ?</translation>
     </message>
     <message>
         <source>Create Symlink?</source>
-        <translation>Créer SymLink?</translation>
+        <translation>Créer un lien symbolique ?</translation>
     </message>
     <message>
         <source>Do you want to create a symlink?</source>
-        <translation>Voulez-vous créer un lien symbolique?</translation>
+        <translation>Voulez-vous créer un lien symbolique ?</translation>
     </message>
     <message>
         <source>&amp;Yes</source>
@@ -5715,14 +5733,14 @@ Veuillez choisir l'une des options suivantes à procéder.</translation>
     </message>
     <message>
         <source>&amp;Don't Ask Again</source>
-        <translation>Ne demandez plus</translation>
+        <translation>&amp;Ne plus demander</translation>
     </message>
 </context>
 <context>
     <name>SteamworksInterface</name>
     <message>
         <source>Steam Not Detected</source>
-        <translation>Vapeur non détectée</translation>
+        <translation>Steam non détecté</translation>
     </message>
     <message>
         <source>Steam Integration Unavailable</source>
@@ -5730,11 +5748,11 @@ Veuillez choisir l'une des options suivantes à procéder.</translation>
     </message>
     <message>
         <source>RimSort could not detect Steam client or it may be unresponsive.&lt;br&gt;&lt;br&gt;Please make sure Steam is installed and running.&lt;br&gt;&lt;br&gt;If you are a Steam user, please check that Steam is running and that you are logged in.&lt;br&gt;&lt;br&gt;Try restarting Steam.</source>
-        <translation>RimSort n'a pas pu détecter le client Steam ou il peut ne pas répondre.&lt;br&gt;&lt;br&gt;Veuillez vous assurer que Steam est installé et en cours d'exécution.&lt;br&gt;&lt;br&gt;Si vous êtes un utilisateur Steam, veuillez vérifier que Steam est en cours d'exécution et que vous êtes connecté.&lt;br&gt;&lt;br&gt;Essayez de redémarrer Steam.</translation>
+        <translation>RimSort n'a pas pu détecter le client Steam, ou celui-ci ne répond pas.&lt;br&gt;&lt;br&gt;Veuillez vous assurer que Steam est installé et en cours d'exécution.&lt;br&gt;&lt;br&gt;Si vous utilisez Steam, veuillez vérifier que Steam est en cours d'exécution et que vous êtes connecté-e.&lt;br&gt;&lt;br&gt;Essayez de redémarrer Steam.</translation>
     </message>
     <message>
         <source>If you are still facing issues even after Steam is installed and running, please report this issue to https://github.com/RimSort/RimSort/issues</source>
-        <translation>Si vous rencontrez toujours des problèmes même après l'installation et l'exécution de Steam, veuillez signaler ce problème à https://github.com/RimSort/RimSort/issues</translation>
+        <translation>Si vous rencontrez toujours des problèmes alors que Steam est installé et en cours d'exécution, veuillez signaler ce problème sur https://github.com/RimSort/RimSort/issues</translation>
     </message>
     <message>
         <source>Snap Steam Detected</source>
@@ -5742,11 +5760,11 @@ Veuillez choisir l'une des options suivantes à procéder.</translation>
     </message>
     <message>
         <source>For full Steam support, please install native Steam from the official repository.</source>
-        <translation>Pour une prise en charge complète de Steam, veuillez installer Steam natif à partir du référentiel officiel.</translation>
+        <translation>Pour une prise en charge complète de Steam, veuillez installer la version native de Steam depuis le dépôt officiel.</translation>
     </message>
     <message>
         <source>Snap Steam is sandboxed and incompatible with Steamworks API</source>
-        <translation>Snap Steam est en bac à sable et incompatible avec l'API Steamworks</translation>
+        <translation>Snap Steam s'exécute dans un bac à sable (sandbox) et est incompatible avec l'API Steamworks</translation>
     </message>
 </context>
 <context>
@@ -5757,7 +5775,7 @@ Veuillez choisir l'une des options suivantes à procéder.</translation>
     </message>
     <message>
         <source>new-tag, qol, framework</source>
-        <translation>nouvelle balise, qol, framework</translation>
+        <translation>nouvelle-balise, qol, framework</translation>
     </message>
     <message>
         <source>Select all</source>
@@ -5765,11 +5783,11 @@ Veuillez choisir l'une des options suivantes à procéder.</translation>
     </message>
     <message>
         <source>Select none</source>
-        <translation>N'en sélectionner aucun</translation>
+        <translation>Tout désélectionner</translation>
     </message>
     <message>
         <source>OK</source>
-        <translation>D'ACCORD</translation>
+        <translation>OK</translation>
     </message>
     <message>
         <source>Cancel</source>
@@ -5787,11 +5805,11 @@ Veuillez choisir l'une des options suivantes à procéder.</translation>
     <name>ThemeController</name>
     <message>
         <source>Theme path Error</source>
-        <translation>Erreur de chemin de thème</translation>
+        <translation>Erreur du chemin du thème</translation>
     </message>
     <message>
         <source>Stylesheet path does not exist for theme '{theme_name}' Resetting to default theme '{default_theme}'.</source>
-        <translation>Le chemin de feuille de style n'existe pas pour le thème '' Réinitialisation au thème par défaut '{default_theme}'. {theme_name}</translation>
+        <translation>Le chemin de la feuille de style n'existe pas pour le thème '{theme_name}'. Réinitialisation au thème par défaut '{default_theme}'.</translation>
     </message>
     <message>
         <source>Theme Error</source>
@@ -5799,7 +5817,7 @@ Veuillez choisir l'une des options suivantes à procéder.</translation>
     </message>
     <message>
         <source>Failed to apply theme: {selected_theme_name},Resetting to default theme: {self.default_theme}</source>
-        <translation>Échec de l'application du thème: {selected_theme_name}, réinitialisation au thème par défaut: {self.default_theme}</translation>
+        <translation>Échec de l'application du thème : {selected_theme_name}. Réinitialisation au thème par défaut : {self.default_theme}</translation>
     </message>
 </context>
 <context>
@@ -5808,24 +5826,24 @@ Veuillez choisir l'une des options suivantes à procéder.</translation>
         <source>ERROR: todds was not found. If you are running from source, please ensure you have followed the correct steps in the {development_guide_url} 
 
 Please reach out to us for support at: {support_url}</source>
-        <translation>Erreur: Todds n'a pas été trouvé. Si vous courez à partir de Source, veuillez vous assurer que vous avez suivi les étapes correctes du  
+        <translation>ERREUR : todds est introuvable. Si vous exécutez RimSort depuis les sources, veuillez vous assurer d'avoir suivi les étapes de {development_guide_url} 
 
-Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_url}</translation>
+Veuillez nous contacter pour obtenir de l'aide : {support_url}</translation>
     </message>
 </context>
 <context>
     <name>TroubleshootingController</name>
     <message>
         <source>Process complete</source>
-        <translation>Processus complet</translation>
+        <translation>Processus terminé</translation>
     </message>
     <message>
         <source>Process complete, wait for steam to complete further process.</source>
-        <translation>Processus terminé, attendez que Steam termine le processus supplémentaire.</translation>
+        <translation>Processus terminé, attendez que Steam effectue la suite des opérations.</translation>
     </message>
     <message>
         <source>Steam Launch Failed</source>
-        <translation>Le lancement de la vapeur a échoué</translation>
+        <translation>Échec du lancement de Steam</translation>
     </message>
     <message>
         <source>Could not automatically start game installation through Steam.&lt;br&gt;&lt;br&gt;Please manually verify/install the game through Steam.</source>
@@ -5833,27 +5851,27 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>Deleted all files in the Steam mods directory.&lt;br&gt;&lt;br&gt; Trying to restart Steam to trigger automatic redownload of subscribed mods.</source>
-        <translation>Suppression de tous les fichiers du répertoire des mods Steam.&lt;br&gt;&lt;br&gt; Tentative de redémarrage de Steam pour déclencher le retéléchargement automatique des mods abonnés.</translation>
+        <translation>Tous les fichiers du dossier des mods Steam ont été supprimés.&lt;br&gt;&lt;br&gt; Tentative de redémarrage de Steam pour déclencher le retéléchargement automatique des mods auxquels vous êtes abonné-e.</translation>
     </message>
     <message>
         <source>Steam Workshop Redownload</source>
-        <translation>Téléchargement rafraîchissant de l'atelier à vapeur</translation>
+        <translation>Retéléchargement du Steam Workshop</translation>
     </message>
     <message>
         <source>Mods have been deleted. Please restart Steam to trigger automatic redownload of subscribed mods.&lt;br&gt;&lt;br&gt;If mods don't download automatically, try:&lt;br&gt;1. Restart Steam&lt;br&gt;2. Verify game files in Steam&lt;br&gt;3. Visit the Workshop page of each mod</source>
-        <translation>Les modules ont été supprimés. Veuillez redémarrer Steam pour déclencher le retéléchargement automatique des mods abonnés.&lt;br&gt;&lt;br&gt;Si les mods ne se téléchargent pas automatiquement, essayez :&lt;br&gt;1. Redémarrez Steam&lt;br&gt;2. Vérifiez les fichiers du jeu dans Steam&lt;br&gt;3. Visitez la page Atelier de chaque mod</translation>
+        <translation>Les mods ont été supprimés. Veuillez redémarrer Steam pour déclencher le retéléchargement automatique des mods auxquels vous êtes abonné-e.&lt;br&gt;&lt;br&gt;Si les mods ne se téléchargent pas automatiquement, essayez de :&lt;br&gt;1. Redémarrer Steam&lt;br&gt;2. Vérifier les fichiers du jeu dans Steam&lt;br&gt;3. Visiter la page Workshop de chaque mod</translation>
     </message>
     <message>
         <source>Deleted all files in the {config_dir} successfully.</source>
-        <translation>Supprimé tous les fichiers du {config_dir} avec succès.</translation>
+        <translation>Tous les fichiers de {config_dir} ont été supprimés avec succès.</translation>
     </message>
     <message>
         <source>No files found in {config_dir} for deletion.</source>
-        <translation>Aucun fichier trouvé dans {config_dir} pour la suppression.</translation>
+        <translation>Aucun fichier à supprimer trouvé dans {config_dir}.</translation>
     </message>
     <message>
         <source>Deleted {item} successfully.</source>
-        <translation>Supprimé {item} avec succès.</translation>
+        <translation>{item} supprimé avec succès.</translation>
     </message>
     <message>
         <source>Confirm Changes</source>
@@ -5861,7 +5879,7 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>Are you sure you want to apply these changes? This cannot be undone.</source>
-        <translation>Êtes-vous sûr de vouloir appliquer ces modifications? Cela ne peut pas être défait.</translation>
+        <translation>Êtes-vous sûr-e de vouloir appliquer ces modifications ? Cette action est irréversible.</translation>
     </message>
     <message>
         <source>This will delete the selected files. Make sure you have backups if needed.</source>
@@ -5873,15 +5891,15 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>Cannot clear local mods until the game content location is resolved.</source>
-        <translation>Impossible d'effacer les mods locaux tant que l'emplacement du contenu du jeu n'est pas résolu.</translation>
+        <translation>Impossible de supprimer les mods locaux tant que l'emplacement du contenu du jeu n'est pas déterminé.</translation>
     </message>
     <message>
         <source>Confirm Clear</source>
-        <translation>Confirmer Clear</translation>
+        <translation>Confirmer la suppression</translation>
     </message>
     <message>
         <source>Successfully deleted all mods and resetting ModsConfig.xml to vanilla state.</source>
-        <translation>Supprimé avec succès tous les mods et réinitialiser les modsconfig.xml à l'état de vanille.</translation>
+        <translation>Tous les mods ont été supprimés avec succès et ModsConfig.xml a été réinitialisé à l'état vanilla.</translation>
     </message>
     <message>
         <source>Error</source>
@@ -5889,23 +5907,23 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>Failed to reset ModsConfig.xml.</source>
-        <translation>Échec de la réinitialisation de modsconfig.xml.</translation>
+        <translation>Échec de la réinitialisation de ModsConfig.xml.</translation>
     </message>
     <message>
         <source>Export failed</source>
-        <translation>Échec de l'exportation</translation>
+        <translation>Échec de l'export</translation>
     </message>
     <message>
         <source>{mods_config} does not exist, skipping mod export.</source>
-        <translation>{mods_config} n'existe pas, sautant l'exportation de mod.</translation>
+        <translation>{mods_config} n'existe pas, l'export des mods est ignoré.</translation>
     </message>
     <message>
         <source>Export Mod List</source>
-        <translation>Liste des mod d'exportation</translation>
+        <translation>Exporter la liste de mods</translation>
     </message>
     <message>
         <source>The selected file is not a valid mod list file.&lt;br&gt;Expected RimWorld ModsConfig XML or RimSort JSON export.&lt;br&gt;Details: {e}</source>
-        <translation>Le fichier sélectionné n'est pas un fichier de liste de mods valide.&lt;br&gt;Exportation RimWorld ModsConfig XML ou RimSort JSON attendue.&lt;br&gt;Détails : {e}</translation>
+        <translation>Le fichier sélectionné n'est pas un fichier de liste de mods valide.&lt;br&gt;Un fichier XML ModsConfig de RimWorld ou un export JSON de RimSort est attendu.&lt;br&gt;Détails : {e}</translation>
     </message>
     <message>
         <source>ACF File Not Found</source>
@@ -5913,7 +5931,7 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>Clean Orphaned Workshop Items</source>
-        <translation>Nettoyer les éléments d'atelier orphelins</translation>
+        <translation>Nettoyer les éléments orphelins du Workshop</translation>
     </message>
     <message>
         <source>Cleanup Complete</source>
@@ -5921,15 +5939,15 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>Removed {count} orphaned workshop entries.</source>
-        <translation>Suppression de {count} entrées d'ateliers orphelins.</translation>
+        <translation>{count} entrées orphelines du Workshop supprimées.</translation>
     </message>
     <message>
         <source>No Orphans Found</source>
-        <translation>Aucun orphelin trouvé</translation>
+        <translation>Aucun élément orphelin trouvé</translation>
     </message>
     <message>
         <source>No orphaned workshop entries were found. The ACF file is clean.</source>
-        <translation>Aucune entrée d'atelier orphelin n'a été trouvée. Le fichier ACF est propre.</translation>
+        <translation>Aucune entrée orpheline du Workshop n'a été trouvée. Le fichier ACF est propre.</translation>
     </message>
     <message>
         <source>Cleanup Failed</source>
@@ -5937,27 +5955,27 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>Failed to clean orphaned workshop items.</source>
-        <translation>Échec du nettoyage des éléments orphelins de l'atelier.</translation>
+        <translation>Échec du nettoyage des éléments orphelins du Workshop.</translation>
     </message>
     <message>
         <source>Location Error</source>
-        <translation>Erreur de localisation</translation>
+        <translation>Erreur d'emplacement</translation>
     </message>
     <message>
         <source>Confirm Export</source>
-        <translation>Confirmer l'exportation</translation>
+        <translation>Confirmer l'export</translation>
     </message>
     <message>
         <source>Are you sure you want to delete all mods?&lt;br&gt;&lt;br&gt;WARNING: This will permanently delete all mods in your Mods folder and reset to vanilla state.</source>
-        <translation>Êtes-vous sûr de vouloir supprimer tous les mods ?&lt;br&gt;&lt;br&gt;AVERTISSEMENT : cela supprimera définitivement tous les mods de votre dossier Mods et réinitialisera l'état vanille.</translation>
+        <translation>Êtes-vous sûr-e de vouloir supprimer tous les mods ?&lt;br&gt;&lt;br&gt;AVERTISSEMENT : cela supprimera définitivement tous les mods de votre dossier Mods et réinitialisera le jeu à l'état vanilla.</translation>
     </message>
     <message>
         <source>Export current mod list to file?</source>
-        <translation>Exporter la liste de mod actuelle vers le fichier?</translation>
+        <translation>Exporter la liste de mods actuelle vers un fichier ?</translation>
     </message>
     <message>
         <source>Failed to export mod list.</source>
-        <translation>Échec de la liste des mod.</translation>
+        <translation>Échec de l'export de la liste de mods.</translation>
     </message>
     <message>
         <source>Import failed</source>
@@ -5965,11 +5983,11 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>{mods_config} does not exist, skipping mod import.</source>
-        <translation>{mods_config} n'existe pas, sautant l'importation de mod.</translation>
+        <translation>{mods_config} n'existe pas, l'importation des mods est ignorée.</translation>
     </message>
     <message>
         <source>Import Mod List</source>
-        <translation>Liste des mod d'importation</translation>
+        <translation>Importer une liste de mods</translation>
     </message>
     <message>
         <source>Confirm Import</source>
@@ -5977,35 +5995,35 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>Import mod list from file?</source>
-        <translation>Importer la liste des mod à partir du fichier?</translation>
+        <translation>Importer une liste de mods depuis un fichier ?</translation>
     </message>
     <message>
         <source>This will overwrite your current mod list.</source>
-        <translation>Cela écrasera votre liste de mod actuelle.</translation>
+        <translation>Cela écrasera votre liste de mods actuelle.</translation>
     </message>
     <message>
         <source>Failed to import mod list</source>
-        <translation>Échec de l'importation de la liste des mod</translation>
+        <translation>Échec de l'importation de la liste de mods</translation>
     </message>
     <message>
         <source>Cache Cleared</source>
-        <translation>Cache effacée</translation>
+        <translation>Cache effacé</translation>
     </message>
     <message>
         <source>Cache Clear</source>
-        <translation>Cache claire</translation>
+        <translation>Effacement du cache</translation>
     </message>
     <message>
         <source>Steam's downloading folder is already empty.</source>
-        <translation>Le dossier de téléchargement à vapeur est déjà vide.</translation>
+        <translation>Le dossier de téléchargement de Steam est déjà vide.</translation>
     </message>
     <message>
         <source>Cache Clear Failed</source>
-        <translation>Cache claire a échoué</translation>
+        <translation>Échec de l'effacement du cache</translation>
     </message>
     <message>
         <source>Steam Action Failed</source>
-        <translation>L'action à vapeur a échoué</translation>
+        <translation>Échec de l'action Steam</translation>
     </message>
     <message>
         <source>No Games Found</source>
@@ -6033,15 +6051,15 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>This will verify all {len} games in your Steam library.&lt;br&gt;This may take a while. Continue?</source>
-        <translation>Cela vérifiera tous les jeux {len} de votre bibliothèque Steam.&lt;br&gt;Cela peut prendre un certain temps. Continuer?</translation>
+        <translation>Cela vérifiera les {len} jeux de votre bibliothèque Steam.&lt;br&gt;Cela peut prendre un certain temps. Continuer ?</translation>
     </message>
     <message>
         <source>Library Repair Started</source>
-        <translation>La réparation de la bibliothèque a commencé</translation>
+        <translation>Réparation de la bibliothèque démarrée</translation>
     </message>
     <message>
         <source>Steam will now verify {len} games.&lt;br&gt;You can monitor progress in the Steam client.</source>
-        <translation>Steam va désormais vérifier {len} jeux.&lt;br&gt;Vous pouvez suivre la progression dans le client Steam.</translation>
+        <translation>Steam va maintenant vérifier {len} jeux.&lt;br&gt;Vous pouvez suivre la progression dans le client Steam.</translation>
     </message>
     <message>
         <source>Could not repair Steam library.&lt;br&gt;Please verify your games manually through Steam.&lt;br&gt;Details: {e}</source>
@@ -6049,15 +6067,15 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>Could not find the Steam Workshop ACF file at:&lt;br&gt;{acf_path}</source>
-        <translation>Impossible de trouver le fichier ACF du Steam Workshop à l'adresse :&lt;br&gt;{acf_path}</translation>
+        <translation>Impossible de trouver le fichier ACF du Steam Workshop à l'emplacement :&lt;br&gt;{acf_path}</translation>
     </message>
     <message>
         <source>This will remove stale workshop entries from the ACF metadata file for mods that no longer exist on disk.&lt;br&gt;&lt;br&gt;A backup will be created before any changes are made.&lt;br&gt;&lt;br&gt;Continue?</source>
-        <translation>Cela supprimera les entrées d'atelier obsolètes du fichier de métadonnées ACF pour les mods qui n'existent plus sur le disque.&lt;br&gt;&lt;br&gt;Une sauvegarde sera créée avant toute modification.&lt;br&gt;&lt;br&gt;Continuer ?</translation>
+        <translation>Cela supprimera du fichier de métadonnées ACF les entrées obsolètes du Workshop correspondant à des mods qui n'existent plus sur le disque.&lt;br&gt;&lt;br&gt;Une sauvegarde sera créée avant toute modification.&lt;br&gt;&lt;br&gt;Continuer ?</translation>
     </message>
     <message>
         <source>Path not set, Please check your settings and Try again.</source>
-        <translation>Chemin ne pas défini, veuillez vérifier vos paramètres et réessayer.</translation>
+        <translation>Chemin non défini. Veuillez vérifier vos paramètres et réessayer.</translation>
     </message>
     <message>
         <source>Process failed</source>
@@ -6065,62 +6083,62 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>Could not process: {item}</source>
-        <translation>Impossible de traiter: {item}</translation>
+        <translation>Impossible de traiter : {item}</translation>
     </message>
     <message>
         <source>Failed to process item: {item} due to the following error: {e}</source>
-        <translation>Échec de l'élément de traitement: {item} en raison de l'erreur suivante: {e}</translation>
+        <translation>Échec du traitement de l'élément {item} à cause de l'erreur suivante : {e}</translation>
     </message>
     <message>
         <source>Steam user Check failed</source>
-        <translation>Le chèque de l'utilisateur à vapeur a échoué</translation>
+        <translation>Échec de la vérification de l'utilisateur Steam</translation>
     </message>
     <message>
         <source>You are not a Steam user, or Path not set, Please check settings and try again.</source>
-        <translation>Vous n'êtes pas un utilisateur Steam, ou le chemin du chemin n'est pas défini, veuillez vérifier les paramètres et réessayer.</translation>
+        <translation>Vous n'utilisez pas Steam ou le chemin n'est pas défini. Veuillez vérifier les paramètres et réessayer.</translation>
     </message>
     <message>
         <source>Error: {e}</source>
-        <translation>Erreur: {e}</translation>
+        <translation>Erreur : {e}</translation>
     </message>
 </context>
 <context>
     <name>TroubleshootingDialog</name>
     <message>
         <source>Game Files Recovery</source>
-        <translation>Fichiers de jeu Récupération</translation>
+        <translation>Récupération des fichiers du jeu</translation>
     </message>
     <message>
         <source>Reset game files (Preserves local mods, deletes and redownloads game files)</source>
-        <translation>Réinitialiser les fichiers de jeu (préserve les mods locaux, supprime et les fichiers de jeu de téléchargement))</translation>
+        <translation>Réinitialiser les fichiers du jeu (conserve les mods locaux, supprime et retélécharge les fichiers du jeu)</translation>
     </message>
     <message>
         <source>Deletes and redownloads game files but keeps your local mods intact.</source>
-        <translation>Supprimez et téléchargez des fichiers de jeu mais maintient vos mods locaux intacts.</translation>
+        <translation>Supprime et retélécharge les fichiers du jeu, mais conserve vos mods locaux intacts.</translation>
     </message>
     <message>
         <source>Reset Steam Workshop mods (Deletes and redownloads all Steam mods)</source>
-        <translation>Réinitialiser les mods de l'atelier Steam (supprimer et redémarrer tous les mods Steam)</translation>
+        <translation>Réinitialiser les mods du Steam Workshop (supprime et retélécharge tous les mods Steam)</translation>
     </message>
     <message>
         <source>Deletes all Steam Workshop mods and triggers redownload.</source>
-        <translation>Supprime tous les mods de l'atelier à vapeur et déclenche le téléchargement rafraîchissant.</translation>
+        <translation>Supprime tous les mods du Steam Workshop et déclenche leur retéléchargement.</translation>
     </message>
     <message>
         <source>Reset mod configurations (Preserves ModsConfig.xml and Prefs.xml)</source>
-        <translation>Réinitialiser les configurations du mod (conserve modsconfig.xml et prefs.xml)</translation>
+        <translation>Réinitialiser les configurations des mods (conserve ModsConfig.xml et Prefs.xml)</translation>
     </message>
     <message>
         <source>Deletes mod configuration files except ModsConfig.xml and Prefs.xml.</source>
-        <translation>Supprime les fichiers de configuration du mod sauf modsconfig.xml et prefs.xml.</translation>
+        <translation>Supprime les fichiers de configuration des mods, sauf ModsConfig.xml et Prefs.xml.</translation>
     </message>
     <message>
         <source>Reset game configurations (ModsConfig.xml, Prefs.xml, KeyPrefs.xml)*</source>
-        <translation>Réinitialiser les configurations de jeu (modsconfig.xml, prefs.xml, keyprefs.xml) *</translation>
+        <translation>Réinitialiser les configurations du jeu (ModsConfig.xml, Prefs.xml, KeyPrefs.xml)*</translation>
     </message>
     <message>
         <source>Deletes game configuration files including ModsConfig.xml, Prefs.xml, and KeyPrefs.xml.</source>
-        <translation>Supprime les fichiers de configuration du jeu, y compris modsconfig.xml, prefs.xml et keyprefs.xml.</translation>
+        <translation>Supprime les fichiers de configuration du jeu, y compris ModsConfig.xml, Prefs.xml et KeyPrefs.xml.</translation>
     </message>
     <message>
         <source>Apply Recovery</source>
@@ -6132,75 +6150,75 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>Mod Configuration Options</source>
-        <translation>Options de configuration du mod</translation>
+        <translation>Options de configuration des mods</translation>
     </message>
     <message>
         <source>Clean Orphaned Mods</source>
-        <translation>Nettoyer les modules orphelins</translation>
+        <translation>Nettoyer les mods orphelins</translation>
     </message>
     <message>
         <source>Remove stale workshop entries for mods no longer on disk</source>
-        <translation>Supprimer les entrées d'atelier obsolètes pour les mods qui ne sont plus sur le disque</translation>
+        <translation>Supprime les entrées obsolètes du Workshop pour les mods qui ne sont plus sur le disque</translation>
     </message>
     <message>
         <source>If you're experiencing issues with your game, you can try the following recovery options. Steam will automatically redownload any deleted files on next launch.</source>
-        <translation>Si vous rencontrez des problèmes avec votre jeu, vous pouvez essayer les options de récupération suivantes. Steam relèvera automatiquement tous les fichiers supprimés lors du prochain lancement.</translation>
+        <translation>Si vous rencontrez des problèmes avec votre jeu, vous pouvez essayer les options de récupération suivantes. Steam retéléchargera automatiquement tous les fichiers supprimés lors du prochain lancement.</translation>
     </message>
     <message>
         <source>After resetting game configurations, launch the game directly through Steam to regenerate ModsConfig.xml, then restart RimSort.</source>
-        <translation>Après avoir réinitialisé les configurations de jeu, lancez le jeu directement via Steam pour régénérer modsconfig.xml, puis redémarrez Rimsort.</translation>
+        <translation>Après avoir réinitialisé les configurations du jeu, lancez le jeu directement via Steam pour régénérer ModsConfig.xml, puis redémarrez RimSort.</translation>
     </message>
     <message>
         <source>Manage your mod configurations and load order. These options help you organize and share your mod setup.</source>
-        <translation>Gérez vos configurations de mod et votre ordre de chargement. Ces options vous aident à organiser et à partager votre configuration de mod.</translation>
+        <translation>Gérez les configurations et l'ordre de chargement de vos mods. Ces options vous aident à organiser et à partager votre configuration de mods.</translation>
     </message>
     <message>
         <source>Save your current mod list to a .xml file to share with others.</source>
-        <translation>Enregistrez votre liste de mod actuelle sur un fichier .xml pour partager avec les autres.</translation>
+        <translation>Enregistrez votre liste de mods actuelle dans un fichier .xml pour la partager avec d'autres personnes.</translation>
     </message>
     <message>
         <source>Export Mod List</source>
-        <translation>Liste des mod d'exportation</translation>
+        <translation>Exporter la liste de mods</translation>
     </message>
     <message>
         <source>Export your current mod list to a file</source>
-        <translation>Exporter votre liste de mod actuelle vers un fichier</translation>
+        <translation>Exporte votre liste de mods actuelle vers un fichier</translation>
     </message>
     <message>
         <source>Import a mod list in .xml format from another player</source>
-        <translation>Importer une liste de mod au format .xml d'un autre joueur</translation>
+        <translation>Importe une liste de mods au format .xml provenant d'une autre personne</translation>
     </message>
     <message>
         <source>Import Mod List</source>
-        <translation>Liste des mod d'importation</translation>
+        <translation>Importer une liste de mods</translation>
     </message>
     <message>
         <source>Import a mod list from a file</source>
-        <translation>Importer une liste de mod à partir d'un fichier</translation>
+        <translation>Importe une liste de mods depuis un fichier</translation>
     </message>
     <message>
         <source>Delete all mods and reset to vanilla state</source>
-        <translation>Supprimez tous les mods et réinitialisez à Vanilla State</translation>
+        <translation>Supprimer tous les mods et réinitialiser à l'état vanilla</translation>
     </message>
     <message>
         <source>Steam Utilities</source>
-        <translation>Utilitaires à vapeur</translation>
+        <translation>Utilitaires Steam</translation>
     </message>
     <message>
         <source>Delete Steam's downloading folder to fix download issues</source>
-        <translation>Supprimer le dossier de téléchargement Steam pour résoudre les problèmes de téléchargement</translation>
+        <translation>Supprime le dossier de téléchargement de Steam pour résoudre les problèmes de téléchargement</translation>
     </message>
     <message>
         <source>Check and repair RimWorld game files</source>
-        <translation>Vérifiez et réparez les fichiers de jeu Rimworld</translation>
+        <translation>Vérifie et répare les fichiers du jeu RimWorld</translation>
     </message>
     <message>
         <source>Verify integrity of all installed Steam games</source>
-        <translation>Vérifiez l'intégrité de tous les jeux Steam installés</translation>
+        <translation>Vérifie l'intégrité de tous les jeux Steam installés</translation>
     </message>
     <message>
         <source>Warning: These operations will delete selected files permanently!</source>
-        <translation>AVERTISSEMENT: Ces opérations supprimeront définitivement les fichiers sélectionnés!</translation>
+        <translation>Avertissement : ces opérations supprimeront définitivement les fichiers sélectionnés !</translation>
     </message>
     <message>
         <source>Troubleshooting</source>
@@ -6208,27 +6226,27 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>Export List</source>
-        <translation>Liste d'exportation</translation>
+        <translation>Exporter la liste</translation>
     </message>
     <message>
         <source>Import List</source>
-        <translation>Liste d'importation</translation>
+        <translation>Importer une liste</translation>
     </message>
     <message>
         <source>Reset to Vanilla</source>
-        <translation>Réinitialiser la vanille</translation>
+        <translation>Réinitialiser à l'état vanilla</translation>
     </message>
     <message>
         <source>This will delete all mods in your Mods folder and reset to vanilla state</source>
-        <translation>Cela supprimera tous les mods dans le dossier de votre mods et réinitialisera à Vanilla State</translation>
+        <translation>Cela supprimera tous les mods de votre dossier Mods et réinitialisera le jeu à l'état vanilla</translation>
     </message>
     <message>
         <source>Clear All Mods</source>
-        <translation>Effacer tous les mods</translation>
+        <translation>Supprimer tous les mods</translation>
     </message>
     <message>
         <source>Steam-specific utilities to help resolve download and game file issues.</source>
-        <translation>Utilitaires spécifiques à Steam pour aider à résoudre les problèmes de téléchargement et de fichier de jeu.</translation>
+        <translation>Utilitaires spécifiques à Steam pour aider à résoudre les problèmes de téléchargement et de fichiers du jeu.</translation>
     </message>
     <message>
         <source>Clear Download Cache</source>
@@ -6236,46 +6254,46 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>Verify Game Files</source>
-        <translation>Vérifiez les fichiers de jeu</translation>
+        <translation>Vérifier les fichiers du jeu</translation>
     </message>
     <message>
         <source>Repair Steam Library</source>
-        <translation>Bibliothèque de vapeur de réparation</translation>
+        <translation>Réparer la bibliothèque Steam</translation>
     </message>
 </context>
 <context>
     <name>UpdateManager</name>
     <message>
         <source>RimSort update found</source>
-        <translation>Mise à jour Rimsort trouvée</translation>
+        <translation>Mise à jour de RimSort trouvée</translation>
     </message>
     <message>
         <source>An update to RimSort has been released: {latest_tag_name}</source>
-        <translation>Une mise à jour de Rimsort a été publiée:  {latest_tag_name}</translation>
+        <translation>Une mise à jour de RimSort a été publiée : {latest_tag_name}</translation>
     </message>
     <message>
         <source>Requests will be accepted again {when}.</source>
-        <translation>Les demandes seront à nouveau acceptées . {when}</translation>
+        <translation>Les requêtes seront de nouveau acceptées à {when}.</translation>
     </message>
     <message>
         <source>RimSort Update Error</source>
-        <translation>Erreur de mise à jour RimSort</translation>
+        <translation>Erreur de mise à jour de RimSort</translation>
     </message>
     <message>
         <source>GitHub's API rate limit has been reached</source>
-        <translation>La limite de débit de l'API de GitHub a été atteinte</translation>
+        <translation>La limite de requêtes de l'API GitHub a été atteinte</translation>
     </message>
     <message>
         <source>Too many requests were sent from your network, so GitHub declined this update check. Nothing is wrong with your installation.&lt;br&gt;&lt;br&gt;{reset}&lt;br&gt;&lt;br&gt;Adding a GitHub personal access token under Settings - Advanced raises the limit substantially and usually removes this.</source>
-        <translation>Trop de requêtes ont été envoyées depuis votre réseau, GitHub a donc refusé cette vérification de mise à jour. Rien ne va pas avec votre installation.&lt;br&gt;&lt;br&gt; {reset} &lt;br&gt; &lt;br&gt;</translation>
+        <translation>Trop de requêtes ont été envoyées depuis votre réseau, GitHub a donc refusé cette vérification des mises à jour. Votre installation n'a aucun problème.&lt;br&gt;&lt;br&gt;{reset}&lt;br&gt;&lt;br&gt;L'ajout d'un jeton d'accès personnel GitHub dans Paramètres - Avancé augmente considérablement la limite et résout généralement ce problème.</translation>
     </message>
     <message>
         <source>Downloading RimSort {tag_name} release...</source>
-        <translation>Téléchargement de la version Rimsort  ... {tag_name}</translation>
+        <translation>Téléchargement de la version {tag_name} de RimSort…</translation>
     </message>
     <message>
         <source>Creating backup... (this may take several minutes)</source>
-        <translation>Création d'une sauvegarde... (cela peut prendre plusieurs minutes)</translation>
+        <translation>Création d'une sauvegarde… (cela peut prendre plusieurs minutes)</translation>
     </message>
     <message>
         <source>Update downloaded</source>
@@ -6283,11 +6301,11 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>You are running RimSort {current_version}&lt;br&gt;Do you want to update now?</source>
-        <translation>Vous utilisez RimSort  {current_version} &lt;br&gt;</translation>
+        <translation>Vous utilisez RimSort {current_version}&lt;br&gt;Voulez-vous effectuer la mise à jour maintenant ?</translation>
     </message>
     <message>
         <source>Do you want to proceed with the update?</source>
-        <translation>Voulez-vous procéder à la mise à jour?</translation>
+        <translation>Voulez-vous procéder à la mise à jour ?</translation>
     </message>
     <message>
         <source>&lt;br&gt;Successfully retrieved latest release.&lt;br&gt;The update will be installed from: {update_source_path}</source>
@@ -6295,62 +6313,62 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>Checking for RimSort updates...</source>
-        <translation type="unfinished"></translation>
+        <translation>Vérification des mises à jour de RimSort…</translation>
     </message>
     <message>
         <source>Creating Backup</source>
-        <translation type="unfinished"></translation>
+        <translation>Création d'une sauvegarde</translation>
     </message>
     <message>
         <source>Backup timed out. Waiting for the backup to stop...</source>
-        <translation type="unfinished"></translation>
+        <translation>Le délai de sauvegarde est dépassé. En attente de l'arrêt de la sauvegarde…</translation>
     </message>
     <message>
         <source>Backup timed out. The update was stopped.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le délai de sauvegarde est dépassé. La mise à jour a été interrompue.</translation>
     </message>
     <message>
         <source>Failed to create a backup before updating. Do you want to continue without a backup?</source>
-        <translation type="unfinished"></translation>
+        <translation>Échec de la création d'une sauvegarde avant la mise à jour. Voulez-vous continuer sans sauvegarde ?</translation>
     </message>
     <message>
         <source>Backing up files: {current} / {total}</source>
-        <translation type="unfinished"></translation>
+        <translation>Sauvegarde des fichiers : {current} / {total}</translation>
     </message>
     <message>
         <source>No compatible update download was found. Your installation has not been changed.&lt;br&gt;&lt;br&gt;Check &lt;a href="https://github.com/RimSort/RimSort/releases"&gt;RimSort releases&lt;/a&gt; for a download matching your operating system and CPU architecture.</source>
-        <translation type="unfinished"></translation>
+        <translation>Aucun téléchargement de mise à jour compatible n'a été trouvé. Votre installation n'a pas été modifiée.&lt;br&gt;&lt;br&gt;Consultez les &lt;a href="https://github.com/RimSort/RimSort/releases"&gt;versions de RimSort&lt;/a&gt; pour trouver un téléchargement correspondant à votre système d'exploitation et à l'architecture de votre processeur.</translation>
     </message>
     <message>
         <source>&lt;br&gt;&lt;br&gt;AppImage installations require a compatible AppImage download.</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;br&gt;&lt;br&gt;Les installations AppImage nécessitent un téléchargement AppImage compatible.</translation>
     </message>
     <message>
         <source>RimSort could not read its current version, so it cannot safely check for updates.</source>
-        <translation type="unfinished"></translation>
+        <translation>RimSort n'a pas pu lire sa version actuelle et ne peut donc pas vérifier les mises à jour en toute sécurité.</translation>
     </message>
     <message>
         <source>Download a stable release manually from &lt;a href=&quot;https://github.com/RimSort/RimSort/releases/latest&quot;&gt;the RimSort releases page&lt;/a&gt;.</source>
-        <translation type="unfinished"></translation>
+        <translation>Téléchargez manuellement une version stable depuis &lt;a href="https://github.com/RimSort/RimSort/releases/latest"&gt;la page des versions de RimSort&lt;/a&gt;.</translation>
     </message>
 </context>
 <context>
     <name>UseThisInsteadPanel</name>
     <message>
         <source>RimSort - Replacements found for Workshop mods</source>
-        <translation>Rimsort - remplacements trouvés pour les mods d'atelier</translation>
+        <translation>RimSort - Remplacements trouvés pour des mods du Workshop</translation>
     </message>
     <message>
         <source>There are replacements available for Workshop mods!</source>
-        <translation>Il y a des remplacements disponibles pour les mods d'atelier!</translation>
+        <translation>Des remplacements sont disponibles pour des mods du Workshop !</translation>
     </message>
     <message>
         <source>The following table displays Workshop mods with suggested replacements according to the "Use This Instead" database, grouped by replacement mod.</source>
-        <translation>Le tableau suivant affiche les mods de l'atelier avec les remplacements suggérés selon la base de données « Utiliser ceci à la place », regroupés par mod de remplacement.</translation>
+        <translation>Le tableau suivant affiche les mods du Workshop avec les remplacements suggérés selon la base de données « Utiliser ceci à la place », regroupés par mod de remplacement.</translation>
     </message>
     <message>
         <source>Do nothing and exit</source>
-        <translation>Ne rien faire et sortir</translation>
+        <translation>Ne rien faire et quitter</translation>
     </message>
     <message>
         <source>Select</source>
@@ -6362,11 +6380,11 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>Select all Replacements</source>
-        <translation>Sélectionnez tous les remplacements</translation>
+        <translation>Sélectionner tous les remplacements</translation>
     </message>
     <message>
         <source>Delete Selected Mods</source>
-        <translation>Supprimer les modules sélectionnés</translation>
+        <translation>Supprimer les mods sélectionnés</translation>
     </message>
     <message>
         <source>Installed</source>
@@ -6393,11 +6411,11 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     <name>WorkshopModUpdaterPanel</name>
     <message>
         <source>RimSort - Updates found for Workshop mods</source>
-        <translation>RimSort - Mises à jour trouvées pour les mods Workshop</translation>
+        <translation>RimSort - Mises à jour trouvées pour des mods du Workshop</translation>
     </message>
     <message>
         <source>There are updates available for Workshop mods!</source>
-        <translation>Des mises à jour sont disponibles pour les mods Workshop !</translation>
+        <translation>Des mises à jour sont disponibles pour des mods du Workshop !</translation>
     </message>
     <message>
         <source>Update Mods with SteamCMD</source>
@@ -6409,35 +6427,36 @@ Veuillez nous contacter pour l'assistance à: {support_url} {development_guide_u
     </message>
     <message>
         <source>Delete Selected Mods</source>
-        <translation>Supprimer les modules sélectionnés</translation>
+        <translation>Supprimer les mods sélectionnés</translation>
     </message>
     <message>
         <source>
 The following table displays Workshop mods available for update from Steam.</source>
-        <translation>Le tableau suivant affiche les mods Workshop disponibles pour la mise à jour depuis Steam.</translation>
+        <translation>
+Le tableau suivant affiche les mods du Workshop pouvant être mis à jour depuis Steam.</translation>
     </message>
 </context>
 <context>
     <name>_UploadLogDialog</name>
     <message>
         <source>Uploading Log...</source>
-        <translation>Téléchargement du journal ...</translation>
+        <translation>Upload du journal en cours…</translation>
     </message>
     <message>
         <source>Log Upload Successful</source>
-        <translation>Ligne téléchargement réussi</translation>
+        <translation>Upload du journal réussi</translation>
     </message>
     <message>
         <source>Log file uploaded successfully! Copied URL to clipboard.</source>
-        <translation>Fichier journal téléchargé avec succès! URL copiée dans le presse-papiers.</translation>
+        <translation>Fichier journal uploadé avec succès ! L'URL a été copiée dans le presse-papiers.</translation>
     </message>
     <message>
         <source>Log Upload Failed</source>
-        <translation>Le téléchargement de journal a échoué</translation>
+        <translation>Échec de l'upload du journal</translation>
     </message>
     <message>
         <source>Log file upload failed!</source>
-        <translation>Le téléchargement du fichier journal a échoué!</translation>
+        <translation>L'upload du fichier journal a échoué !</translation>
     </message>
     <message>
         <source>Please check your internet connection and try again.</source>
@@ -6448,11 +6467,11 @@ The following table displays Workshop mods available for update from Steam.</sou
     <name>check_if_pfids_blacklisted</name>
     <message>
         <source>Download blacklisted mods</source>
-        <translation>Télécharger les mods sur liste noire</translation>
+        <translation>Télécharger les mods de la liste noire</translation>
     </message>
     <message>
         <source>Skip blacklisted mods</source>
-        <translation>Sauter les mods noirs</translation>
+        <translation>Ignorer les mods de la liste noire</translation>
     </message>
 </context>
 <context>
@@ -6463,7 +6482,7 @@ The following table displays Workshop mods available for update from Steam.</sou
     </message>
     <message>
         <source>RimSort failed to copy the text to your clipboard. Please copy it manually.</source>
-        <translation>Rimsort n'a pas réussi à copier le texte dans votre presse-papiers. Veuillez le copier manuellement.</translation>
+        <translation>RimSort n'a pas réussi à copier le texte dans votre presse-papiers. Veuillez le copier manuellement.</translation>
     </message>
 </context>
 <context>
@@ -6478,7 +6497,7 @@ The following table displays Workshop mods available for update from Steam.</sou
     </message>
     <message>
         <source>Invalid Local Mods Folder</source>
-        <translation>Dossier de modules locaux invalide</translation>
+        <translation>Dossier de mods locaux invalide</translation>
     </message>
 </context>
 <context>
@@ -6489,22 +6508,22 @@ The following table displays Workshop mods available for update from Steam.</sou
     </message>
     <message>
         <source>RimSort found circular dependencies in your mods list. Please see the details for dependency loops.</source>
-        <translation>Rimsort a trouvé des dépendances circulaires dans votre liste de mods. Veuillez consulter les détails des boucles de dépendance.</translation>
+        <translation>RimSort a trouvé des dépendances circulaires dans votre liste de mods. Veuillez consulter les détails pour voir les boucles de dépendances.</translation>
     </message>
 </context>
 <context>
     <name>launch_game_process</name>
     <message>
         <source>RimSort could not start RimWorld as the game folder is empty or invalid: [{game_install_path}] Please check that the game folder is properly set and that the RimWorld executable exists in it.</source>
-        <translation>Rimsort n'a pas pu démarrer Rimworld car le dossier de jeu est vide ou invalide: [{game_install_path}] Veuillez vérifier que le dossier de jeu est correctement défini et que l'exécutable Rimworld existe.</translation>
+        <translation>RimSort n'a pas pu démarrer RimWorld car le dossier du jeu est vide ou invalide : [{game_install_path}] Veuillez vérifier que le dossier du jeu est correctement défini et qu'il contient l'exécutable de RimWorld.</translation>
     </message>
     <message>
         <source>Game launch failed</source>
-        <translation>Le lancement du jeu a échoué</translation>
+        <translation>Échec du lancement du jeu</translation>
     </message>
     <message>
         <source>Unable to launch RimWorld</source>
-        <translation>Impossible de lancer Rimworld</translation>
+        <translation>Impossible de lancer RimWorld</translation>
     </message>
     <message>
         <source>Invalid game folder</source>
@@ -6512,14 +6531,14 @@ The following table displays Workshop mods available for update from Steam.</sou
     </message>
     <message>
         <source>RimSort could not validate the RimWorld executable in the specified folder: {game_install_path}. Please check that this directory is correct and contains a valid RimWorld game executable.</source>
-        <translation>RimSort n'a pas pu valider l'exécutable RimWorld dans le dossier spécifié : {game_install_path}.Veuillez vérifier que ce répertoire est correct et contient un exécutable de jeu RimWorld valide.</translation>
+        <translation>RimSort n'a pas pu valider l'exécutable de RimWorld dans le dossier spécifié : {game_install_path}. Veuillez vérifier que ce dossier est correct et qu'il contient un exécutable de RimWorld valide.</translation>
     </message>
 </context>
 <context>
     <name>panel</name>
     <message>
         <source>Export Success</source>
-        <translation>Succès à l’exportation</translation>
+        <translation>Export réussi</translation>
     </message>
     <message>
         <source>Successfully exported {count} items to {file_path}</source>
@@ -6530,31 +6549,31 @@ The following table displays Workshop mods available for update from Steam.</sou
     <name>rmtree</name>
     <message>
         <source>Failed to remove directory</source>
-        <translation>Échec de la suppression du répertoire</translation>
+        <translation>Échec de la suppression du dossier</translation>
     </message>
     <message>
         <source>RimSort tried to remove a directory that does not exist.</source>
-        <translation>Rimsort a essayé de supprimer un répertoire qui n'existe pas.</translation>
+        <translation>RimSort a essayé de supprimer un dossier qui n'existe pas.</translation>
     </message>
     <message>
         <source>Directory does not exist: {path}</source>
-        <translation>Le répertoire n'existe pas: {path}</translation>
+        <translation>Le dossier n'existe pas : {path}</translation>
     </message>
     <message>
         <source>RimSort tried to remove a directory that is not a directory.</source>
-        <translation>Rimsort a essayé de supprimer un répertoire qui n'est pas un répertoire.</translation>
+        <translation>RimSort a essayé de supprimer un dossier qui n'en est pas un.</translation>
     </message>
     <message>
         <source>Path is not a directory: {path}</source>
-        <translation>Le chemin n'est pas un répertoire:  {path}</translation>
+        <translation>Le chemin n'est pas un dossier : {path}</translation>
     </message>
     <message>
         <source>An OSError occurred while trying to remove a directory.</source>
-        <translation>Un Oserror s'est produit en essayant de supprimer un répertoire.</translation>
+        <translation>Une erreur OSError s'est produite lors de la suppression d'un dossier.</translation>
     </message>
     <message>
         <source>{e.strerror} occurred at {e.filename} with error code {error_code}.</source>
-        <translation>s'est produit sur  avec le code d'erreur {error_code}. {e.strerror} {e.filename}</translation>
+        <translation>Erreur « {e.strerror} » pour {e.filename} (code d'erreur : {error_code}).</translation>
     </message>
 </context>
 <context>
@@ -6565,7 +6584,7 @@ The following table displays Workshop mods available for update from Steam.</sou
     </message>
     <message>
         <source>Are you sure you want to clear all locations?</source>
-        <translation>Êtes-vous sûr de vouloir effacer tous les emplacements ?</translation>
+        <translation>Êtes-vous sûr-e de vouloir effacer tous les emplacements ?</translation>
     </message>
 </context>
 <context>
@@ -6576,15 +6595,15 @@ The following table displays Workshop mods available for update from Steam.</sou
     </message>
     <message>
         <source>RimSort was unable to read the supplied mods list.</source>
-        <translation>Rimsort n'a pas pu lire la liste des mods fournis.</translation>
+        <translation>RimSort n'a pas pu lire la liste de mods fournie.</translation>
     </message>
     <message>
         <source>The supplied mods list may be missing or invalid. If you just (re)installed RimWorld, you may need to run it once to generate the mods list.</source>
-        <translation>La liste des mods fournies peut être manquante ou non valide. Si vous avez juste (Re) installé Rimworld, vous devrez peut-être l'exécuter une fois pour générer la liste des mods.</translation>
+        <translation>La liste de mods fournie est peut-être manquante ou invalide. Si vous venez de (ré)installer RimWorld, vous devrez peut-être le lancer une fois pour générer la liste de mods.</translation>
     </message>
     <message>
         <source>RimSort was unable to read the supplied mods list because it may be invalid or missing.</source>
-        <translation>Rimsort n'a pas pu lire la liste des mods fournis car il peut être invalide ou manquant.</translation>
+        <translation>RimSort n'a pas pu lire la liste de mods fournie car elle est peut-être invalide ou manquante.</translation>
     </message>
 </context>
 <context>
@@ -6592,12 +6611,12 @@ The following table displays Workshop mods available for update from Steam.</sou
     <message>
         <location filename="../app/utils/generic.py" line="484"/>
         <source>Path not found</source>
-        <translation type="unfinished"></translation>
+        <translation>Chemin introuvable</translation>
     </message>
     <message>
         <location filename="../app/utils/generic.py" line="485"/>
         <source>The selected path does not exist.</source>
-        <translation type="unfinished"></translation>
+        <translation>Le chemin sélectionné n'existe pas.</translation>
     </message>
 </context>
 </TS>
