@@ -69,13 +69,29 @@ class SteamClient:
         """
 
     def app_dependencies(
-        self, id: int, timeout: timedelta, poll_interval: timedelta
-    ) -> list[int]:
-        """Return the IDs of the apps, such as DLC, that a Workshop item requires.
+        self,
+        ids: Sequence[int],
+        max_in_flight: int,
+        timeout: timedelta,
+        poll_interval: timedelta,
+        on_result: Callable[[int, list[int], str | None], object],
+        on_pause: Callable[[timedelta], object],
+    ) -> None:
+        """Look up the IDs of the apps, such as DLC, that Workshop items require.
 
-        Steam reports at most 32.
+        Sends up to ``max_in_flight`` requests at once, and checks for answers
+        every ``poll_interval``. ``on_result`` is called for each item as its
+        answer arrives, in any order, with the item, its app IDs (Steam reports
+        at most 32) and the error message if it failed or passed ``timeout``.
 
-        :raises SteamError: If the request fails or ``timeout`` passes.
+        If Steam refuses requests, such as for exceeding a rate limit, the query
+        pauses and then tries those items again. ``on_pause`` is called with the
+        length of each pause. If a callback raises, the query stops and the
+        exception is passed on.
+
+        :raises ValueError: If ``max_in_flight`` is 0.
+        :raises SteamError: If Steam stops answering or keeps refusing requests,
+            leaving items for which ``on_result`` was not called.
         """
 
     def shutdown(self) -> None:

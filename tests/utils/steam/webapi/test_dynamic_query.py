@@ -1,5 +1,7 @@
 """Tests for DynamicQuery caching and re-processing of WebAPI responses."""
 
+from collections.abc import Sequence
+from datetime import timedelta
 from typing import Any
 from unittest.mock import MagicMock, patch
 
@@ -231,3 +233,52 @@ class TestCreateSteamDbCaching:
             pfids = mock_appid.call_args[1]["publishedfileids"]
             assert "A" in pfids
             assert "C" in pfids
+
+
+class TestGetAppDependencies:
+    """ISteamUGC_GetAppDependencies adds DLC dependencies as results arrive."""
+
+    @staticmethod
+    def _run(
+        dq: DynamicQuery,
+        pfids: list[str],
+        results: Sequence[tuple[int, list[int], str | None] | timedelta],
+    ) -> tuple[dict[str, Any], list[str]]:
+        messages: list[str] = []
+        dq.callback = messages.append
+        dq.output_database_path = ""
+        database = _make_database(*pfids)
+        wrapper = "app.utils.steam.webapi.wrapper"
+        with (
+            patch(f"{wrapper}.check_steam_available", return_value=True),
+            patch(f"{wrapper}.query_app_dependencies", return_value=iter(results)),
+        ):
+            dq.ISteamUGC_GetAppDependencies(pfids, database)
+        return database["database"], messages
+
+    def test_merges_dlc_and_reports_progress(self, dq: DynamicQuery) -> None:
+        pfids = [str(n) for n in range(1, 251)]
+        results = [(int(p), [1149640, 5] if p == "7" else [], None) for p in pfids]
+        database, messages = self._run(dq, pfids, results)
+        assert list(database["7"]["dependencies"]) == ["1149640"]
+        assert "dependencies" not in database["8"]
+        progress = [m for m in messages if m.startswith("Progress")]
+        assert progress == [f"Progress: {n}/3" for n in range(4)]
+        assert not any("stopped early" in m for m in messages)
+
+    def test_keeps_partial_results(self, dq: DynamicQuery) -> None:
+        results = [(2, [1149640], None), (1, [], "Steam did not answer in time")]
+        database, messages = self._run(dq, ["1", "2", "3"], results)
+        assert "1149640" in database["2"]["dependencies"]
+        assert any("1 mods could not be queried" in m for m in messages)
+        assert any("2 of 3 mods were queried" in m for m in messages)
+
+    def test_reports_pauses(self, dq: DynamicQuery) -> None:
+        results: list[tuple[int, list[int], str | None] | timedelta] = [
+            timedelta(seconds=5),
+            (1, [1149640], None),
+        ]
+        database, messages = self._run(dq, ["1"], results)
+        assert "1149640" in database["1"]["dependencies"]
+        assert any("Pausing for 5s" in m for m in messages)
+        assert not any("stopped early" in m for m in messages)

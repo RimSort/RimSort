@@ -7,7 +7,7 @@ each task runs in a process of its own:
 
 - SteamworksSubscriptionHandler: subscribe to, unsubscribe from or resubscribe to mods
 - SteamworksGameLaunch: launch RimWorld with the Steamworks API initialized
-- SteamworksAppDependenciesQuery: query mods' DLC dependencies, in a worker pool
+- query_app_dependencies: query mods' DLC dependencies
 
 Reference: https://partner.steamgames.com/doc/api/ISteamUGC
 """
@@ -15,12 +15,11 @@ Reference: https://partner.steamgames.com/doc/api/ISteamUGC
 from __future__ import annotations
 
 import os
-from collections.abc import Sequence
+from collections.abc import Generator, Sequence
 from datetime import timedelta
-from multiprocessing import Process
-from multiprocessing.synchronize import Lock as MpLock
+from multiprocessing import Pipe, Process
 from pathlib import Path
-from typing import Literal
+from typing import Literal, Protocol
 
 from loguru import logger
 from rimsort_native.steam import SteamClient, SteamError, SteamInitError
@@ -34,9 +33,21 @@ SUBSCRIPTION_ACTIONS: tuple[SubscriptionAction, ...] = (
     "resubscribe",
 )
 
-# How many times to check for an app dependencies result before giving up
-APP_DEPENDENCIES_ATTEMPTS = 100
-PROGRESS_LOG_INTERVAL = 100
+# Limits on the load that dependency queries put on the Steam client, which
+# stalls (``pipes.cpp`` errors) if it gets too many requests: how many can await
+# an answer, and how often to check for answers and send more
+APP_DEPENDENCIES_IN_FLIGHT = 64
+APP_DEPENDENCIES_POLL_INTERVAL = timedelta(seconds=0.1)
+APP_DEPENDENCIES_TIMEOUT = timedelta(seconds=20)
+
+# A mod, the AppIDs it depends on, and the error if the query failed
+AppDependencies = tuple[int, list[int], str | None]
+
+
+class AppDependenciesSender(Protocol):
+    """The sending end of a pipe, whose class differs between platforms."""
+
+    def send(self, obj: AppDependencies | timedelta, /) -> None: ...
 
 
 def _connect() -> SteamClient | None:
@@ -51,73 +62,88 @@ def _connect() -> SteamClient | None:
         return None
 
 
-# This worker process's connection, shared by all the queries it runs
-_worker_client: SteamClient | None = None
+class SteamworksAppDependenciesQuery(Process):
+    """Query mods' AppID dependencies, sending each result through a pipe.
 
-
-def _pool_init_worker(project_root: str, init_lock: MpLock) -> None:
-    """Initialize a pool worker: connect to Steam from the project root.
-
-    Steam reads ``steam_appid.txt`` from the working directory. *init_lock* makes
-    workers connect one at a time, so that the Steam client is not overwhelmed by
-    concurrent pipe registrations (``pipes.cpp`` stall).
+    Use :func:`query_app_dependencies` to run it.
     """
-    global _worker_client
-    os.chdir(project_root)
-    with init_lock:
-        _worker_client = _connect()
 
-
-class SteamworksAppDependenciesQuery:
-    """Query PublishedFileIDs for AppID dependency data using Steamworks API."""
-
-    def __init__(self, pfid_or_pfids: int | list[int], interval: float = 1) -> None:
+    def __init__(
+        self,
+        pfids: Sequence[int],
+        results: AppDependenciesSender,
+        working_directory: str,
+        max_in_flight: int = APP_DEPENDENCIES_IN_FLIGHT,
+    ) -> None:
         """
-        :param pfid_or_pfids: The mod or mods to query.
-        :param interval: Seconds between checks for each result. As mods are queried
-            one after another, this also limits the load on the Steam client.
+        :param pfids: The mods to query.
+        :param results: Where to send an ``AppDependencies`` for each mod, and the
+            length of each pause.
+        :param working_directory: Folder containing ``steam_appid.txt``.
+        :param max_in_flight: How many requests can await an answer at once.
         """
-        self.interval = interval
-        self.pfid_or_pfids = (
-            pfid_or_pfids if isinstance(pfid_or_pfids, list) else [pfid_or_pfids]
-        )
+        Process.__init__(self)
+        self.pfids = pfids
+        self.results = results
+        self.working_directory = working_directory
+        self.max_in_flight = max_in_flight
 
-    def run(self) -> None | dict[int, list[int]]:
-        """
-        Execute the query, using this process's connection to Steam.
+    def run(self) -> None:
+        """Execute the query, stopping early if the receiver closes the pipe."""
+        os.chdir(self.working_directory)
+        client = _connect()
+        if client is None:
+            return
+        try:
+            client.app_dependencies(
+                self.pfids,
+                self.max_in_flight,
+                APP_DEPENDENCIES_TIMEOUT,
+                APP_DEPENDENCIES_POLL_INTERVAL,
+                lambda pfid, app_ids, error: self.results.send((pfid, app_ids, error)),
+                self.results.send,
+            )
+        except BrokenPipeError:
+            logger.info("GetAppDependencies query cancelled")
+        except SteamError as e:
+            logger.error(f"GetAppDependencies query stopped: {e}")
+        finally:
+            client.shutdown()
 
-        :return: The AppIDs that each mod depends on, leaving out mods that have
-            none or could not be queried, or None if Steam is not available.
-        """
-        global _worker_client
-        if _worker_client is None:
-            _worker_client = _connect()
-            if _worker_client is None:
-                return None
 
-        total = len(self.pfid_or_pfids)
-        logger.info(f"GetAppDependencies handling {total} pfid(s)")
-        poll_interval = timedelta(seconds=self.interval)
-        results: dict[int, list[int]] = {}
-        failed = 0
-        for idx, pfid in enumerate(self.pfid_or_pfids, 1):
+def query_app_dependencies(
+    pfids: Sequence[int],
+    working_directory: str,
+    max_in_flight: int = APP_DEPENDENCIES_IN_FLIGHT,
+) -> Generator[AppDependencies | timedelta]:
+    """
+    Query mods' AppID dependencies in a separate process.
+
+    Yields results as they arrive, in any order. If Steam refuses requests, such as
+    for exceeding a rate limit, yields how long the query pauses before it tries those
+    mods again. If Steam is not available, stops answering or keeps refusing, or the
+    process dies, there are fewer results than mods.
+
+    :param pfids: The mods to query.
+    :param working_directory: Folder containing ``steam_appid.txt``.
+    :param max_in_flight: How many requests can await an answer at once.
+    """
+    receiver, sender = Pipe(duplex=False)
+    process = SteamworksAppDependenciesQuery(
+        pfids, sender, working_directory, max_in_flight
+    )
+    process.start()
+    # Only the process may hold the sending end, or its exit would go unnoticed
+    sender.close()
+    try:
+        while True:
             try:
-                app_ids = _worker_client.app_dependencies(
-                    pfid, poll_interval * APP_DEPENDENCIES_ATTEMPTS, poll_interval
-                )
-            except SteamError as e:
-                failed += 1
-                logger.warning(f"GetAppDependencies failed for {pfid}: {e}")
-            else:
-                if app_ids:
-                    results[pfid] = app_ids
-            if idx % PROGRESS_LOG_INTERVAL == 0:
-                logger.info(f"GetAppDependencies progress: {idx}/{total}")
-        logger.info(
-            f"GetAppDependencies complete: {total} queried, "
-            f"{len(results)} with dependencies, {failed} failed"
-        )
-        return results
+                yield receiver.recv()
+            except EOFError:
+                return
+    finally:
+        receiver.close()
+        process.join()
 
 
 class SteamworksGameLaunch(Process):
