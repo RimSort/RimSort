@@ -98,7 +98,7 @@ jobs:
         uses: PaulHatch/semantic-version@v6.0.7
         with:
           version_format: "${{ steps.version_format.outputs.version_format }}"
-          change_path: "app libs submodules themes"
+          change_path: "app crates libs submodules themes"
 
       - name: Get short Sha
         id: short_sha

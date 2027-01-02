@@ -19,6 +19,10 @@ updates:
       interval: "daily"
     ignore:
      - dependency-name: "submodules/steamfiles"
+  - package-ecosystem: "cargo" # Rust workspace (Cargo.toml / Cargo.lock)
+    directory: "/"
+    schedule:
+      interval: "weekly"
   - package-ecosystem: "nix" # Nix flake inputs (flake.nix / flake.lock)
     directory: "/" # Location of flake.nix
     schedule:

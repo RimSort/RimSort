@@ -1,0 +1,91 @@
+name: Rust Checks
+on:
+  workflow_call: null
+  workflow_dispatch: null
+  merge_group:
+
+permissions: {}
+
+jobs:
+  run-rust-checks:
+    permissions:
+      contents: read
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      # pyo3's build script needs the interpreter the extension targets
+      - name: Setup Python
+        uses: actions/setup-python@v7
+        with:
+          python-version-file: "pyproject.toml"
+
+      # Installs the version pinned in rust-toolchain.toml
+      - name: Install Rust toolchain
+        run: rustup toolchain install
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+
+      - name: Check formatting
+        run: cargo fmt --all --check
+
+      - name: Clippy
+        run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+      - name: Test
+        run: cargo test --workspace --locked
+
+      - name: Install cargo-llvm-cov
+        if: matrix.os == 'ubuntu-latest'
+        uses: taiki-e/install-action@fa9a24974447b01f323a039fb99616ba813a2037 # v2.91.10
+        with:
+          tool: cargo-llvm-cov@0.9.4
+
+      # Covers the crates' own tests; pytest.yml covers the Python bindings.
+      # Codecov rejects an empty report, which is what crates without code give.
+      - name: Measure coverage
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          rustup component add llvm-tools
+          cargo llvm-cov --workspace --locked --lcov --output-path rust.lcov
+          [ -s rust.lcov ] || rm rust.lcov
+
+      - name: Upload coverage to Codecov
+        if: matrix.os == 'ubuntu-latest' && hashFiles('rust.lcov') != ''
+        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        with:
+          files: rust.lcov
+          fail_ci_if_error: false
+        env:
+          CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+
+      # Nix builds with nixpkgs' rustc, not the pinned one; the workspace
+      # `rust-version` is the floor it must meet, so build with exactly that.
+      - name: Check minimum supported Rust version
+        run: |
+          msrv="$(sed -n 's/^rust-version = "\(.*\)"$/\1/p' Cargo.toml)"
+          rustup toolchain install "$msrv" --profile minimal
+          cargo "+$msrv" check --workspace --all-targets --locked
+
+  rust:
+    needs: [run-rust-checks]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          if [ "$RESULT" != "success" ]; then
+            echo "Rust checks failed on one or more platforms"
+            exit 1
+          fi
+        env:
+          RESULT: ${{ needs.run-rust-checks.result }}

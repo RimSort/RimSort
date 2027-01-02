@@ -1,0 +1,18 @@
+[package]
+name = "rimsort-native"
+description = "Python bindings (the rimsort_native module) for rimsort-core"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "rimsort_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3.workspace = true
+
+[lints]
+workspace = true
