@@ -131,11 +131,11 @@
     </message>
     <message>
         <source>Invalid Link</source>
-        <translation>Lien non valide</translation>
+        <translation>Lien invalide</translation>
     </message>
     <message>
         <source>Invalid Workshop collection link. Please enter a valid Workshop collection link.</source>
-        <translation>Lien non valide. Veuillez saisir un lien valide vers une collection du Workshop.</translation>
+        <translation>Lien invalide. Veuillez saisir un lien valide vers une collection du Workshop.</translation>
     </message>
     <message>
         <source>Incomplete import</source>
@@ -342,11 +342,11 @@ Le tableau suivant affiche les doublons de mods regroupés par ID de package. S�
     <name>FileSearchController</name>
     <message>
         <source>Preparing search...</source>
-        <translation>Préparation de la recherche ...</translation>
+        <translation>Préparation de la recherche…</translation>
     </message>
     <message>
         <source>Starting new search...</source>
-        <translation>Démarrage d'une nouvelle recherche ...</translation>
+        <translation>Démarrage d'une nouvelle recherche…</translation>
     </message>
     <message>
         <source>Active Mods Error</source>
@@ -366,7 +366,7 @@ Le tableau suivant affiche les doublons de mods regroupés par ID de package. S�
     </message>
     <message>
         <source>Stopping search...</source>
-        <translation>Arrêt de la recherche ...</translation>
+        <translation>Arrêt de la recherche…</translation>
     </message>
     <message>
         <source>Search stopped by user</source>
@@ -426,7 +426,7 @@ Le tableau suivant affiche les doublons de mods regroupés par ID de package. S�
     </message>
     <message>
         <source>Search failed: {error_msg}...</source>
-        <translation>Échec de la recherche:  ... {error_msg}</translation>
+        <translation>Échec de la recherche: {error_msg}…</</translation>
     </message>
     <message>
         <source>Filter: {visible_rows} of {rowCount} results visible</source>
@@ -615,7 +615,7 @@ Quand elle est décochée, recherche dans tous les types de fichiers avec une re
     </message>
     <message>
         <source>Open With...</source>
-        <translation>Ouvrir avec ...</translation>
+        <translation>Ouvrir avec…</translation>
     </message>
     <message>
         <source>Notepad</source>
@@ -759,7 +759,7 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>Checking for updates...</source>
-        <translation>Vérification des mises à jour ...</translation>
+        <translation>Vérification des mises à jour…</translation>
     </message>
     <message>
         <source>{count} update(s) available: {names}{suffix}</source>
@@ -829,7 +829,7 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>The provided archive path is invalid.</source>
-        <translation>Le chemin d'archive fourni n'est pas valide.</translation>
+        <translation>Le chemin d'archive fourni est invalide.</translation>
     </message>
     <message>
         <source>Please provide a valid archive path.</source>
@@ -852,7 +852,7 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>Essential path(s) are invalid or not set!</source>
-        <translation>Les chemins essentiels ne sont pas valides ou ne sont pas définis !</translation>
+        <translation>Les chemins essentiels sont invalides ou ne sont pas définis !</translation>
     </message>
     <message>
         <source>RimSort requires the below paths to be set.&lt;br/&gt;&lt;br/&gt;1) Game folder (Folder where RimWorld is installed).&lt;br/&gt;&lt;br/&gt;2) Config folder (Folder where ModsConfig.xml is located)&lt;br/&gt;&lt;br/&gt;3) Local mods folder (Mods folder inside the RimWorld installation).&lt;br/&gt;&lt;br/&gt;4) Steam mods folder (Only set if you use Steam user also enable Steam Client Integration)&lt;br/&gt;&lt;br/&gt;Try Using the autodetect functionality to set all paths automatically.&lt;br/&gt;&lt;br/&gt;Would you like to open the settings to configure them now?</source>
@@ -876,7 +876,7 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>Compressing [{instance_name}] instance folder to archive...</source>
-        <translation>Compression du dossier d'instance [{instance_name}] pour l'archivage ...</translation>
+        <translation>Compression du dossier d'instance [{instance_name}] pour l'archivage…</translation>
     </message>
     <message>
         <source>Error compressing instance</source>
@@ -920,19 +920,19 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>Restoring instance [{name}] from archive...</source>
-        <translation>Restauration de l'instance [{name}] à partir de l'archive ...</translation>
+        <translation>Restauration de l'instance [{name}] à partir de l'archive…</translation>
     </message>
     <message>
         <source>Invalid instance folder paths</source>
-        <translation>Chemins des dossiers de l'instance non valides</translation>
+        <translation>Chemins des dossiers de l'instance invalides</translation>
     </message>
     <message>
         <source>Some folder paths from the restored instance are invalid and were cleared. Please reconfigure them in the settings</source>
-        <translation>Certains chemins de dossiers de l'instance restaurée ne sont pas valides et ont été effacés. Veuillez les reconfigurer dans les paramètres</translation>
+        <translation>Certains chemins de dossiers de l'instance restaurée sont invalides et ont été effacés. Veuillez les reconfigurer dans les paramètres</translation>
     </message>
     <message>
         <source>Invalid paths: {path}</source>
-        <translation>Chemins non valides : {path}</translation>
+        <translation>Chemins invalides : {path}</translation>
     </message>
     <message>
         <source>Couldn't restore steamcmd symlink/junction</source>
@@ -940,7 +940,7 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>The steamcmd symlink/junction could not be restored as the local folder is not set or invalid. The symlink/junction will need to be manually recreated.</source>
-        <translation>Le lien symbolique / la jonction SteamCMD n'a pas pu être restauré car le dossier local n'est pas défini ou n'est pas valide. Le lien symbolique / la jonction devra être recréé manuellement.</translation>
+        <translation>Le lien symbolique / la jonction SteamCMD n'a pas pu être restauré car le dossier local n'est pas défini ou est invalide. Le lien symbolique / la jonction devra être recréé manuellement.</translation>
     </message>
     <message>
         <source>An error occurred while restoring instance [{name}].</source>
@@ -948,7 +948,7 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>The instance folder was not found after extracting the archive. Perhaps the archive is corrupt or the instance name is invalid.</source>
-        <translation>Le dossier d'instance n'a pas été trouvé après l'extraction de l'archive. Peut-être que l'archive est corrompue ou que le nom de l'instance n'est pas valide.</translation>
+        <translation>Le dossier d'instance n'a pas été trouvé après l'extraction de l'archive. Peut-être que l'archive est corrompue ou que le nom de l'instance est invalide.</translation>
     </message>
     <message>
         <source>Create new instance</source>
@@ -1134,7 +1134,7 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>Copied active mod list report to clipboard...</source>
-        <translation>Rapport de la liste des mods actifs copié dans le presse-papiers ...</translation>
+        <translation>Rapport de la liste des mods actifs copié dans le presse-papiers…</translation>
     </message>
     <message>
         <source>Click "Show Details" to see the full report!</source>
@@ -1150,7 +1150,7 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>Uploading {path_name} to RimSort Logs...</source>
-        <translation>Upload en cours de {path_name} vers RimSort Logs ...</translation>
+        <translation>Upload en cours de {path_name} vers RimSort Logs…</translation>
     </message>
     <message>
         <source>Uploaded {path_name} to RimSort Logs</source>
@@ -1322,7 +1322,7 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>Essential path(s) are invalid or not set!</source>
-        <translation>Les chemins essentiels ne sont pas valides ou ne sont pas définis !</translation>
+        <translation>Les chemins essentiels sont invalides ou ne sont pas définis !</translation>
     </message>
     <message>
         <source>RimSort requires the below paths to be set.&lt;br/&gt;&lt;br/&gt;1) Game folder (Folder where RimWorld is installed).&lt;br/&gt;&lt;br/&gt;2) Config folder (Folder where ModsConfig.xml is located)&lt;br/&gt;&lt;br/&gt;3) Local mods folder (Mods folder inside the RimWorld installation).&lt;br/&gt;&lt;br/&gt;4) Steam mods folder (Only set if you use Steam user also enable Steam Client Integration)&lt;br/&gt;&lt;br/&gt;Try Using the autodetect functionality to set all paths automatically.&lt;br/&gt;&lt;br/&gt;Would you like to open the settings to configure them now?</source>
@@ -1330,7 +1330,7 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>Scanning mod sources and populating metadata...</source>
-        <translation>Analyse des sources de mods et ajout des métadonnées ...</translation>
+        <translation>Analyse des sources de mods et ajout des métadonnées…</translation>
     </message>
     <message>
         <source>Metadata not loaded</source>
@@ -1458,11 +1458,11 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>No valid paths for todds</source>
-        <translation>Aucun chemin valide pour ToDDS</translation>
+        <translation>Aucun chemin valide pour todds</translation>
     </message>
     <message>
         <source>todds could not find any valid mod folders to process.</source>
-        <translation>ToDDS n'a trouvé aucun dossier de mods valide à traiter.</translation>
+        <translation>todds n'a trouvé aucun dossier de mods valide à traiter.</translation>
     </message>
     <message>
         <source>Confirm ACF import</source>
@@ -1506,7 +1506,7 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>Checking Steam Workshop mods for updates...</source>
-        <translation>Vérification des mises à jour des mods du Steam Workshop ...</translation>
+        <translation>Vérification des mises à jour des mods du Steam Workshop…</translation>
     </message>
     <message>
         <source>Failed to check for Workshop updates</source>
@@ -1570,7 +1570,7 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>Processing Steam subscription action(s) via Steamworks API...</source>
-        <translation>Traitement des actions d'abonnement Steam via l'API Steamworks ...</translation>
+        <translation>Traitement des actions d'abonnement Steam via l'API Steamworks…</translation>
     </message>
     <message>
         <source>File: {file_path}&lt;br&gt;Error: {e}</source>
@@ -1674,15 +1674,15 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>todds Optimization Failed</source>
-        <translation>Échec de l'optimisation via ToDDS</translation>
+        <translation>Échec de l'optimisation via todds</translation>
     </message>
     <message>
         <source>todds texture optimization failed (exit code: {exit_code}), but the game will launch anyway.</source>
-        <translation>L'optimisation des textures via ToDDS a échoué (code de sortie : {exit_code}), mais le jeu va tout de même se lancer.</translation>
+        <translation>L'optimisation des textures via todds a échoué (code de sortie : {exit_code}), mais le jeu va tout de même se lancer.</translation>
     </message>
     <message>
         <source>You may experience longer loading times or higher memory usage.&lt;br&gt;&lt;br&gt;Check the todds output window for details.</source>
-        <translation>Vous pourriez rencontrer des temps de chargement plus longs ou une utilisation de la mémoire plus élevée.&lt;br&gt;&lt;br&gt;Consultez la fenêtre de sortie de ToDDS pour plus de détails.</translation>
+        <translation>Vous pourriez rencontrer des temps de chargement plus longs ou une utilisation de la mémoire plus élevée.&lt;br&gt;&lt;br&gt;Consultez la fenêtre de sortie de todds pour plus de détails.</translation>
     </message>
     <message>
         <source>Steam protocol launch requires Steam Client Integration to be enabled.</source>
@@ -1833,7 +1833,7 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>Invalid git repository</source>
-        <translation>Dépôt Git non valide</translation>
+        <translation>Dépôt Git invalide</translation>
     </message>
     <message>
         <source>Could not find a valid git repository.</source>
@@ -2179,11 +2179,11 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>Invalid repository</source>
-        <translation>Dépôt non valide</translation>
+        <translation>Dépôt invalide</translation>
     </message>
     <message>
         <source>Repository URL is empty or invalid.</source>
-        <translation>L'URL du dépôt est vide ou non valide.</translation>
+        <translation>L'URL du dépôt est vide ou invalide.</translation>
     </message>
     <message>
         <source>Please configure a valid repository URL in settings.</source>
@@ -2191,11 +2191,11 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>An invalid repository was detected!</source>
-        <translation>Un dépôt non valide a été détecté !</translation>
+        <translation>Un dépôt invalide a été détecté !</translation>
     </message>
     <message>
         <source>Invalid repository URL</source>
-        <translation>URL du dépôt non valide</translation>
+        <translation>URL du dépôt invalide</translation>
     </message>
     <message>
         <source>Failed to parse repository information from URL.</source>
@@ -2235,7 +2235,7 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>Invalid database</source>
-        <translation>Base de données non valide</translation>
+        <translation>Base de données invalide</translation>
     </message>
     <message>
         <source>Database file does not contain version or timestamp.</source>
@@ -2291,7 +2291,7 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>Invalid git repository.</source>
-        <translation>Dépôt Git non valide.</translation>
+        <translation>Dépôt Git invalide.</translation>
     </message>
     <message>
         <source>Stash failed</source>
@@ -2446,6 +2446,10 @@ Gestion des mods installés à partir des releases GitHub.</translation>
         <translation>{count} mod(s) ont été mis à jour automatiquement.&lt;br&gt;&lt;br&gt;{summary}&lt;br&gt;&lt;br&gt;Les versions mises à jour n'apparaîtront qu'après un rafraîchissement. Rafraîchir maintenant ?</translation>
     </message>
     <message>
+        <source>Errors occurred while checking for updates:&lt;br&gt;{errors}</source>
+        <translation>Des erreurs se sont produites lors de la vérification des mises à jour :&lt;br&gt;{errors}</translation>
+    </message>
+    <message>
         <source>Successful updates:&lt;br&gt;</source>
         <translation>Mises à jour réussies :&lt;br&gt;</translation>
     </message>
@@ -2491,7 +2495,7 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>Updating databases...</source>
-        <translation>Mise à jour des bases de données ...</translation>
+        <translation>Mise à jour des bases de données…</translation>
     </message>
     <message>
         <source>Failed to update databases</source>
@@ -2621,7 +2625,7 @@ Gestion des mods installés à partir des releases GitHub.</translation>
     </message>
     <message>
         <source>Open...</source>
-        <translation>Ouvrir ...</translation>
+        <translation>Ouvrir…</translation>
     </message>
     <message>
         <source>RimSort</source>
@@ -3206,7 +3210,7 @@ Veuillez sélectionner votre variante préférée dans le tableau ci-dessous. Vo
     </message>
     <message>
         <source>Calculating...</source>
-        <translation>Calcul en cours ...</translation>
+        <translation>Calcul en cours…</translation>
     </message>
 </context>
 <context>
@@ -3272,11 +3276,11 @@ Veuillez sélectionner votre variante préférée dans le tableau ci-dessous. Vo
     </message>
     <message>
         <source>Add new tags...</source>
-        <translation>Ajouter de nouvelles balises ...</translation>
+        <translation>Ajouter de nouvelles balises…</translation>
     </message>
     <message>
         <source>Replace all tags...</source>
-        <translation>Remplacer toutes les balises ...</translation>
+        <translation>Remplacer toutes les balises…</translation>
     </message>
     <message>
         <source>Remove all tags</source>
@@ -3870,11 +3874,11 @@ Dépendances alternatives :</translation>
     </message>
     <message>
         <source>Calculating folder sizes...</source>
-        <translation>Calcul de la taille des dossiers ...</translation>
+        <translation>Calcul de la taille des dossiers…</translation>
     </message>
     <message>
         <source>Search by...</source>
-        <translation>Rechercher par ...</translation>
+        <translation>Rechercher par…</translation>
     </message>
     <message>
         <source>Name</source>
@@ -4004,7 +4008,7 @@ Dépendances alternatives :</translation>
     </message>
     <message>
         <source>Loading file... %p%</source>
-        <translation>Chargement du fichier ... %p%</translation>
+        <translation>Chargement du fichier… %p%</translation>
     </message>
     <message>
         <source>Total Lines: {total_lines}</source>
@@ -4096,7 +4100,7 @@ Dépendances alternatives :</translation>
     </message>
     <message>
         <source>Search log entries...</source>
-        <translation>Rechercher dans le journal ...</translation>
+        <translation>Rechercher dans le journal…</translation>
     </message>
     <message>
         <source>All Entries</source>
@@ -4132,7 +4136,7 @@ Dépendances alternatives :</translation>
     </message>
     <message>
         <source>Filter by mod name...</source>
-        <translation>Filtrer par nom de mod ...</translation>
+        <translation>Filtrer par nom de mod…</translation>
     </message>
     <message>
         <source>Highlight Color</source>
@@ -4164,7 +4168,7 @@ Dépendances alternatives :</translation>
     </message>
     <message>
         <source>Reading file... %p%</source>
-        <translation>Lecture du fichier ... %p%</translation>
+        <translation>Lecture du fichier… %p%</translation>
     </message>
     <message>
         <source>Path: Loaded from URL: {url}</source>
@@ -4196,7 +4200,7 @@ Dépendances alternatives :</translation>
     </message>
     <message>
         <source>Reading log from URL... %p%</source>
-        <translation>Lecture du journal depuis l'URL ... %p%</translation>
+        <translation>Lecture du journal depuis l'URL… %p%</translation>
     </message>
     <message>
         <source>Enter URL:</source>
@@ -4318,7 +4322,7 @@ Dépendances alternatives :</translation>
     </message>
     <message>
         <source>RimSort failed to fetch the content from the provided Rentry link. This may be due to an invalid link, your internet connection, or Rentry.co being down. It may also be the result of a captcha. Please try again later.</source>
-        <translation>RimSort n'a pas réussi à récupérer le contenu du lien Rentry fourni. Cela peut être dû à un lien non valide, à votre connexion Internet ou à une panne de Rentry.co. Cela peut également être causé par un captcha. Veuillez réessayer plus tard.</translation>
+        <translation>RimSort n'a pas réussi à récupérer le contenu du lien Rentry fourni. Cela peut être dû à un lien invalide, à votre connexion Internet ou à une panne de Rentry.co. Cela peut également être causé par un captcha. Veuillez réessayer plus tard.</translation>
     </message>
     <message>
         <source>Network Error</source>
@@ -4345,11 +4349,11 @@ Dépendances alternatives :</translation>
     </message>
     <message>
         <source>Invalid Rentry Link</source>
-        <translation>Lien Rentry non valide</translation>
+        <translation>Lien Rentry invalide</translation>
     </message>
     <message>
         <source>Invalid Rentry link, Please enter a valid Rentry link.</source>
-        <translation>Lien Rentry non valide. Veuillez saisir un lien Rentry valide.</translation>
+        <translation>Lien Rentry invalide. Veuillez saisir un lien Rentry valide.</translation>
     </message>
     <message>
         <source>Error</source>
@@ -4904,7 +4908,7 @@ Name of folder will be used as name of the theme and any invalid theme will be i
 5) Cliquez sur 'OK' pour enregistrer les paramètres et appliquer le thème sélectionné 
 
 REMARQUE 
-Le nom du dossier sera utilisé comme nom du thème et tout thème non valide sera ignoré 
+Le nom du dossier sera utilisé comme nom du thème et tout thème invalide sera ignoré 
 </translation>
     </message>
     <message>
@@ -5125,7 +5129,7 @@ Voir : https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translati
     </message>
     <message>
         <source>Hides invalid mods, not recommended to enable</source>
-        <translation>Masque les mods non valides. Il n'est pas recommandé d'activer cette option</translation>
+        <translation>Masque les mods invalides. Il n'est pas recommandé d'activer cette option</translation>
     </message>
     <message>
         <source>Inactive Mods Sorting</source>
@@ -5257,7 +5261,7 @@ Voir : https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translati
     </message>
     <message>
         <source>Automatically run todds before launching the game</source>
-        <translation>Exécuter automatiquement ToDDS avant de lancer le jeu</translation>
+        <translation>Exécuter automatiquement todds avant de lancer le jeu</translation>
     </message>
     <message>
         <source>Text Editor command location</source>
@@ -5341,7 +5345,7 @@ Voir : https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translati
     </message>
     <message>
         <source>Hide invalid mods when filtering</source>
-        <translation>Masquer les mods non valides lors du filtrage</translation>
+        <translation>Masquer les mods invalides lors du filtrage</translation>
     </message>
     <message>
         <source>Show duplicate mods warning</source>
@@ -5453,7 +5457,7 @@ Voir : https://www.rimworldwiki.com/wiki/Modding_Tutorials/About.xml</translati
     </message>
     <message>
         <source>Custom todds command</source>
-        <translation>Commande ToDDS personnalisée</translation>
+        <translation>Commande todds personnalisée</translation>
     </message>
     <message>
         <source>eg: {todds_example}</source>
@@ -5822,7 +5826,7 @@ Veuillez choisir l'une des options suivantes pour continuer.</translation>
         <source>ERROR: todds was not found. If you are running from source, please ensure you have followed the correct steps in the {development_guide_url} 
 
 Please reach out to us for support at: {support_url}</source>
-        <translation>ERREUR : ToDDS est introuvable. Si vous exécutez RimSort depuis les sources, veuillez vous assurer d'avoir suivi les étapes de {development_guide_url} 
+        <translation>ERREUR : todds est introuvable. Si vous exécutez RimSort depuis les sources, veuillez vous assurer d'avoir suivi les étapes de {development_guide_url} 
 
 Veuillez nous contacter pour obtenir de l'aide : {support_url}</translation>
     </message>
@@ -6285,11 +6289,11 @@ Veuillez nous contacter pour obtenir de l'aide : {support_url}</translation>
     </message>
     <message>
         <source>Downloading RimSort {tag_name} release...</source>
-        <translation>Téléchargement de la version {tag_name} de RimSort ...</translation>
+        <translation>Téléchargement de la version {tag_name} de RimSort…</translation>
     </message>
     <message>
         <source>Creating backup... (this may take several minutes)</source>
-        <translation>Création d'une sauvegarde ... (cela peut prendre plusieurs minutes)</translation>
+        <translation>Création d'une sauvegarde… (cela peut prendre plusieurs minutes)</translation>
     </message>
     <message>
         <source>Update downloaded</source>
@@ -6309,7 +6313,7 @@ Veuillez nous contacter pour obtenir de l'aide : {support_url}</translation>
     </message>
     <message>
         <source>Checking for RimSort updates...</source>
-        <translation>Vérification des mises à jour de RimSort ...</translation>
+        <translation>Vérification des mises à jour de RimSort…</translation>
     </message>
     <message>
         <source>Creating Backup</source>
@@ -6317,7 +6321,7 @@ Veuillez nous contacter pour obtenir de l'aide : {support_url}</translation>
     </message>
     <message>
         <source>Backup timed out. Waiting for the backup to stop...</source>
-        <translation>Le délai de sauvegarde est dépassé. En attente de l'arrêt de la sauvegarde ...</translation>
+        <translation>Le délai de sauvegarde est dépassé. En attente de l'arrêt de la sauvegarde…</translation>
     </message>
     <message>
         <source>Backup timed out. The update was stopped.</source>
@@ -6436,7 +6440,7 @@ Le tableau suivant affiche les mods du Workshop pouvant être mis à jour depuis
     <name>_UploadLogDialog</name>
     <message>
         <source>Uploading Log...</source>
-        <translation>Upload du journal en cours ...</translation>
+        <translation>Upload du journal en cours…</translation>
     </message>
     <message>
         <source>Log Upload Successful</source>
@@ -6595,11 +6599,11 @@ Le tableau suivant affiche les mods du Workshop pouvant être mis à jour depuis
     </message>
     <message>
         <source>The supplied mods list may be missing or invalid. If you just (re)installed RimWorld, you may need to run it once to generate the mods list.</source>
-        <translation>La liste de mods fournie est peut-être manquante ou non valide. Si vous venez de (ré)installer RimWorld, vous devrez peut-être le lancer une fois pour générer la liste de mods.</translation>
+        <translation>La liste de mods fournie est peut-être manquante ou invalide. Si vous venez de (ré)installer RimWorld, vous devrez peut-être le lancer une fois pour générer la liste de mods.</translation>
     </message>
     <message>
         <source>RimSort was unable to read the supplied mods list because it may be invalid or missing.</source>
-        <translation>RimSort n'a pas pu lire la liste de mods fournie car elle est peut-être non valide ou manquante.</translation>
+        <translation>RimSort n'a pas pu lire la liste de mods fournie car elle est peut-être invalide ou manquante.</translation>
     </message>
 </context>
 <context>
